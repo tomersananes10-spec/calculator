@@ -331,25 +331,25 @@ CLAUDE_CODE_TOMER/
 | 17.09 | **feat(roved5): שדרוג עיצוב מלא לרמת המתחרה "נימבוס" (מוקאפ B)**. המשתמש הראה את [roved-5.ai.studio](https://roved-5.ai.studio/) ושאל למה הוא נראה טוב יותר. אבחון: אותו מידע, ליטוש + פיצ'רים. אחרי 3 מוקאפים ([public/mockups/roved5-redesign/](digitek-platform/public/mockups/roved5-redesign/)) המשתמש בחר **B (לוח בקרה)**. מומש end-to-end על אותה קומפוננטה (חל על `/layer5` ו-`/share/layer5`): **KPI hero** גרדיאנט ([Roved5Stats.tsx](digitek-platform/src/modules/roved5/Roved5Stats.tsx)) עם 5 אריחים קליקים (סה״כ/AWS/GCP/SaaS/Non) + "עודכן" (max approval_date); **טולבר** (חיפוש AI + מועדפים + ייצוא Excel/PDF + שיתוף/ניהול ב-!publicMode); **כרטיסים עשירים** (העתקת מק״ט, מועדף ★, השוואה ⇄, פס צבע פר ענן, הנחה מודגשת/BYOL, לינק מחירון, "פרטים מלאים ←"); **מועדפים** ב-localStorage (`roved5:favorites`) + פילטר; **השוואה** עד 4 (בר צף + [Roved5CompareModal.tsx](digitek-platform/src/modules/roved5/Roved5CompareModal.tsx) טבלה זו-מול-זו); **ייצוא** [roved5Export.ts](digitek-platform/src/modules/roved5/roved5Export.ts) (xlsx RTL + html2pdf); **סייען AI צף** ([Roved5Chat.tsx](digitek-platform/src/modules/roved5/Roved5Chat.tsx) + `roved5Chat()` ב-roved5AI.ts — צ'אט שיחתי דרך `/api/ai-advisor` עם מיני-כרטיסים clickable). `CloudFilter`/`TypeFilter` הועברו ל-types.ts. `npx tsc` נקי. אומת חי ב-Playwright (אנונימי): עיצוב desktop, צ'אט Gemini החזיר 5 שירותי גיבוי אמיתיים, השוואה (בר+מודל), מובייל 390px, 0 שגיאות, publicMode מסתיר שיתוף/ניהול. commit `62ca8ee` (+ מוקאפים `df9d9d2`). |
 | 17.09 | **feat(roved5): כפתור שיתוף במודול — בחירה בין צפייה בלבד למערכת מלאה**. המשך לפיצ'ר הציבורי — במקום שהמשתמש יזכור את ה-URL, נוסף כפתור "🔗 שתף" בראש מודול רובד 5 (לכל משתמש מחובר, מוסתר ב-`publicMode`, לצד "ניהול מוצרים" של אדמין) שפותח דיאלוג עם 2 אפשרויות: **צפייה בלבד** → `${origin}/share/layer5` (ללא התחברות/ניהול) או **המערכת המלאה** → `${origin}/` (התחברות לפי הרשאות). הקישור הנבחר מוצג ב-input לקריאה + כפתורי 📋 העתק / 💬 וואטסאפ / 📧 מייל. רכיב חדש [Roved5ShareDialog.tsx](digitek-platform/src/modules/roved5/Roved5ShareDialog.tsx) — ללא DB, קישורים נגזרים מ-`location.origin`. `headerActions` flex-wrapper חדש ב-CSS. `npx tsc --noEmit` נקי. אומת ב-Playwright שהדף הציבורי עדיין נקי (הכפתור לא מופיע ב-publicMode); הכפתור הפנימי לא אומת אוטומטית (דורש התחברות). commit `2209eaf`. |
 | 17.09 | **feat(roved5): קישור ציבורי לצפייה ברובד 5 ללא התחברות**. המשתמש רצה לשתף את מודול רובד 5 עם גורמים שאינם מחוברים ל-LIBA, כך שהם נעולים על המודול הזה בלבד. route ציבורי חדש `/share/layer5` ב-[App.tsx](digitek-platform/src/App.tsx) **בלי `<Protected>` ובלי `AppLayout`** (כמו דפוס `/approve`). עמוד עצמאי חדש [PublicRoved5Page.tsx](digitek-platform/src/pages/PublicRoved5Page.tsx) + `.module.css` עם header מינימלי (LIBA + תגית + קישור "כניסה למערכת") שמרנדר `<Roved5 publicMode />` — **בלי Sidebar**, כך שאין ניווט למודולים מוגנים. prop חדש `publicMode` ב-[Roved5.tsx](digitek-platform/src/modules/roved5/Roved5.tsx) עוטף את כפתור "ניהול מוצרים" ב-`!publicMode`. **אין שינוי DB** — RLS של `roved5_services` כבר מתיר SELECT ל-anon (migration 035), ו-`/api/ai-advisor` proxy ללא auth, אז חיפוש AI עובד גם לאנונימיים. `npx tsc --noEmit` נקי. אומת חי ב-Playwright על preview במצב אנונימי: `/share/layer5` נטען (338 שירותים) ללא redirect, 0 שגיאות קונסול, חיפוש AI מחזיר תוצאות, כפתור admin נעדר, מובייל 390px נקי, ו-`/layer5` המוגן עדיין מפנה ל-login. commit `9d260ac`. |
+| 30.11 | **fix(expertise): הסופר-באג — SuppliersDrawer הציג את כל האשכול במקום להתמחות שנבחרה**. ב-[SuppliersDrawer.tsx](digitek-platform/src/modules/expertise/SuppliersDrawer.tsx) `specName` שימש רק ל-chip תצוגה; השליפה הייתה לפי `cluster_slug` בלבד → "ניתוח מערכות" החזירה את כל 113 ספקי האשכול במקום 37. המיפוי היה אשכול→אשכול בלבד (13.09) מתוך הנחה שהטקסונומיות שונות מדי. בדיקת הנתונים משני הצדדים הוכיחה שהן כמעט זהות (הבדלי כתיב/פיסוק/ניסוח בלבד). נבנה [specializationMapping.ts](digitek-platform/src/modules/expertise/specializationMapping.ts) — מיפוי מפורש **לכל 63 ההתמחויות** של נספח ב' → השמות המקבילים בצד הספקים (נספח ד1/ד2), כולל שמות שונים מהותית ("Data Governance"→"משילות נתונים (DataGovernance)", "ייעוץ ויישום AI/ML"→"ייעוץ ופיתוח AI/ML") ו-one-to-many ("ניהול ניו מדיה"→אתרי אינטרנט + רשתות חברתיות). ה-drawer מסנן כעת ברמת ה-qualification, עם chip "התמחות: X" ✕ הניתן להסרה (↺ חזרה לכל האשכול); התמחות ללא מקבילה נופלת חזרה אלגנטית לכל האשכול. `npx tsc` נקי. אומת חי ב-Playwright (BYPASS מקומי מול digitek-dev): ניתוח מערכות→37, AI/ML→30 (המקרה הקשה שנרמול היה מפספס), הסרת סינון→113, מובייל 390px, 0 שגיאות. commit `2a0c74e`. |
 
 ---
 
 ## 10. שיחה אחרונה
 
-> **תאריך**: 17.09.2026
-> **נושא**: שדרוג עיצוב רובד 5 לרמת המתחרה "נימבוס" (מוקאפ B) + קישור/כפתור שיתוף ציבורי
+> **תאריך**: 30.11.2026
+> **נושא**: חזרה ל-LIBA — בדיקת תקינות תשתית + תיקון הסופר-באג של סינון הספקים לפי התמחות
 
 ### מה קרה
-- המשתמש הראה את המתחרה [roved-5.ai.studio](https://roved-5.ai.studio/) ("נימבוס"). אבחנתי: אותו מידע, הפער = ליטוש + פיצ'רים (KPI bar, מועדפים, השוואה, ייצוא, צ'אט AI, מיתוג).
-- בנינו 3 מוקאפים; המשתמש בחר **B (לוח בקרה)** ומימשנו את כל 4 קבוצות הפיצ'רים, על הדף הפנימי והציבורי כאחד (`publicMode` מסתיר שיתוף/ניהול).
-- קדם לכך: קישור ציבורי `/share/layer5` (בלי התחברות) + כפתור "🔗 שתף" במודול (צפייה בלבד / מערכת מלאה).
-- **אימות חי (Playwright, אנונימי)**: הכל עובד — כולל צ'אט Gemini שהחזיר שירותי גיבוי אמיתיים, השוואה, מובייל 390px, 0 שגיאות.
-- commits: `62ca8ee` (עיצוב), `df9d9d2` (מוקאפים), `2209eaf` (כפתור שיתוף), `9d260ac` (קישור ציבורי).
+- **בדיקת תקינות (לבקשת המשתמש)**: Supabase digitek-dev פעיל, ה-advisors מראים רק ממצאים ישנים ומוכרים (SECURITY DEFINER מכוון, leaked-password off) — אין regression. Vercel `calculator` — כל ה-deployments READY, preview של develop עדכני. CLAUDE.md מעודכן (5 ה-commits האחרונים הם `docs(coe-hub)` — לא LIBA).
+- ⚠️ **נקודה שחשוב לדעת**: ה-**production (`main`) עדיין תקוע על commit מיוני** (`00441a6`). כל עבודת ספטמבר (עיצוב רובד 5, `/share/layer5`, מודול אשכולות, פיצול ספקים טק/דיגיטל) + התיקון של היום קיימים **רק ב-preview/develop**. דרוש merge ל-main כדי שיהיו בפרודקשן.
+- **הסופר-באג תוקן**: במודול האשכולות, בחירת התמחות ספציפית הציגה את כל ספקי האשכול. השורש: `SuppliersDrawer` סינן לפי אשכול בלבד והתעלם מההתמחות. נבנה מיפוי מדויק לכל 63 ההתמחויות (נספח ב'→ד1/ד2) ב-`specializationMapping.ts`, וה-drawer מסנן כעת ברמת ההתמחות עם chip ניתן להסרה. פרטים מלאים בשורת ההיסטוריה 30.11.
+- **אימות חי (Playwright, BYPASS מקומי מול digitek-dev)**: ניתוח מערכות→37 ספקים, AI/ML→30 (המקרה שנרמול היה מפספס), הסרת סינון→113, מובייל 390px, 0 שגיאות קונסול.
+- commit `2a0c74e` (develop).
 
 ### נותר / אופציונלי
-- [ ] QA ידני של המשתמש ב-preview (מועדפים נשמרים ברענון, ייצוא Excel/PDF יורד).
-- [ ] merge ל-main לקישור ציבורי יציב על דומיין הפרודקשן.
-- [ ] אופציונלי: view toggle גריד↔טבלה (לא נכלל ב-B; אפשר להוסיף בטולבר).
+- [ ] **merge develop→main** — כדי שכל עבודת ספט'–נוב' (כולל תיקון זה) תעלה לפרודקשן. כרגע הכל חי רק ב-preview.
+- [ ] QA ידני של המשתמש ב-preview על `/expertise` (בחירת כמה התמחויות שונות, בדיקת הסרת/החזרת הסינון).
 
 ---
 
