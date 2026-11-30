@@ -26,7 +26,11 @@ interface SupplierSummary {
   specs: string[]
   large: number
   small: number
+  lr: number
 }
+
+type SizeOpt = 'גדול' | 'קטן' | 'ל.ר'
+const SIZE_ORDER: SizeOpt[] = ['גדול', 'קטן', 'ל.ר']
 
 interface Props {
   open: boolean
@@ -48,6 +52,8 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
   const [q, setQ] = useState('')
   // סינון להתמחות פעיל כל עוד ה-chip קיים (ניתן להסרה כדי לראות את כל האשכול)
   const [specChip, setSpecChip] = useState(true)
+  // סינון גודל: הכל / גדול / קטן / ל.ר (ל.ר רק באשכולות דיגיטל)
+  const [sizeFilter, setSizeFilter] = useState<'all' | SizeOpt>('all')
 
   // ESC סוגר
   useEffect(() => {
@@ -57,9 +63,9 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // בכל פתיחה מחדש (או החלפת התמחות) — אפס חיפוש והחזר את סינון ההתמחות
+  // בכל פתיחה מחדש (או החלפת התמחות) — אפס חיפוש/סינון גודל והחזר את סינון ההתמחות
   useEffect(() => {
-    if (open) { setQ(''); setSpecChip(true) }
+    if (open) { setQ(''); setSpecChip(true); setSizeFilter('all') }
   }, [open, cluster?.cluster_id, specName])
 
   // שליפת הספקים של האשכול הממופה
@@ -84,11 +90,32 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
 
   // סינון ברמת ה-qualification: רק שורות של ההתמחות הממופית (כשהסינון פעיל)
   const filterActive = specChip && !!mappedSpecs
-  const visibleRows = useMemo(() => {
+  const specFilteredRows = useMemo(() => {
     if (!filterActive) return rows
     const set = new Set(mappedSpecs)
     return rows.filter(r => set.has(r.specialization_name))
   }, [rows, filterActive, mappedSpecs])
+
+  // הגדלים הקיימים + כמה ספקים (distinct) בכל גודל — לבניית ה-pills הדינמיים
+  const sizeStats = useMemo(() => {
+    const bySize = new Map<SizeOpt, Set<string>>()
+    const all = new Set<string>()
+    specFilteredRows.forEach(r => {
+      all.add(r.supplier_id)
+      if (r.size) {
+        if (!bySize.has(r.size)) bySize.set(r.size, new Set())
+        bySize.get(r.size)!.add(r.supplier_id)
+      }
+    })
+    const sizes = SIZE_ORDER.filter(s => bySize.has(s))
+    return { all: all.size, bySize, sizes }
+  }, [specFilteredRows])
+
+  // סינון גודל מעל סינון ההתמחות
+  const visibleRows = useMemo(() => {
+    if (sizeFilter === 'all') return specFilteredRows
+    return specFilteredRows.filter(r => r.size === sizeFilter)
+  }, [specFilteredRows, sizeFilter])
 
   const suppliers = useMemo<SupplierSummary[]>(() => {
     const map = new Map<string, SupplierSummary>()
@@ -96,12 +123,13 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
       let s = map.get(r.supplier_id)
       if (!s) {
         s = { id: r.supplier_id, name: r.supplier_name, manof: r.manof_number,
-              agreement: r.sigma_agreement_no, validTo: r.valid_to, specs: [], large: 0, small: 0 }
+              agreement: r.sigma_agreement_no, validTo: r.valid_to, specs: [], large: 0, small: 0, lr: 0 }
         map.set(r.supplier_id, s)
       }
       if (!s.specs.includes(r.specialization_name)) s.specs.push(r.specialization_name)
       if (r.size === 'גדול') s.large++
       else if (r.size === 'קטן') s.small++
+      else if (r.size === 'ל.ר') s.lr++
     })
     return Array.from(map.values()).sort((a, b) => b.specs.length - a.specs.length)
   }, [visibleRows])
@@ -171,6 +199,27 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
                 />
                 {q && <button className={styles.searchClear} onClick={() => setQ('')}>✕</button>}
               </div>
+
+              {/* סינון גודל — pills דינמיים לפי הגדלים הקיימים באשכול */}
+              {sizeStats.sizes.length > 0 && (
+                <div className={styles.sizeSeg}>
+                  <button
+                    className={`${styles.segBtn} ${sizeFilter === 'all' ? styles.segOn : ''}`}
+                    onClick={() => setSizeFilter('all')}
+                  >
+                    הכל <span className={styles.segCnt}>{sizeStats.all}</span>
+                  </button>
+                  {sizeStats.sizes.map(sz => (
+                    <button
+                      key={sz}
+                      className={`${styles.segBtn} ${sizeFilter === sz ? styles.segOn : ''}`}
+                      onClick={() => setSizeFilter(sz)}
+                    >
+                      {sz} <span className={styles.segCnt}>{sizeStats.bySize.get(sz)!.size}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className={styles.body}>
@@ -181,12 +230,15 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
               ) : filtered.length === 0 ? (
                 <div className={styles.empty}>
                   <div className={styles.emptyIcon}>🔍</div>
-                  <div>{suppliers.length === 0 ? (filterActive ? 'אין ספקים שזכו בהתמחות זו' : 'אין ספקים זוכים באשכול זה') : `אין ספקים תואמים ל-"${q}"`}</div>
+                  <div>{suppliers.length === 0 ? (sizeFilter !== 'all' ? `אין ספקים בגודל ${sizeFilter}` : filterActive ? 'אין ספקים שזכו בהתמחות זו' : 'אין ספקים זוכים באשכול זה') : `אין ספקים תואמים ל-"${q}"`}</div>
                   {q && <button className={styles.chipReset} onClick={() => setQ('')} style={{ marginTop: 12 }}>✕ נקה חיפוש</button>}
                 </div>
               ) : (
                 <>
-                  <div className={styles.countLine}><b>{filtered.length}</b> ספקים זכו {filterActive ? 'בהתמחות זו' : 'באשכול זה'}</div>
+                  <div className={styles.countLine}>
+                    <b>{filtered.length}</b> ספקים זכו {filterActive ? 'בהתמחות זו' : 'באשכול זה'}
+                    {sizeFilter !== 'all' && ` · גודל ${sizeFilter}`}
+                  </div>
                   {filtered.map(s => {
                     const b = validity(s.validTo)
                     return (
@@ -198,8 +250,9 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
                           {s.specs.length > 4 && <span className={styles.vcTagMore}>+{s.specs.length - 4}</span>}
                         </div>
                         <div className={styles.vcFoot}>
-                          <span className={styles.vcSize}>גדול <b>{s.large}</b></span>
-                          <span className={styles.vcSize}>קטן <b>{s.small}</b></span>
+                          {s.large > 0 && <span className={styles.vcSize}>גדול <b>{s.large}</b></span>}
+                          {s.small > 0 && <span className={styles.vcSize}>קטן <b>{s.small}</b></span>}
+                          {s.lr > 0 && <span className={styles.vcSize}>ל.ר <b>{s.lr}</b></span>}
                           <span className={`${styles.badge} ${b.cls}`}>● {b.label}</span>
                         </div>
                       </div>
