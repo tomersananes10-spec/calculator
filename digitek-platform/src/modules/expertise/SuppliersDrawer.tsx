@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import type { ExpertiseCluster } from './types'
 import { resolveSupplierCluster, domainLabel, type SupplierClusterRef } from './clusterMapping'
+import { resolveSupplierSpecs } from './specializationMapping'
 import styles from './SuppliersDrawer.module.css'
 
 // שורה מצומצמת מתוך public.v_winning_suppliers_flat
@@ -38,13 +39,15 @@ interface Props {
 
 export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule }: Props) {
   const ref = cluster ? resolveSupplierCluster(cluster.cluster_id) : null
+  // שמות ההתמחות בצד הספקים המקבילים לזו שנבחרה (null = אין מיפוי → כל האשכול)
+  const mappedSpecs = useMemo(() => resolveSupplierSpecs(specName), [specName])
 
   const [rows, setRows] = useState<FlatRow[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState('')
-  // chip נשמר עד שמנקים אותו במפורש
-  const [clusterChip, setClusterChip] = useState(true)
+  // סינון להתמחות פעיל כל עוד ה-chip קיים (ניתן להסרה כדי לראות את כל האשכול)
+  const [specChip, setSpecChip] = useState(true)
 
   // ESC סוגר
   useEffect(() => {
@@ -54,10 +57,10 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // בכל פתיחה מחדש — אפס חיפוש והחזר את ה-chip
+  // בכל פתיחה מחדש (או החלפת התמחות) — אפס חיפוש והחזר את סינון ההתמחות
   useEffect(() => {
-    if (open) { setQ(''); setClusterChip(true) }
-  }, [open, cluster?.cluster_id])
+    if (open) { setQ(''); setSpecChip(true) }
+  }, [open, cluster?.cluster_id, specName])
 
   // שליפת הספקים של האשכול הממופה
   useEffect(() => {
@@ -79,9 +82,17 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
     return () => { cancelled = true }
   }, [open, ref?.domain, ref?.clusterSlug])
 
+  // סינון ברמת ה-qualification: רק שורות של ההתמחות הממופית (כשהסינון פעיל)
+  const filterActive = specChip && !!mappedSpecs
+  const visibleRows = useMemo(() => {
+    if (!filterActive) return rows
+    const set = new Set(mappedSpecs)
+    return rows.filter(r => set.has(r.specialization_name))
+  }, [rows, filterActive, mappedSpecs])
+
   const suppliers = useMemo<SupplierSummary[]>(() => {
     const map = new Map<string, SupplierSummary>()
-    rows.forEach(r => {
+    visibleRows.forEach(r => {
       let s = map.get(r.supplier_id)
       if (!s) {
         s = { id: r.supplier_id, name: r.supplier_name, manof: r.manof_number,
@@ -93,7 +104,7 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
       else if (r.size === 'קטן') s.small++
     })
     return Array.from(map.values()).sort((a, b) => b.specs.length - a.specs.length)
-  }, [rows])
+  }, [visibleRows])
 
   const filtered = useMemo(() => {
     const t = q.trim()
@@ -135,16 +146,19 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
               </div>
 
               <div className={styles.chips}>
-                {clusterChip && (
+                {/* התמחות ממופית → chip סינון פעיל, ניתן להסרה כדי לראות את כל האשכול */}
+                {mappedSpecs && specName && specChip && (
                   <span className={styles.chip}>
-                    אשכול: {ref.clusterName}
-                    <button className={styles.chipX} onClick={() => setClusterChip(false)} aria-label="הסר">✕</button>
+                    התמחות: {specName}
+                    <button className={styles.chipX} onClick={() => setSpecChip(false)} aria-label="הסר סינון">✕</button>
                   </span>
                 )}
-                {specName && <span className={styles.chipMuted}>מתוך: {specName}</span>}
-                {!clusterChip && (
-                  <button className={styles.chipReset} onClick={() => setClusterChip(true)}>↺ החזר אשכול</button>
+                {mappedSpecs && specName && !specChip && (
+                  <button className={styles.chipReset} onClick={() => setSpecChip(true)}>↺ סנן להתמחות</button>
                 )}
+                {/* התמחות שאין לה מקבילה אצל הספקים — תיוג בלבד, מציג את כל האשכול */}
+                {!mappedSpecs && specName && <span className={styles.chipMuted}>מתוך: {specName}</span>}
+                <span className={styles.chipMuted}>אשכול: {ref.clusterName}</span>
               </div>
 
               <div className={styles.searchWrap}>
@@ -167,12 +181,12 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
               ) : filtered.length === 0 ? (
                 <div className={styles.empty}>
                   <div className={styles.emptyIcon}>🔍</div>
-                  <div>{suppliers.length === 0 ? 'אין ספקים זוכים באשכול זה' : `אין ספקים תואמים ל-"${q}"`}</div>
+                  <div>{suppliers.length === 0 ? (filterActive ? 'אין ספקים שזכו בהתמחות זו' : 'אין ספקים זוכים באשכול זה') : `אין ספקים תואמים ל-"${q}"`}</div>
                   {q && <button className={styles.chipReset} onClick={() => setQ('')} style={{ marginTop: 12 }}>✕ נקה חיפוש</button>}
                 </div>
               ) : (
                 <>
-                  <div className={styles.countLine}><b>{filtered.length}</b> ספקים זכו באשכול זה</div>
+                  <div className={styles.countLine}><b>{filtered.length}</b> ספקים זכו {filterActive ? 'בהתמחות זו' : 'באשכול זה'}</div>
                   {filtered.map(s => {
                     const b = validity(s.validTo)
                     return (
