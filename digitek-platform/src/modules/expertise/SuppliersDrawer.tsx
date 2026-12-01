@@ -142,14 +142,6 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
     )
   }, [suppliers, q])
 
-  function validity(validTo: string | null): { label: string; cls: string } {
-    if (!validTo) return { label: 'ללא תאריך', cls: styles.badgeGrey }
-    const days = Math.floor((new Date(validTo).getTime() - Date.now()) / 86400000)
-    if (days < 0) return { label: 'פג תוקף', cls: styles.badgeRed }
-    if (days < 90) return { label: `פג בעוד ${days} ימים`, cls: styles.badgeAmber }
-    return { label: `בתוקף עד ${new Date(validTo).getFullYear()}`, cls: styles.badgeGreen }
-  }
-
   const accent = cluster ? `hsl(${cluster.hue} 60% 48%)` : 'var(--primary)'
   const accentBg = cluster ? `hsl(${cluster.hue} 60% 96%)` : 'var(--primary-bg)'
 
@@ -240,7 +232,6 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
                     {sizeFilter !== 'all' && ` · גודל ${sizeFilter}`}
                   </div>
                   {filtered.map(s => {
-                    const b = validity(s.validTo)
                     return (
                       <div key={s.id} className={styles.vcard}>
                         <div className={styles.vcName}>{s.name}</div>
@@ -253,7 +244,6 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
                           {s.large > 0 && <span className={styles.vcSize}>גדול <b>{s.large}</b></span>}
                           {s.small > 0 && <span className={styles.vcSize}>קטן <b>{s.small}</b></span>}
                           {s.lr > 0 && <span className={styles.vcSize}>ל.ר <b>{s.lr}</b></span>}
-                          <span className={`${styles.badge} ${b.cls}`}>● {b.label}</span>
                         </div>
                       </div>
                     )
