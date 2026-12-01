@@ -12,6 +12,7 @@ import {
   ROLES_DATA, LEVEL_LABELS, AIML_ITEMS, levelsForRole, priceForLine, makeLine, unitLabel,
 } from './catalog'
 import { GanttTab } from './components/GanttTab'
+import { MilestonesTab } from './components/MilestonesTab'
 import styles from './ImplPlanBuilder.module.css'
 
 interface Props {
@@ -21,7 +22,6 @@ interface Props {
 }
 
 const PENDING: Record<string, { phase: string; desc: string }> = {
-  milestones: { phase: 'שלב 4 — ניהול סיכון', desc: 'אבני דרך, תנאי מעבר, מטריצת סיכונים ותלויות בין-בריפים.' },
   layers:     { phase: 'שלב 5 — ארכיטקטורה', desc: 'תצוגת שכבות הנתונים — אחריות, מבצע וזרימה בין שכבות.' },
 }
 
@@ -405,8 +405,11 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
         {/* ===== GANTT & FTE ===== */}
         {tab === 'gantt' && <GanttTab state={state} setState={setState} />}
 
+        {/* ===== MILESTONES & RISKS ===== */}
+        {tab === 'milestones' && <MilestonesTab state={state} setState={setState} />}
+
         {/* ===== PENDING sections ===== */}
-        {(tab === 'milestones' || tab === 'layers') && (
+        {tab === 'layers' && (
           <div className={styles.card}>
             <div className={styles.ph}>
               <div className={styles.phIc}>{PLAN_TABS.find(t => t.key === tab)?.icon}</div>
