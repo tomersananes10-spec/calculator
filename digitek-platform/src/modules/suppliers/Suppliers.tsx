@@ -123,11 +123,21 @@ export function Suppliers() {
 
     if (clusterSlug) {
       const found = rows.find(r => r.cluster_slug === clusterSlug)
-      if (found) { setDomain(found.domain); setClusterId(found.cluster_id) }
+      if (found) {
+        setDomain(found.domain)
+        // שמור את סינון ההתמחות דרך אפקט איפוס ה-specs שמופעל ע"י שינוי clusterId
+        if (specName) restoringFilters.current = true
+        setClusterId(found.cluster_id)
+      }
     }
     if (specName) {
-      const found = rows.find(r => r.specialization_name === specName)
-      if (found) { setDomain(found.domain); setSpecIds(new Set([found.specialization_id])) }
+      // תומך בכמה שמות (one-to-many) מופרדים ב-"|"
+      const names = specName.split('|')
+      const matched = rows.filter(r => names.includes(r.specialization_name))
+      if (matched.length) {
+        setDomain(matched[0].domain)
+        setSpecIds(new Set(matched.map(r => r.specialization_id)))
+      }
     }
 
     if (stepId) {

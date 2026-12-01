@@ -37,8 +37,8 @@ interface Props {
   cluster: ExpertiseCluster | null
   specName: string | null
   onClose: () => void
-  /** מעבר למודול הספקים המלא עם הפרמטרים שנשמרו */
-  onGoToModule: (ref: SupplierClusterRef) => void
+  /** מעבר למודול הספקים המלא עם האשכול + ההתמחות הממופית (אם סינון ההתמחות פעיל) */
+  onGoToModule: (ref: SupplierClusterRef, supplierSpecs?: string[]) => void
 }
 
 export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule }: Props) {
@@ -253,10 +253,17 @@ export function SuppliersDrawer({ open, cluster, specName, onClose, onGoToModule
             </div>
 
             <div className={styles.foot}>
-              <button className={styles.goModule} onClick={() => onGoToModule(ref)}>
+              <button
+                className={styles.goModule}
+                onClick={() => onGoToModule(ref, filterActive ? mappedSpecs ?? undefined : undefined)}
+              >
                 <span>גש למודול ספקים המלא</span><span>←</span>
               </button>
-              <div className={styles.goHint}>האשכול ({domainLabel(ref.domain)} · {ref.clusterName}) יעבור אוטומטית למודול</div>
+              <div className={styles.goHint}>
+                {filterActive && specName
+                  ? `ההתמחות "${specName}" תעבור אוטומטית למודול`
+                  : `האשכול (${domainLabel(ref.domain)} · ${ref.clusterName}) יעבור אוטומטית למודול`}
+              </div>
             </div>
           </>
         )}

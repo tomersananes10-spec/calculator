@@ -113,9 +113,11 @@ export function Expertise() {
     setDrawerOpen(true)
   }
 
-  // מעבר יזום למודול הספקים המלא, עם האשכול הממופה כפרמטר ב-URL
-  function goToSuppliersModule(ref: SupplierClusterRef) {
-    navigate(`/suppliers?cluster=${encodeURIComponent(ref.clusterSlug)}`)
+  // מעבר יזום למודול הספקים המלא, עם האשכול + ההתמחות הממופית כפרמטרים ב-URL
+  function goToSuppliersModule(ref: SupplierClusterRef, supplierSpecs?: string[]) {
+    const params = new URLSearchParams({ cluster: ref.clusterSlug })
+    if (supplierSpecs && supplierSpecs.length) params.set('specialization', supplierSpecs.join('|'))
+    navigate(`/suppliers?${params.toString()}`)
   }
 
   if (loading) {
