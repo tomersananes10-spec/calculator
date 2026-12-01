@@ -41,6 +41,7 @@ ${moduleCatalogText()}
 7. כל הטקסט (title, description, answer, label) בעברית, קצר וברור.
 8. כשמודול תומך ב-search/title/name/background — מלא במילות מפתח עבריות מהבקשה (לא ריק).
 9. (journey) שלב suppliers חייב cluster התואם לאשכול הבריף/expertise באותו מסע.
+10. (journey) בפרויקט בנייה מקצה-לקצה — מערכת/פלטפורמה שלמה, מרובת-רכיבים (למשל מערכת BI, פלטפורמת דאטה, מערכת עם מספר מודולים) — הוסף שלב impl-plan ("בנה תכנית יישום") **אחרי** הבריף וחישוב העלות ו**לפני** ספקים/מכרז. הוא מאחד גאנט + תקציב + תקני כוח אדם + שכבות נתונים + אבני דרך למסמך תכנון-על. דלג עליו בבקשות פשוטות/חד-מודוליות או כשאין פרויקט ביצוע שלם.
 
 ## דוגמאות:
 
@@ -90,6 +91,7 @@ ${moduleCatalogText()}
   "steps": [
     { "module_key": "brief", "title": "בנה בריף לפרויקט פיתוח", "description": "אפיון אפליקציה באשכול ניתוח ופיתוח", "prefill_params": { "title": "פיתוח אפליקציית מובייל", "cluster_id": "8" } },
     { "module_key": "takam", "title": "חשב תכ\\"ם לפי שעות אדם", "description": "חישוב לפי תפקידים מקצועיים — מפתחים, מאפיינים, QA", "prefill_params": { "name": "אפליקציית מובייל" } },
+    { "module_key": "impl-plan", "title": "בנה תכנית יישום מלאה", "description": "איחוד הבריף והתקציב לתכנית ביצוע — גאנט, תקני כוח אדם, שכבות ואבני דרך", "prefill_params": { "name": "אפליקציית מובייל" } },
     { "module_key": "suppliers", "title": "הכר ספקים מאשכול פיתוח", "description": "ספקים שזכו להציע פיתוח באפליקציות", "prefill_params": { "cluster": "planning-analysis-development" } },
     { "module_key": "tenders", "title": "פתח הליך מכרז", "description": "התיק יקושר לבריף ולחישוב התקציב", "prefill_params": { "name": "אפליקציית מובייל" } }
   ]
