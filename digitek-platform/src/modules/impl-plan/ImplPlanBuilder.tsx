@@ -14,6 +14,7 @@ import {
 import { GanttTab } from './components/GanttTab'
 import { MilestonesTab } from './components/MilestonesTab'
 import { LayersTab } from './components/LayersTab'
+import { downloadPlanHtml, exportPlanPdf } from './exportHtml'
 import styles from './ImplPlanBuilder.module.css'
 
 interface Props {
@@ -31,6 +32,8 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [ready, setReady] = useState(!!initialState)
   const [addMenuFor, setAddMenuFor] = useState<number | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [pdfBusy, setPdfBusy] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mounted = useRef(false)
 
@@ -145,7 +148,18 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
           </div>
           <div className={styles.tbActions}>
             {saveLabel && <span className={styles.save}>{saveLabel}</span>}
-            <button className={`${styles.btn} ${styles.btnSoft}`} disabled title="ייבוא מבריף/חישוב — שלב מאוחר">📥 ייבא</button>
+            <div className={styles.exportWrap}>
+              <button className={`${styles.btn} ${styles.btnSoft}`} onClick={() => setExportOpen(o => !o)}>⬇ ייצוא</button>
+              {exportOpen && (
+                <div className={styles.exportMenu}>
+                  <button className={styles.exportItem} onClick={() => { downloadPlanHtml(state); setExportOpen(false) }}>📄 HTML עצמאי</button>
+                  <button className={styles.exportItem} disabled={pdfBusy}
+                    onClick={async () => { setPdfBusy(true); try { await exportPlanPdf(state) } finally { setPdfBusy(false); setExportOpen(false) } }}>
+                    {pdfBusy ? '🖨️ מכין PDF…' : '🖨️ PDF'}
+                  </button>
+                </div>
+              )}
+            </div>
             <button className={`${styles.btn} ${styles.btnGhost}`} onClick={onClose}>← התכניות שלי</button>
           </div>
         </div>
