@@ -9,8 +9,20 @@ import {
 } from './calc'
 import { LEVEL_LABELS } from './catalog'
 
-function esc(s: string): string {
-  return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+// esc מכסה גם ' (למקרה של ערך בתוך attribute); משמש לכל ערך דינמי —
+// שם, מספר, ותווית שכבה שעשויה ליפול חזרה לערך גולמי מ-JSONB.
+function esc(s: unknown): string {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+}
+
+// צבע בטוח ל-attribute style: רק hex תקין, אחרת ברירת מחדל ניטרלית.
+function safeColor(c: string | undefined): string {
+  return c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#94a3b8'
+}
+
+// תווית שכבה (מילון → fallback לערך הגולמי, מבורח)
+function layerLabel(key: string): string {
+  return esc(LAYER_LABEL[key] || key)
 }
 
 function sectionBrief(state: ImplPlanState): string {
@@ -22,7 +34,7 @@ function sectionBrief(state: ImplPlanState): string {
     const rows = lines.map(l => `
       <tr><td>${esc(l.name)}</td><td>${SOURCE_LABELS[l.source]}</td>
       <td>${l.source === 'aiml' ? SIZE_LABELS[l.size] : l.source === 'takam' ? LEVEL_LABELS[l.level ?? ''] ?? '' : '—'}</td>
-      <td class="n">${fmtIls(l.unitPrice)}</td><td class="n">${l.base}</td><td class="n">${l.extra}</td>
+      <td class="n">${fmtIls(l.unitPrice)}</td><td class="n">${esc(l.base)}</td><td class="n">${esc(l.extra)}</td>
       <td class="n">${fmtIls(lineTotal(l))}</td></tr>`).join('')
     return `<div class="card"><h2>בריף ${bk}</h2>
       <table><tr><th>תוצר</th><th>מקור</th><th>גודל/דרגה</th><th class="n">מחיר יחידה</th><th class="n">בסיס</th><th class="n">נוספת</th><th class="n">סה"כ</th></tr>
@@ -37,16 +49,16 @@ function sectionBudget(state: ImplPlanState): string {
   const maxF = Math.max(1, ...flow)
   const briefRows = ([1, 2, 3] as const).filter(k => b.perBrief[k] > 0)
     .map(k => `<tr><td>בריף ${k}</td><td class="n">${fmtIls(b.perBrief[k])}</td></tr>`).join('')
-  const bars = flow.map((v, m) => `<div class="fcol"><div class="fbar" style="height:${(v / maxF) * 100}%"></div><span>${m}</span></div>`).join('')
+  const bars = flow.map((v, m) => `<div class="fcol"><div class="fbar" style="height:${(Number(v) || 0) / maxF * 100}%"></div><span>${esc(m)}</span></div>`).join('')
   return `<div class="card"><h2>סיכום תקציב</h2><table>
     ${briefRows}
     ${b.matchingAdj !== 0 ? `<tr><td>התאמת מחיר (מאצ'ינג)</td><td class="n">${fmtIls(b.matchingAdj)}</td></tr>` : ''}
-    <tr><td>ריזרב / סיכון ${state.params.riskPct}%</td><td class="n">${fmtIls(b.risk)}</td></tr>
+    <tr><td>ריזרב / סיכון ${esc(state.params.riskPct)}%</td><td class="n">${fmtIls(b.risk)}</td></tr>
     <tr class="tot"><td>סה"כ ספקים</td><td class="n">${fmtIls(b.suppliersTotal)}</td></tr>
     ${b.cloudTotal > 0 ? `<tr><td>ענן + רישוי</td><td class="n">${fmtIls(b.cloudTotal)}</td></tr>` : ''}
     ${b.otherTotal > 0 ? `<tr><td>עלויות נוספות</td><td class="n">${fmtIls(b.otherTotal)}</td></tr>` : ''}
     <tr class="tot"><td>סה"כ לפני מע"מ</td><td class="n">${fmtIls(b.preVat)}</td></tr>
-    <tr><td>מע"מ ${state.params.vat}%</td><td class="n">${fmtIls(b.vat)}</td></tr>
+    <tr><td>מע"מ ${esc(state.params.vat)}%</td><td class="n">${fmtIls(b.vat)}</td></tr>
     <tr class="tot"><td>סה"כ כולל מע"מ</td><td class="n">${fmtIls(b.grand)}</td></tr>
   </table>
   <h2 style="margin-top:16px">תזרים חודשי (ספק)</h2><div class="flow">${bars}</div></div>`
@@ -56,10 +68,10 @@ function sectionGantt(state: ImplPlanState): string {
   const n = state.meta.durationMonths
   const months = Array.from({ length: n + 1 }, (_, i) => i)
   if (state.gantt.length === 0) return ''
-  const head = `<tr><th class="lbl">רכיב</th>${months.map(m => `<th class="m">${m}</th>`).join('')}</tr>`
+  const head = `<tr><th class="lbl">רכיב</th>${months.map(m => `<th class="m">${esc(m)}</th>`).join('')}</tr>`
   const rows = state.gantt.map(g => {
     if (g.type === 'group') return `<tr class="grp"><td class="lbl" colspan="${months.length + 1}">${esc(g.name)}</td></tr>`
-    const color = LAYER_COLOR[g.layer] || '#1e40af'
+    const color = safeColor(LAYER_COLOR[g.layer])
     const cells = months.map(m => {
       if (g.type === 'ms') return `<td class="m">${m === g.s ? '<span class="dia">◆</span>' : ''}</td>`
       const inSpan = m >= g.s && m <= Math.max(g.s, g.e)
@@ -77,26 +89,26 @@ function sectionHeat(state: ImplPlanState): string {
   const n = state.meta.durationMonths
   const months = Array.from({ length: n + 1 }, (_, i) => i)
   const totals = fteTotals(state)
-  const head = `<tr><th class="lbl">תפקיד</th>${months.map(m => `<th class="m">${m}</th>`).join('')}</tr>`
+  const head = `<tr><th class="lbl">תפקיד</th>${months.map(m => `<th class="m">${esc(m)}</th>`).join('')}</tr>`
   const rows = state.roles.map(r => {
     const fte = resizeArray(r.fte, n + 1)
-    const color = LAYER_COLOR[r.layer] || '#1e40af'
+    const color = safeColor(LAYER_COLOR[r.layer])
     const cells = months.map(m => {
-      const v = fte[m] || 0
+      const v = Number(fte[m]) || 0
       if (!v) return '<td class="m"></td>'
       const a = Math.min(1, v / 2)
-      return `<td class="m" style="background:${color};opacity:${0.25 + a * 0.6};color:${a > 0.5 ? '#fff' : '#0f172a'}">${v}</td>`
+      return `<td class="m" style="background:${color};opacity:${0.25 + a * 0.6};color:${a > 0.5 ? '#fff' : '#0f172a'}">${esc(v)}</td>`
     }).join('')
-    return `<tr><td class="lbl">${esc(r.name)} · ${LEVEL_LABELS[r.level] ?? ''}</td>${cells}</tr>`
+    return `<tr><td class="lbl">${esc(r.name)} · ${esc(LEVEL_LABELS[r.level] ?? '')}</td>${cells}</tr>`
   }).join('')
-  const tot = `<tr class="tot"><td class="lbl">סה"כ FTE</td>${totals.map(t => `<td class="m">${t || ''}</td>`).join('')}</tr>`
+  const tot = `<tr class="tot"><td class="lbl">סה"כ FTE</td>${totals.map(t => `<td class="m">${t ? esc(t) : ''}</td>`).join('')}</tr>`
   return `<div class="card"><h2>תקני כוח אדם (FTE)</h2><div class="scroll"><table class="gantt">${head}${rows}${tot}</table></div></div>`
 }
 
 function sectionMilestones(state: ImplPlanState): string {
   const ms = state.gantt.filter(g => g.type === 'ms')
   const msT = ms.length ? `<div class="card"><h2>אבני דרך</h2><table><tr><th>אבן דרך</th><th>חודש</th><th>תנאי מעבר</th></tr>
-    ${ms.map(m => `<tr><td>◆ ${esc(m.name)}</td><td class="n">${m.s}</td><td>${esc(m.gate ?? '')}</td></tr>`).join('')}</table></div>` : ''
+    ${ms.map(m => `<tr><td>◆ ${esc(m.name)}</td><td class="n">${esc(m.s)}</td><td>${esc(m.gate ?? '')}</td></tr>`).join('')}</table></div>` : ''
   const rk = state.risks.length ? `<div class="card"><h2>מטריצת סיכונים</h2><table><tr><th>סיכון</th><th>חומרה</th><th>מענה</th></tr>
     ${state.risks.map(r => `<tr><td>${esc(r.title)}</td><td>${r.sev === 'high' ? 'גבוה' : r.sev === 'medium' ? 'בינוני' : 'נמוך'}</td><td>${esc(r.mitigation)}</td></tr>`).join('')}</table></div>` : ''
   const dp = state.dependencies.length ? `<div class="card"><h2>תלויות בין-בריפים</h2><table><tr><th>מ-</th><th>אל</th><th>מה עובר</th></tr>
@@ -109,7 +121,7 @@ function sectionLayers(state: ImplPlanState): string {
   const cost = new Map(layerDistribution(state).map(d => [d.layer, d.total]))
   const tiers = state.dataLayers.map((t, i) => {
     const c = cost.get(t.key) || 0
-    const color = LAYER_COLOR[t.key] || '#94a3b8'
+    const color = safeColor(LAYER_COLOR[t.key])
     const arr = i > 0 ? `<div class="flowarr">↑ ${esc(state.dataLayers[i - 1].flow || 'זרימה לשכבה מעל')}</div>` : ''
     return `${arr}<div class="tier" style="border-inline-start-color:${color}">
       <div class="th"><h3>${esc(t.title)}</h3>${c > 0 ? `<span class="pill">${fmtIls(c)}</span>` : ''}</div>
@@ -126,8 +138,8 @@ function sectionLayers(state: ImplPlanState): string {
 export function buildPlanHtml(state: ImplPlanState): string {
   const b = computeBudget(state)
   const dist = layerDistribution(state)
-  const distBar = dist.length ? `<div class="distbar">${dist.map(d => `<div style="flex:${Math.max(1, d.total)};background:${LAYER_COLOR[d.layer] || '#94a3b8'}"></div>`).join('')}</div>
-    <table>${dist.map(d => `<tr><td><span class="sw" style="background:${LAYER_COLOR[d.layer] || '#94a3b8'}"></span>${LAYER_LABEL[d.layer] || d.layer}</td><td class="n">${fmtIls(d.total)}</td></tr>`).join('')}</table>` : '<div class="note">אין שורות תוצר.</div>'
+  const distBar = dist.length ? `<div class="distbar">${dist.map(d => `<div style="flex:${Math.max(1, Number(d.total) || 0)};background:${safeColor(LAYER_COLOR[d.layer])}"></div>`).join('')}</div>
+    <table>${dist.map(d => `<tr><td><span class="sw" style="background:${safeColor(LAYER_COLOR[d.layer])}"></span>${layerLabel(d.layer)}</td><td class="n">${fmtIls(d.total)}</td></tr>`).join('')}</table>` : '<div class="note">אין שורות תוצר.</div>'
 
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -170,7 +182,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--border)}
 @media print{body{background:#fff;padding:0}.card,.hdr,.tile{break-inside:avoid}}
 </style></head><body><div class="wrap">
 <div class="hdr"><h1>🗺️ ${esc(state.meta.title)}</h1>
-<div class="sub">${esc(state.meta.ministry || 'ללא משרד')} · ${state.meta.durationMonths} חודשי ספק · תחילה ${esc(state.meta.projectStart || '—')} · תכנית יישום (LIBA)</div></div>
+<div class="sub">${esc(state.meta.ministry || 'ללא משרד')} · ${esc(state.meta.durationMonths)} חודשי ספק · תחילה ${esc(state.meta.projectStart || '—')} · תכנית יישום (LIBA)</div></div>
 <div class="kpis">
   <div class="tile"><div class="k">תקציב כולל (כולל מע"מ)</div><div class="v">${fmtCompact(b.grand)}</div></div>
   <div class="tile"><div class="k">לפני מע"מ</div><div class="v">${fmtCompact(b.preVat)}</div></div>
@@ -216,6 +228,8 @@ export async function exportPlanPdf(state: ImplPlanState): Promise<void> {
   const holder = document.createElement('div')
   holder.setAttribute('dir', 'rtl')
   holder.style.cssText = 'position:fixed;inset-inline-start:-99999px;top:0;width:1100px;background:#fff'
+  // innerHTML בטוח כאן: התוכן מגיע מ-buildPlanHtml שבו כל ערך דינמי מבורח
+  // ב-esc() + צבעים מאומתים מול hex, ה-<style> הוא קבוע מהתבנית.
   holder.innerHTML = `<style>${styleMatch?.[1] ?? ''}</style>${match?.[1] ?? ''}`
   document.body.appendChild(holder)
   try {
