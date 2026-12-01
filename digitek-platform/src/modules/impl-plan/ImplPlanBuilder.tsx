@@ -13,16 +13,13 @@ import {
 } from './catalog'
 import { GanttTab } from './components/GanttTab'
 import { MilestonesTab } from './components/MilestonesTab'
+import { LayersTab } from './components/LayersTab'
 import styles from './ImplPlanBuilder.module.css'
 
 interface Props {
   planId: string
   initialState?: ImplPlanState
   onClose: () => void
-}
-
-const PENDING: Record<string, { phase: string; desc: string }> = {
-  layers:     { phase: 'שלב 5 — ארכיטקטורה', desc: 'תצוגת שכבות הנתונים — אחריות, מבצע וזרימה בין שכבות.' },
 }
 
 const BRIEF_KEYS: (1 | 2 | 3)[] = [1, 2, 3]
@@ -408,19 +405,8 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
         {/* ===== MILESTONES & RISKS ===== */}
         {tab === 'milestones' && <MilestonesTab state={state} setState={setState} />}
 
-        {/* ===== PENDING sections ===== */}
-        {tab === 'layers' && (
-          <div className={styles.card}>
-            <div className={styles.ph}>
-              <div className={styles.phIc}>{PLAN_TABS.find(t => t.key === tab)?.icon}</div>
-              <div className={styles.phTitle}>{PLAN_TABS.find(t => t.key === tab)?.label}</div>
-              <div className={styles.note} style={{ marginTop: 6, maxWidth: '46ch', marginInline: 'auto' }}>
-                {PENDING[tab]?.desc}
-              </div>
-              <span className={styles.phTag}>⏳ {PENDING[tab]?.phase}</span>
-            </div>
-          </div>
-        )}
+        {/* ===== DATA LAYERS ===== */}
+        {tab === 'layers' && <LayersTab state={state} setState={setState} />}
       </main>
     </div>
   )
