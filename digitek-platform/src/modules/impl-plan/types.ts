@@ -89,6 +89,24 @@ export interface DataLayerTier {
   note: string
 }
 
+/** מקור הבריף בסלוט: ממחולל / העלאה / חדש (רגיל או סופר) */
+export type BriefSourceType = 'generator' | 'upload' | 'new'
+
+export interface BriefSlot {
+  key: 1 | 2 | 3
+  source: BriefSourceType | null  // null = עדיין לא נבחר מקור
+  kind?: 'regular' | 'super'      // רק כש-source='new'
+  briefId?: string                // generator: id של בריף שמור
+  title?: string                  // שם לתצוגה (שם בריף / שם קובץ)
+  cluster?: string                // אשכול (תצוגה)
+  docName?: string                // שם הקובץ (upload)
+  docPath?: string                // נתיב ב-Storage (upload)
+}
+
+export function emptyBriefSlots(): BriefSlot[] {
+  return [1, 2, 3].map(k => ({ key: k as 1 | 2 | 3, source: null }))
+}
+
 export interface ImplPlanState {
   version: 1
   meta: {
@@ -98,6 +116,7 @@ export interface ImplPlanState {
     durationMonths: number
   }
   params: PlanParams
+  briefSlots?: BriefSlot[]  // מקור כל בריף (אופציונלי — תכניות ישנות ללא השדה)
   productLines: ProductLine[]
   roles: RoleLine[]
   gantt: GanttRow[]
@@ -140,6 +159,7 @@ export function emptyPlanState(): ImplPlanState {
     version: 1,
     meta: { title: 'טיוטה ללא שם', ministry: '', projectStart: '2027-01', durationMonths: 12 },
     params: { ...DEFAULT_PARAMS },
+    briefSlots: emptyBriefSlots(),
     productLines: [],
     roles: [],
     gantt: [],

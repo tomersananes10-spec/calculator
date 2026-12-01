@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useImplPlans } from '../../hooks/useImplPlans'
 import {
-  PLAN_TABS, PLAN_LAYERS, LAYER_LABEL, LAYER_COLOR, SIZE_LABELS, SOURCE_LABELS,
-  emptyPlanState,
+  PLAN_TABS, LAYER_LABEL, LAYER_COLOR, emptyPlanState,
 } from './types'
-import type { ImplPlanState, PlanTabKey, ProductLine, LineSource, PlanSize } from './types'
+import type { ImplPlanState, PlanTabKey } from './types'
 import {
-  computeBudget, monthlyCashflow, layerDistribution, lineTotal, fmtIls, fmtCompact,
+  computeBudget, monthlyCashflow, layerDistribution, fmtIls, fmtCompact,
 } from './calc'
-import {
-  ROLES_DATA, LEVEL_LABELS, AIML_ITEMS, levelsForRole, priceForLine, makeLine, unitLabel,
-} from './catalog'
+import { SuperBriefTab } from './components/SuperBriefTab'
 import { GanttTab } from './components/GanttTab'
 import { MilestonesTab } from './components/MilestonesTab'
 import { LayersTab } from './components/LayersTab'
@@ -31,7 +28,6 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
   const [tab, setTab] = useState<PlanTabKey>('overview')
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [ready, setReady] = useState(!!initialState)
-  const [addMenuFor, setAddMenuFor] = useState<number | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -72,30 +68,6 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
   }
   function patchParam(p: Partial<ImplPlanState['params']>) {
     setState(s => ({ ...s, params: { ...s.params, ...p } }))
-  }
-
-  // ---- product lines ----
-  function addLine(briefKey: 1 | 2 | 3, source: LineSource) {
-    setState(s => ({ ...s, productLines: [...s.productLines, makeLine(briefKey, source, s.params.hoursPerMonth)] }))
-    setAddMenuFor(null)
-  }
-  function removeLine(id: string) {
-    setState(s => ({ ...s, productLines: s.productLines.filter(l => l.id !== id) }))
-  }
-  function updateLine(id: string, patch: Partial<ProductLine>) {
-    setState(s => ({
-      ...s,
-      productLines: s.productLines.map(l => {
-        if (l.id !== id) return l
-        const next = { ...l, ...patch }
-        // תמחור אוטומטי מחדש כשמשתנה הקטלוג/גודל/דרגה (לא עבור מותאם)
-        const repriceKeys = ['catId', 'size', 'level'] as const
-        if (next.source !== 'custom' && repriceKeys.some(k => k in patch)) {
-          next.unitPrice = priceForLine(next.source, next.catId, next.size, next.level, s.params.hoursPerMonth)
-        }
-        return next
-      }),
-    }))
   }
 
   // ---- cloud / other ----
@@ -257,45 +229,7 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
         )}
 
         {/* ===== SUPER BRIEF ===== */}
-        {tab === 'brief' && (
-          <div className={styles.stack}>
-            <div className={styles.imp}>📥 בנה כל בריף משורות תוצר — מתומחר אוטומטית מקטלוג תכ"ם או AI/ML, או מותאם ידני. (ייבוא מבריף/חישוב שמור — בשלב הבא.)</div>
-            {BRIEF_KEYS.map(bk => {
-              const lines = state.productLines.filter(l => l.briefKey === bk)
-              const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0)
-              return (
-                <div key={bk} className={styles.card}>
-                  <div className={styles.briefHead}>
-                    <div className={styles.h2}>בריף {bk}</div>
-                    <div className={styles.briefSub}>{lines.length} שורות · <b>{fmtIls(subtotal)}</b></div>
-                  </div>
-
-                  {lines.length === 0 && (
-                    <div className={styles.note} style={{ margin: '8px 0' }}>אין עדיין שורות בבריף זה.</div>
-                  )}
-
-                  {lines.map(l => (
-                    <LineRow key={l.id} line={l} onChange={p => updateLine(l.id, p)} onRemove={() => removeLine(l.id)} />
-                  ))}
-
-                  <div className={styles.addWrap}>
-                    {addMenuFor === bk ? (
-                      <div className={styles.addMenu}>
-                        <span className={styles.note}>הוסף שורה מ:</span>
-                        <button className={styles.chip} onClick={() => addLine(bk, 'takam')}>🧮 תכ"ם</button>
-                        <button className={styles.chip} onClick={() => addLine(bk, 'aiml')}>🤖 AI/ML</button>
-                        <button className={styles.chip} onClick={() => addLine(bk, 'custom')}>✏️ מותאם</button>
-                        <button className={`${styles.chip} ${styles.chipX}`} onClick={() => setAddMenuFor(null)}>ביטול</button>
-                      </div>
-                    ) : (
-                      <button className={`${styles.btn} ${styles.btnSoft}`} onClick={() => setAddMenuFor(bk)}>➕ הוסף תוצר</button>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
+        {tab === 'brief' && <SuperBriefTab state={state} setState={setState} planId={planId} />}
 
         {/* ===== BUDGET ===== */}
         {tab === 'budget' && (
@@ -422,84 +356,6 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
         {/* ===== DATA LAYERS ===== */}
         {tab === 'layers' && <LayersTab state={state} setState={setState} />}
       </main>
-    </div>
-  )
-}
-
-// ---- line row sub-component ----
-function LineRow({ line, onChange, onRemove }: {
-  line: ProductLine
-  onChange: (p: Partial<ProductLine>) => void
-  onRemove: () => void
-}) {
-  const total = lineTotal(line)
-  return (
-    <div className={styles.lineRow}>
-      <div className={styles.lineMain}>
-        <span className={`${styles.srcBadge} ${line.source === 'takam' ? styles.srcTakam : line.source === 'aiml' ? styles.srcAiml : styles.srcCustom}`}>{SOURCE_LABELS[line.source]}</span>
-        {line.source === 'takam' ? (
-          <select className={styles.input} value={line.catId}
-            onChange={e => {
-              const role = ROLES_DATA.find(r => r.id === e.target.value)
-              onChange({ catId: e.target.value, name: role?.name ?? '', level: levelsForRole(e.target.value)[0] })
-            }}>
-            {ROLES_DATA.map(r => <option key={r.id} value={r.id}>{r.id} · {r.name}</option>)}
-          </select>
-        ) : line.source === 'aiml' ? (
-          <select className={styles.input} value={line.catId}
-            onChange={e => {
-              const it = AIML_ITEMS.find(i => i.id === e.target.value)
-              onChange({ catId: e.target.value, name: it?.name ?? '' })
-            }}>
-            {AIML_ITEMS.map(i => <option key={i.id} value={i.id}>{i.icon} {i.name}</option>)}
-          </select>
-        ) : (
-          <input className={styles.input} value={line.name} onChange={e => onChange({ name: e.target.value })} placeholder="שם התוצר" />
-        )}
-      </div>
-
-      <div className={styles.lineCtl}>
-        {line.source === 'aiml' && (
-          <label className={styles.lf} data-label="גודל">
-            <select className={styles.inputSm} value={line.size} onChange={e => onChange({ size: e.target.value as PlanSize })}>
-              {(['small', 'medium', 'large'] as PlanSize[]).map(sz => <option key={sz} value={sz}>{SIZE_LABELS[sz]}</option>)}
-            </select>
-          </label>
-        )}
-        {line.source === 'takam' && (
-          <label className={styles.lf} data-label="דרגה">
-            <select className={styles.inputSm} value={line.level ?? ''} onChange={e => onChange({ level: e.target.value })}>
-              {levelsForRole(line.catId).map(lv => <option key={lv} value={lv}>{LEVEL_LABELS[lv]}</option>)}
-            </select>
-          </label>
-        )}
-        <label className={styles.lf} data-label={`₪/${unitLabel(line.source)}`}>
-          <input className={styles.inputSm} type="number" min={0} value={line.unitPrice}
-            onChange={e => onChange({ unitPrice: +e.target.value || 0 })} />
-        </label>
-        <label className={styles.lf} data-label="בסיס">
-          <input className={styles.inputSm} type="number" min={0} value={line.base}
-            onChange={e => onChange({ base: Math.max(0, +e.target.value || 0) })} />
-        </label>
-        <label className={styles.lf} data-label="נוספת">
-          <input className={styles.inputSm} type="number" min={0} value={line.extra}
-            onChange={e => onChange({ extra: Math.max(0, +e.target.value || 0) })} />
-        </label>
-        <label className={styles.lf} data-label="שכבה">
-          <select className={styles.inputSm} value={line.layer} onChange={e => onChange({ layer: e.target.value })}>
-            {PLAN_LAYERS.map(l => <option key={l.key} value={l.key}>{l.label}</option>)}
-          </select>
-        </label>
-        <label className={styles.lf} data-label="חודשים">
-          <span className={styles.months}>
-            <input className={styles.inputTiny} type="number" min={0} value={line.startM} onChange={e => onChange({ startM: +e.target.value || 0 })} />
-            <span>–</span>
-            <input className={styles.inputTiny} type="number" min={0} value={line.endM} onChange={e => onChange({ endM: +e.target.value || 0 })} />
-          </span>
-        </label>
-        <div className={styles.lineTotal}>{fmtIls(total)}</div>
-        <button className={styles.del} onClick={onRemove} title="מחק שורה">✕</button>
-      </div>
     </div>
   )
 }
