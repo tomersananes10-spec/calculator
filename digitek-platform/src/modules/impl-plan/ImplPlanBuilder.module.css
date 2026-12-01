@@ -23,6 +23,7 @@
 .tab{padding:9px 15px;border-radius:9px;color:var(--text2);font-weight:700;white-space:nowrap;border:1px solid transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:7px;background:none;font-family:inherit}
 .tab .cnt{font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-weight:800;color:var(--text2)}
 .tabOn{background:var(--primary);color:#fff}
+.cnt{font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-weight:800;color:var(--text2)}
 .tabOn .cnt{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
 
 /* main */
@@ -60,4 +61,72 @@
 .empty{text-align:center;padding:60px 20px;color:var(--text3)}
 .emptyIc{font-size:48px;opacity:.5;margin-bottom:12px}
 
-@media(max-width:600px){.main{padding:16px 12px 40px}.tbTitleInput{max-width:62vw}}
+/* grids */
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+.grid2in{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+
+/* KPI tiles */
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.tileK{font-size:12.5px;color:var(--text2);font-weight:600}
+.tileV{font-size:26px;font-weight:800;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums}
+.tileD{font-size:12px;color:var(--text3);margin-top:1px}
+
+/* tables */
+.table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:4px}
+.table td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+.table .n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+.tot td{font-weight:800;border-top:2px solid var(--border2);background:var(--bg)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-inline-end:7px}
+
+/* layer distribution bar */
+.distBar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.distBar>div{min-width:3px}
+
+/* super brief */
+.briefHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.briefSub{font-size:13px;color:var(--text2)}
+.briefSub b{color:var(--navy)}
+.addWrap{margin-top:12px}
+.addMenu{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 12px;cursor:pointer}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chipX{color:var(--text3)}
+
+/* product line row */
+.lineRow{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.lineMain{display:flex;gap:9px;align-items:center}
+.srcBadge{font-size:11px;font-weight:800;border-radius:7px;padding:4px 9px;white-space:nowrap;flex:none}
+.srcTakam{background:var(--primary-bg);color:var(--primary-dark)}
+.srcAiml{background:var(--secondary-bg,#ede9fe);color:var(--secondary,#7c3aed)}
+.srcCustom{background:var(--bg);color:var(--text2);border:1px solid var(--border)}
+.lineCtl{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:9px}
+.lf{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--text3)}
+.lf::before{content:attr(data-label)}
+.months{display:flex;align-items:center;gap:4px}
+.lineTotal{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;margin-inline-start:auto;align-self:center;font-size:15px}
+
+/* inputs (small variants) */
+.inputSm{font:inherit;font-size:13px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--text);width:92px}
+.inputSm:focus{outline:none;border-color:var(--primary)}
+.inputTiny{font:inherit;font-size:13px;border:1px solid var(--border);border-radius:7px;padding:5px 6px;background:var(--surface);color:var(--text);width:46px;text-align:center}
+.inputTiny:focus{outline:none;border-color:var(--primary)}
+
+/* params checkbox row */
+.checkRow{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--text2);flex-wrap:wrap}
+.checkRow input[type=checkbox]{width:16px;height:16px}
+
+/* cashflow bars */
+.flow{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px;direction:ltr}
+.flowCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.flowBar{width:100%;background:var(--primary);border-radius:3px 3px 0 0;min-height:2px;transition:height .2s}
+.flowLbl{font-size:10px;color:var(--text3)}
+
+/* cloud / other mini rows */
+.miniRow{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.miniRow>.input{flex:1;min-width:140px}
+.miniF{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--text3)}
+.miniChk{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.miniChk input{width:15px;height:15px}
+
+@media(max-width:600px){.main{padding:16px 12px 40px}.tbTitleInput{max-width:62vw}.tileV{font-size:22px}.lineTotal{margin-inline-start:0}}

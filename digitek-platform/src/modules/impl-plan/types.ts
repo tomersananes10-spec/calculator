@@ -28,6 +28,7 @@ export interface ProductLine {
   catId: string           // מזהה בקטלוג המקור
   name: string
   size: PlanSize
+  level?: string          // דרגה א/ב/ג/ד — רק עבור source='takam'
   unitPrice: number
   base: number
   extra: number
@@ -162,3 +163,26 @@ export const PLAN_TABS = [
 ] as const
 
 export type PlanTabKey = typeof PLAN_TABS[number]['key']
+
+/** שכבות התכנית — משמשות לשיוך שורות תוצר ולהתפלגות העלות */
+export const PLAN_LAYERS = [
+  { key: 'l3',    label: 'שכבה 3 — אפליקציה / Web / AI', cssVar: '#d97706' },
+  { key: 'l2',    label: 'שכבה 2 — סמנטית',              cssVar: '#0f8b8d' },
+  { key: 'l1',    label: 'שכבה 1 — אגם מידע',            cssVar: '#2563eb' },
+  { key: 'infra', label: 'תשתית / ענן',                 cssVar: '#64748b' },
+  { key: 'mgmt',  label: 'ניהול ורוחבי',                cssVar: '#334155' },
+  { key: 'other', label: 'אחר',                         cssVar: '#94a3b8' },
+] as const
+
+export const LAYER_LABEL: Record<string, string> =
+  Object.fromEntries(PLAN_LAYERS.map(l => [l.key, l.label]))
+export const LAYER_COLOR: Record<string, string> =
+  Object.fromEntries(PLAN_LAYERS.map(l => [l.key, l.cssVar]))
+
+export const SIZE_LABELS: Record<PlanSize, string> = {
+  small: 'קטן', medium: 'בינוני', large: 'גדול',
+}
+
+export const SOURCE_LABELS: Record<LineSource, string> = {
+  takam: 'תכ"ם', aiml: 'AI/ML', custom: 'מותאם',
+}
