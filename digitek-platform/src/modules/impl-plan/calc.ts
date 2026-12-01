@@ -81,6 +81,23 @@ export function layerDistribution(state: ImplPlanState): { layer: string; total:
     .sort((a, b) => b.total - a.total)
 }
 
+/** שינוי אורך מערך תוך שמירת ערכים קיימים (לפריסת FTE מחדש כשמשך משתנה) */
+export function resizeArray(arr: number[], len: number, fill = 0): number[] {
+  const out = new Array(len).fill(fill)
+  for (let i = 0; i < Math.min(arr.length, len); i++) out[i] = arr[i]
+  return out
+}
+
+/** סכום FTE לכל חודש על פני כל התפקידים (index 0 = הכנה, 1..N = חודשי עבודה) */
+export function fteTotals(state: ImplPlanState): number[] {
+  const n = state.meta.durationMonths
+  const arr = new Array(n + 1).fill(0)
+  for (const r of state.roles) {
+    for (let m = 0; m <= n; m++) arr[m] += r.fte[m] || 0
+  }
+  return arr.map(v => Math.round(v * 100) / 100)
+}
+
 // ---- formatting ----
 
 export function fmtIls(n: number): string {

@@ -129,4 +129,28 @@
 .miniChk{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--text2)}
 .miniChk input{width:15px;height:15px}
 
+/* gantt + heatmap */
+.scroll{overflow-x:auto}
+.gantt,.heat{border-collapse:collapse;min-width:760px;font-size:12px;width:100%}
+.gLbl{text-align:right;min-width:230px;padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:middle;background:var(--surface);position:sticky;inset-inline-start:0}
+.gantt thead th,.heat thead th{background:var(--bg);color:var(--text2);font-weight:700}
+.gM{text-align:center;width:38px;padding:3px 2px;border-inline-start:1px solid var(--border);border-bottom:1px solid var(--border);vertical-align:middle;font-variant-numeric:tabular-nums}
+.bar{height:18px;border-radius:5px}
+.dia{color:var(--red);font-size:15px}
+.crit{color:var(--red);font-weight:800}
+.grp td{background:var(--bg);font-weight:800;color:var(--navy)}
+.rowIc{margin-inline-end:5px}
+.gRowCtl{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.gRowCtl>.input{flex:1;min-width:120px;font-size:13px;padding:5px 8px}
+.critBtn{border:1px solid var(--border);background:var(--surface);color:var(--text3);border-radius:6px;width:24px;height:26px;cursor:pointer;font-size:12px;flex:none}
+.critOn{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.mLbl{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--text3);font-weight:700;white-space:nowrap}
+.grp .gLbl{display:flex;align-items:center;gap:6px}
+.grp .gLbl .input{flex:1;font-weight:800}
+.heatCell{text-align:center;padding:0;border-inline-start:1px solid var(--border);border-bottom:1px solid var(--border);width:42px}
+.heatInput{width:42px;border:none;background:transparent;text-align:center;font:inherit;font-size:12px;padding:6px 2px;color:inherit;font-variant-numeric:tabular-nums}
+.heatInput:focus{outline:1px solid var(--primary)}
+.roleCtl{display:flex;gap:4px;margin-top:4px}
+.roleCtl>.inputSm{width:auto;flex:1;min-width:90px;font-size:12px;padding:4px 6px}
+
 @media(max-width:600px){.main{padding:16px 12px 40px}.tbTitleInput{max-width:62vw}.tileV{font-size:22px}.lineTotal{margin-inline-start:0}}
