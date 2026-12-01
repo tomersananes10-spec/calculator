@@ -45,7 +45,7 @@ export const SUPPLIER_CLUSTERS = [
 ] as const
 
 export interface ModuleDescriptor {
-  key: 'brief' | 'takam' | 'aiml' | 'tenders' | 'roved5' | 'suppliers' | 'expertise'
+  key: 'brief' | 'takam' | 'aiml' | 'tenders' | 'roved5' | 'suppliers' | 'expertise' | 'impl-plan'
   he_name: string
   purpose: string
   when_to_use: string
@@ -103,5 +103,12 @@ export const MODULE_CATALOG: ModuleDescriptor[] = [
     purpose: '350 ספקים שזכו במכרז דיגיטק 07/2023 (148 טק + 202 דיגיטל) — מסונן לפי אשכול שירותים.',
     when_to_use: 'כדי לדעת מי הספקים שניתן להזמין הצעות מהם בהליך מכרז דיגיטק. cluster חייב להיות אותו אשכול כמו הבריף/expertise שבמסע.',
     prefill_schema: `params: { cluster, specialization, search }. cluster (slug=שם) מהרשימה: ${SUPPLIER_CLUSTERS.map(c => `${c.slug}=${c.name}`).join(', ')}. search = מילות מפתח עבריות מהבקשה (אופציונלי, חיפוש חופשי בשם הספק/התמחות)`,
+  },
+  {
+    key: 'impl-plan',
+    he_name: 'תכנית יישום',
+    purpose: 'בניית תכנית יישום מלאה לפרויקט — סופר בריף (תוצרים), תקציב חי, גאנט + תקני כוח אדם, אבני דרך, סיכונים ושכבות נתונים.',
+    when_to_use: 'כשצריך לתרגם פרויקט שלם לתכנית ביצוע מפורטת עם לוחות זמנים, תקציב ומבנה צוות. מגיע אחרי הבריף/חישובי העלות, כמסמך תכנון-על.',
+    prefill_schema: 'params: { name, ministry }',
   },
 ]

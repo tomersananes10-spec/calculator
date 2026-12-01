@@ -24,6 +24,7 @@ const MODULE_ROUTES: Record<ModuleKey, { base: string; allowed: string[] }> = {
   roved5:    { base: '/layer5',        allowed: ['category', 'search'] },
   suppliers: { base: '/suppliers',     allowed: ['cluster', 'specialization', 'search'] },
   expertise: { base: '/expertise',     allowed: ['cluster_id', 'search'] },
+  'impl-plan': { base: '/implementation-plan', allowed: ['name', 'ministry'] },
 }
 
 export function urlForStep(step: JourneyStep): string {
@@ -62,6 +63,7 @@ export const MODULE_HE_LABEL: Record<ModuleKey, string> = {
   roved5:    'רובד 5',
   suppliers: 'ספקים זוכים',
   expertise: 'אשכולות והתמחויות',
+  'impl-plan': 'תכנית יישום',
 }
 
 export const MODULE_ICON: Record<ModuleKey, string> = {
@@ -72,4 +74,5 @@ export const MODULE_ICON: Record<ModuleKey, string> = {
   roved5:    '☁️',
   suppliers: '🏢',
   expertise: '🧩',
+  'impl-plan': '🗺️',
 }
