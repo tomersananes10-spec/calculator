@@ -99,6 +99,15 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
   const highRisks = state.risks.filter(r => r.sev === 'high').length
   const msCount = state.gantt.filter(g => g.type === 'ms').length
 
+  // ניווט אשף — מעבר רציף בין 6 הטאבים
+  const tabIdx = PLAN_TABS.findIndex(t => t.key === tab)
+  const isFirstStep = tabIdx === 0
+  const isLastStep = tabIdx === PLAN_TABS.length - 1
+  function goStep(delta: number) {
+    const next = PLAN_TABS[tabIdx + delta]
+    if (next) { setTab(next.key); window.scrollTo(0, 0) }
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.topbar}>
@@ -355,6 +364,21 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
 
         {/* ===== DATA LAYERS ===== */}
         {tab === 'layers' && <LayersTab state={state} setState={setState} />}
+
+        {/* ===== ניווט אשף ===== */}
+        <div className={styles.wizNav}>
+          <button className={`${styles.btn} ${styles.btnGhost}`} disabled={isFirstStep} onClick={() => goStep(-1)}>
+            → השלב הקודם
+          </button>
+          <span className={styles.wizStep}>
+            שלב {tabIdx + 1} מתוך {PLAN_TABS.length} · {PLAN_TABS[tabIdx]?.label}
+          </span>
+          {isLastStep ? (
+            <button className={styles.btn} onClick={onClose}>סיום ✓</button>
+          ) : (
+            <button className={styles.btn} onClick={() => goStep(1)}>השלב הבא ←</button>
+          )}
+        </div>
       </main>
     </div>
   )

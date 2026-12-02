@@ -93,6 +93,11 @@
 .chip:hover{border-color:var(--primary);color:var(--primary)}
 .chipX{color:var(--text3)}
 
+/* wizard step nav */
+.wizNav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+.wizStep{font-size:13px;font-weight:700;color:var(--text2);text-align:center;flex:1 1 auto}
+.wizNav .btn{min-width:130px}
+
 /* brief source chooser */
 .srcRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .srcBtn{border:1.5px solid var(--border);background:var(--surface);border-radius:11px;padding:15px 12px;cursor:pointer;text-align:center;transition:.15s;font-family:inherit;display:flex;flex-direction:column;align-items:center}
