@@ -8,6 +8,16 @@ interface Props {
 
 const fmt = (n: number) => '₪' + Math.round(n).toLocaleString('he-IL')
 
+// גלריית שיווק — צילומי מסך אמיתיים של מה שנבנה במודול
+const SHOTS: { img: string; title: string; desc: string }[] = [
+  { img: '/impl-plan-showcase/overview.png', title: '📊 סקירת-על חיה', desc: 'תקציב כולל, משך והתפלגות לפי שכבה — מתעדכן בזמן אמת.' },
+  { img: '/impl-plan-showcase/brief.png', title: '📋 סופר בריף מתומחר', desc: 'שורות תוצר מקטלוג תכ"ם / AI-ML / מותאם, תמחור אוטומטי לכל בריף.' },
+  { img: '/impl-plan-showcase/budget.png', title: '💰 תקציב ותזרים', desc: 'ריזרב, ענן ומע"מ + תזרים חודשי של עלויות הספק.' },
+  { img: '/impl-plan-showcase/gantt.png', title: '📅 גאנט + תקני כוח אדם', desc: 'ציר זמן, נתיב קריטי ו-heatmap FTE חודשי.' },
+  { img: '/impl-plan-showcase/milestones.png', title: '🎯 אבני דרך וסיכונים', desc: 'תנאי מעבר, מטריצת סיכונים ותלויות בין-בריפים.' },
+  { img: '/impl-plan-showcase/layers.png', title: '🗂️ שכבות נתונים', desc: 'מי אחראי, מי בונה ומה עובר בין שכבה לשכבה.' },
+]
+
 export function ImplPlanList({ onOpen, onNew }: Props) {
   const { plans, loading, deletePlan } = useImplPlans()
 
@@ -49,6 +59,30 @@ export function ImplPlanList({ onOpen, onNew }: Props) {
           ))}
         </div>
       )}
+
+      {/* ===== גלריית שיווק — מה תקבל כאן ===== */}
+      <div className={styles.showcase}>
+        <div className={styles.showcaseHead}>
+          <div className={styles.showcaseTitle}>מה תבנה כאן <span className={styles.betaTag}>BETA</span></div>
+          <div className={styles.showcaseSub}>תכנית ביצוע מלאה מקצה-לקצה — 6 סקשנים, חישוב חי, וייצוא ל-HTML / PDF בלחיצה.</div>
+        </div>
+        <div className={styles.showcaseGrid}>
+          {SHOTS.map(s => (
+            <figure key={s.img} className={styles.shot}>
+              <div className={styles.shotFrame}>
+                <img src={s.img} alt={s.title} loading="lazy" />
+              </div>
+              <figcaption>
+                <div className={styles.shotTitle}>{s.title}</div>
+                <div className={styles.shotDesc}>{s.desc}</div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className={styles.showcaseCta}>
+          <button className={styles.btn} onClick={onNew}>+ התחל תכנית יישום</button>
+        </div>
+      </div>
     </div>
   )
 }
