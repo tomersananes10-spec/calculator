@@ -30,12 +30,15 @@ export async function fetchSavedBriefs(): Promise<SavedBrief[]> {
   }))
 }
 
-/** העלאת קובץ בריף ל-Storage. הנתיב {plan_id}/... מאפשר ל-RLS לאמת בעלות. */
+/** העלאת קובץ בריף ל-Storage. הנתיב {plan_id}/... מאפשר ל-RLS לאמת בעלות.
+ *  מפתח ה-Storage חייב להיות ASCII (Supabase דוחה תווים עבריים — "Invalid key"),
+ *  לכן המפתח = timestamp + סיומת בלבד; שם הקובץ המקורי נשמר כ-name לתצוגה. */
 export async function uploadBriefDoc(
   planId: string, slotKey: number, file: File,
 ): Promise<{ path: string; name: string }> {
-  const safe = file.name.replace(/[^\w.\-֐-׿ ]/g, '_')
-  const path = `${planId}/brief${slotKey}-${Date.now()}-${safe}`
+  const dot = file.name.lastIndexOf('.')
+  const ext = dot > -1 ? file.name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) : 'bin'
+  const path = `${planId}/brief${slotKey}-${Date.now()}.${ext || 'bin'}`
   const { error } = await supabase.storage.from('impl-plan-docs').upload(path, file, {
     upsert: false,
     contentType: file.type || 'application/octet-stream',
