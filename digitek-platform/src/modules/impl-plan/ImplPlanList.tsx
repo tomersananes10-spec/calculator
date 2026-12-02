@@ -15,8 +15,8 @@ export function ImplPlanList({ onOpen, onNew }: Props) {
     <div className={styles.listPage}>
       <div className={styles.listHead}>
         <div>
-          <div className={styles.listTitle}>🗺️ תכנית יישום</div>
-          <div className={styles.listSub}>בנה תכנית יישום מלאה — סופר בריף, תקציב, גאנט, אבני דרך, סיכונים ושכבות נתונים.</div>
+          <div className={styles.listTitle}>🗺️ תכנית יישום <span className={styles.betaTag}>BETA</span></div>
+          <div className={styles.listSub}>בנה תכנית יישום מלאה — סופר בריף, תקציב, גאנט, אבני דרך, סיכונים ושכבות נתונים. <b>המודול בפיתוח (BETA)</b>.</div>
         </div>
         <button className={styles.btn} onClick={onNew}>+ תכנית חדשה</button>
       </div>

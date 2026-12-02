@@ -123,7 +123,7 @@ export function ImplPlanBuilder({ planId, initialState, onClose }: Props) {
                 aria-label="שם התכנית"
               />
               <div className={styles.tbSub}>
-                {state.meta.ministry || 'ללא משרד'} · {state.meta.durationMonths} חודשי ספק · {fmtCompact(budget.grand)} כולל מע"מ
+                <span className={styles.betaTag}>BETA</span> {state.meta.ministry || 'ללא משרד'} · {state.meta.durationMonths} חודשי ספק · {fmtCompact(budget.grand)} כולל מע"מ
               </div>
             </div>
           </div>

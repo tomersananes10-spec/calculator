@@ -93,6 +93,9 @@
 .chip:hover{border-color:var(--primary);color:var(--primary)}
 .chipX{color:var(--text3)}
 
+/* BETA tag */
+.betaTag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:1px 7px;vertical-align:middle;margin-inline-start:4px}
+
 /* wizard step nav */
 .wizNav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
 .wizStep{font-size:13px;font-weight:700;color:var(--text2);text-align:center;flex:1 1 auto}

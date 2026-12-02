@@ -11,13 +11,14 @@ interface NavItem {
   label: string
   icon: string
   badgeKey?: BadgeKey
+  beta?: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/',           label: 'מרכז ידע',   icon: '💡' },
   { href: '/calculator', label: 'מחשבון',     icon: '🧮', badgeKey: 'calculator' },
   { href: '/briefs',     label: 'בריפים',     icon: '📋', badgeKey: 'briefs' },
-  { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans' },
+  { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans', beta: true },
   { href: '/tenders',    label: 'מורשי חתימה', icon: '✅', badgeKey: 'tenders' },
   { href: '/expertise',  label: 'אשכולות והתמחויות', icon: '🧩' },
   { href: '/layer5',     label: 'רובד 5',      icon: '⚖️' },
@@ -101,6 +102,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
             >
               <span className={styles.navIcon}>{item.icon}</span>
               <span className={styles.navLabel}>{item.label}</span>
+              {item.beta && <span className={styles.navBeta}>BETA</span>}
               {badge !== null && (
                 <span className={styles.navBadge}>{badge}</span>
               )}
