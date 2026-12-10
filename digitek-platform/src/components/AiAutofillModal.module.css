@@ -1,0 +1,110 @@
+.overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+  z-index: 300; display: flex; align-items: center;
+  justify-content: center; padding: 16px;
+}
+.modal {
+  background: #fff; border-radius: 16px;
+  width: 100%; max-width: 600px; max-height: 90vh;
+  overflow-y: auto; direction: rtl;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px 16px; border-bottom: 1px solid #f1f5f9;
+}
+.head h2 { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; }
+.close {
+  background: none; border: none; font-size: 22px;
+  cursor: pointer; color: #94a3b8; line-height: 1; padding: 4px;
+}
+.close:hover { color: #475569; }
+.body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.label { font-size: 13px; font-weight: 600; color: #374151; }
+.textarea {
+  border: 1.5px solid #e2e8f0; border-radius: 8px;
+  padding: 10px 12px; font-size: 13px; font-family: Heebo, sans-serif;
+  resize: vertical; outline: none; direction: rtl; width: 100%; box-sizing: border-box;
+}
+.textarea:focus { border-color: #14b8a6; }
+.textarea:disabled { background: #f8fafc; opacity: .7; }
+
+.analyze {
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  color: #fff; border: none; border-radius: 10px;
+  padding: 12px 24px; font-size: 14px; font-weight: 700;
+  font-family: Heebo, sans-serif; cursor: pointer; transition: opacity .2s;
+}
+.analyze:disabled { opacity: .45; cursor: not-allowed; }
+.analyze:not(:disabled):hover { opacity: .9; }
+
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+  border-radius: 50%; animation: spin .7s linear infinite;
+  vertical-align: middle; margin-left: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error {
+  background: #fef2f2; border: 1px solid #fecaca;
+  border-radius: 8px; padding: 12px; font-size: 13px; color: #dc2626;
+}
+
+.results { display: flex; flex-direction: column; gap: 14px; }
+.resultsTitle { font-size: 15px; font-weight: 700; color: #0f172a; margin: 0; }
+.summary {
+  font-size: 13px; color: #475569; line-height: 1.6;
+  background: #f8fafc; border-radius: 8px; padding: 12px;
+}
+.empty {
+  font-size: 13px; color: #64748b; text-align: center;
+  background: #f8fafc; border-radius: 8px; padding: 18px;
+}
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.groupTitle { font-size: 13px; font-weight: 700; color: #0d9488; }
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: #f8fafc; border-radius: 10px; padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+}
+.rowInfo { flex: 1; min-width: 0; }
+.rowLabel { font-size: 14px; font-weight: 700; color: #0f172a; }
+.rowNote { font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+.rowValue {
+  font-size: 13px; font-weight: 700; color: #0d9488;
+  white-space: nowrap; flex-shrink: 0;
+}
+
+.footer {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+  padding-top: 14px; border-top: 1px solid #f1f5f9;
+}
+.fillBtn {
+  flex: 1 1 auto; background: linear-gradient(135deg, #0d9488, #14b8a6);
+  color: #fff; border: none; border-radius: 10px;
+  padding: 12px 20px; font-size: 14px; font-weight: 700;
+  font-family: Heebo, sans-serif; cursor: pointer; transition: opacity .2s;
+}
+.fillBtn:hover { opacity: .9; }
+.editBtn, .cancelBtn {
+  background: #fff; border: 1.5px solid #e2e8f0; color: #475569;
+  border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 700;
+  font-family: Heebo, sans-serif; cursor: pointer; transition: border-color .15s;
+}
+.editBtn:hover, .cancelBtn:hover { border-color: #94a3b8; }
+
+@media (max-width: 768px) {
+  .overlay { padding: 10px; align-items: flex-end; }
+  .modal { max-width: 100%; max-height: 94vh; border-radius: 16px 16px 0 0; }
+  .head { padding: 16px 18px 12px; }
+  .body { padding: 16px 18px 20px; }
+  .row { flex-direction: column; gap: 4px; }
+  .rowValue { white-space: normal; }
+  .footer { flex-direction: column; }
+  .fillBtn, .editBtn, .cancelBtn { flex: 1 1 100%; width: 100%; }
+}

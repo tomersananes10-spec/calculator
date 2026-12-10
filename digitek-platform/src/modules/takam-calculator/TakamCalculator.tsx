@@ -1,6 +1,8 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCalculator } from './useCalculator'
+import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { createTakamAutofill } from './takamAutofill'
 import { useAuth } from '../../hooks/useAuth'
 import { useCalculationHistory } from './useCalculationHistory'
 import { Step1Setup }       from './Step1Setup'
@@ -23,6 +25,8 @@ export function TakamCalculator() {
   const history = useCalculationHistory(user?.id)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [priceOpen, setPriceOpen] = useState(false)
+  const [autofillOpen, setAutofillOpen] = useState(false)
+  const takamAutofill = useMemo(() => createTakamAutofill(state, dispatch), [state, dispatch])
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -284,7 +288,20 @@ export function TakamCalculator() {
 
       {priceOpen && <PriceListModal onClose={() => setPriceOpen(false)} />}
 
-      {!state.viewOnly && <AiAdvisorModal state={state} dispatch={dispatch} />}
+      {!state.viewOnly && (
+        <>
+          <button className={s.aiFab} onClick={() => setAutofillOpen(true)}>
+            <span>✨</span> רוצה שאמלא לך את הטופס?
+          </button>
+          <AiAutofillModal
+            module={takamAutofill}
+            open={autofillOpen}
+            onClose={() => setAutofillOpen(false)}
+            onApplied={() => dispatch({ type: 'GO_STEP', payload: 3 })}
+          />
+          <AiAdvisorModal state={state} dispatch={dispatch} secondary />
+        </>
+      )}
 
       {/* History Panel */}
       <HistoryPanel

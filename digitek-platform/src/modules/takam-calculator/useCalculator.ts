@@ -101,6 +101,34 @@ function reducer(state: CalcState, action: CalcAction): CalcState {
         mix: [...state.mix, { id, level, scope }],
       }
     }
+    case 'APPLY_AI_FILL': {
+      const p = action.payload
+      const merge = p.mode === 'merge'
+
+      // Build the mix. 'replace' = AI mix wins; 'merge' = upsert onto existing.
+      let mix = merge ? [...state.mix] : []
+      const selectedIds = merge ? new Set(state.selectedIds) : new Set<string>()
+      for (const r of p.roles) {
+        selectedIds.add(r.id)
+        const existing = mix.findIndex(m => m.id === r.id)
+        if (existing >= 0) {
+          mix[existing] = { ...mix[existing], level: r.level, scope: r.scope }
+        } else {
+          mix.push({ id: r.id, level: r.level, scope: r.scope })
+        }
+      }
+
+      return {
+        ...state,
+        project: p.project ?? state.project,
+        period: p.period ?? state.period,
+        matchingOn: p.matchingOn ?? state.matchingOn,
+        matchingPct: p.matchingPct ?? state.matchingPct,
+        riskPct: p.riskPct ?? state.riskPct,
+        selectedIds,
+        mix,
+      }
+    }
     case 'SET_AI_NEEDS_FILL':
       return { ...state, aiNeedsFill: action.payload }
     case 'SET_VIEW_ONLY':
