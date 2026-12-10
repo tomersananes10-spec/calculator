@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAimlCalculator } from './useAimlCalculator'
+import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { createAimlAutofill } from './aimlAutofill'
 import { useAimlHistory } from './useAimlHistory'
 import { AimlHistoryPanel } from './AimlHistoryPanel'
 import { Step1AimlSetup } from './Step1AimlSetup'
@@ -20,7 +22,9 @@ export function AimlCalculator() {
   const history = useAimlHistory()
   const [historyOpen, setHistoryOpen] = useState(false)
   const [priceOpen, setPriceOpen] = useState(false)
+  const [autofillOpen, setAutofillOpen] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
+  const aimlAutofill = useMemo(() => createAimlAutofill(state, dispatch), [state, dispatch])
   const [searchParams, setSearchParams] = useSearchParams()
   const journeyStepIdRef = useRef<string | null>(null)
 
@@ -146,7 +150,16 @@ export function AimlCalculator() {
 
       {priceOpen && <AimlPriceListModal onClose={() => setPriceOpen(false)} />}
 
-      <AimlAiAdvisorModal state={state} dispatch={dispatch} />
+      <button className={s.aiFab} onClick={() => setAutofillOpen(true)}>
+        <span>✨</span> רוצה שאמלא לך את הטופס?
+      </button>
+      <AiAutofillModal
+        module={aimlAutofill}
+        open={autofillOpen}
+        onClose={() => setAutofillOpen(false)}
+        onApplied={() => dispatch({ type: 'GO_STEP', payload: 3 })}
+      />
+      <AimlAiAdvisorModal state={state} dispatch={dispatch} secondary />
 
       <AimlHistoryPanel
         open={historyOpen}

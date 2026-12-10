@@ -109,6 +109,15 @@ export type AimlAction =
   | { type: 'SET_BUDGET_TARGET'; payload: number }
   | { type: 'SET_CALC_ID'; payload: string | null }
   | { type: 'LOAD'; payload: Omit<AimlState, 'currentStep'> & { currentStep?: AimlStep } }
+  | { type: 'APPLY_AI_FILL'; payload: {
+      project?: { name?: string; ministry?: string }
+      period?: AimlPeriod
+      matchingOn?: boolean
+      matchingPct?: number
+      riskPct?: number
+      items: { itemId: string; size: AimlSize; baseQty: number; extraQty: number }[]
+      mode?: 'replace' | 'merge'
+    }}
   | { type: 'RESET' }
 
 function reducer(state: AimlState, action: AimlAction): AimlState {
@@ -155,6 +164,37 @@ function reducer(state: AimlState, action: AimlAction): AimlState {
         entries: normalizeEntries(action.payload.entries),
         currentStep: action.payload.currentStep ?? 4,
       }
+    case 'APPLY_AI_FILL': {
+      const p = action.payload
+      const merge = p.mode === 'merge'
+      // Rebuild entries so every catalog item stays present. 'replace' starts
+      // each item empty+unchecked; 'merge' keeps the existing qty/checked.
+      const entries: Record<string, AimlEntry> = {}
+      AIML_ITEMS.forEach(item => {
+        const existing = state.entries[item.id]
+        entries[item.id] = merge && existing
+          ? { itemId: item.id, checked: existing.checked, qty: { small: { ...existing.qty.small }, medium: { ...existing.qty.medium }, large: { ...existing.qty.large } } }
+          : { itemId: item.id, checked: false, qty: emptyQty() }
+      })
+      for (const it of p.items) {
+        const e = entries[it.itemId]
+        if (!e) continue
+        e.qty[it.size] = { base: Math.max(0, Math.floor(it.baseQty)), extra: Math.max(0, Math.floor(it.extraQty)) }
+        e.checked = true
+      }
+      return {
+        ...state,
+        entries,
+        project: {
+          name: p.project?.name ?? state.project.name,
+          ministry: p.project?.ministry ?? state.project.ministry,
+        },
+        period: p.period ?? state.period,
+        matchingOn: p.matchingOn ?? state.matchingOn,
+        matchingPct: p.matchingPct ?? state.matchingPct,
+        riskPct: p.riskPct ?? state.riskPct,
+      }
+    }
     case 'RESET':
       return initialState()
   }
