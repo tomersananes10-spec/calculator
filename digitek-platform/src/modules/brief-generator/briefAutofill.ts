@@ -1,9 +1,10 @@
 import type { AutofillModule, AutofillPreview, PreviewRow } from '../../lib/autofillModule'
+import type { TemplateDeliverable, TemplateShush } from './types'
 
 // The free-text content fields the AI is allowed to fill. Each is a dot-path
-// into WizardState consumed by BriefWizard's onChange/setPath. Structured
-// sections (deliverables/timeline/SLA/cloud rows) are intentionally excluded
-// from the POC — they are list/number editors, not free text.
+// into WizardState consumed by BriefWizard's onChange/setPath. List sections
+// (deliverables = templateDeliverables, work packages = templateShush) are
+// filled separately via their dedicated change handlers.
 const FIELDS: { path: string; label: string; group: string }[] = [
   { group: 'זיהוי', path: 'identification.projectName', label: 'שם הפרויקט' },
   { group: 'זיהוי', path: 'identification.ministry', label: 'משרד / גוף מזמין' },
@@ -30,9 +31,20 @@ const FIELDS: { path: string; label: string; group: string }[] = [
 const ALLOWED = new Set(FIELDS.map(f => f.path))
 const GROUP_ORDER = ['זיהוי', 'מצב קיים', 'ארכיטקטורה קיימת', 'תיאור הפרויקט', 'יעדים']
 
+export interface BriefDeliverable { name: string; description?: string }
+export interface BriefWorkPackage {
+  contentArea: string
+  complexity?: string
+  quantitativeMetrics?: string
+  workDescription?: string
+  quantity?: number
+}
+
 export interface BriefFill {
   summary: string
   fields: Record<string, string>
+  deliverables?: BriefDeliverable[]
+  workPackages?: BriefWorkPackage[]
 }
 
 function buildSystemPrompt(): string {
@@ -68,8 +80,13 @@ ${list}
 2. אל תמציא עובדות שסותרות את התיאור של המשתמש, אבל **כן הרחב והשלם** בפרקטיקה מקצועית סבירה.
 3. לשדות טכניים שהמשתמש לא נתן עליהם רמז — הצע הצעה סבירה לסוג הפרויקט (למשל "ענן ציבורי לפי רובד 5", "מסד נתונים רלציוני") במקום להשאיר ריק.
 
+## תפוקות ושו"שים (רשימות — חשוב מאוד, מלא גם אותן)
+בנוסף לשדות הטקסט, ייצר שתי רשימות מובְנות המותאמות לפרויקט:
+- **deliverables (תפוקות / תוצרים נדרשים)**: 4-8 תוצרים קונקרטיים שהספק נדרש לספק (למשל "מסמך אפיון מפורט", "מערכת מותקנת בסביבת ייצור", "תיק בדיקות קבלה", "מסמכי הדרכה"). לכל תפוקה: name (שם קצר) + description (משפט הסבר).
+- **workPackages (שו"שים — שירותי עבודה)**: 3-6 חבילות עבודה. לכל אחת: contentArea (תחום התוכן), complexity ("פשוט"/"בינוני"/"מורכב"), quantitativeMetrics (מדד כמותי, למשל "עד 10 מסכים"), workDescription (תיאור העבודה), quantity (מספר, ברירת מחדל 1).
+
 החזר ב-summary 2-3 משפטים על היקף הטיוטה שמילאת והדגשים.
-עבור כל שדה שמילאת, החזר אובייקט { path, value } עם ה-path המדויק מהרשימה בלבד. שאף למלא לפחות 10-14 שדות.`
+עבור כל שדה טקסט שמילאת, החזר אובייקט { path, value } עם ה-path המדויק מהרשימה בלבד. שאף למלא לפחות 10-14 שדות טקסט, וגם את רשימות התפוקות והשו"שים.`
 }
 
 const responseSchema = {
@@ -87,13 +104,42 @@ const responseSchema = {
         required: ['path', 'value'],
       },
     },
+    deliverables: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          description: { type: 'string' },
+        },
+        required: ['name'],
+      },
+    },
+    workPackages: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          contentArea: { type: 'string' },
+          complexity: { type: 'string' },
+          quantitativeMetrics: { type: 'string' },
+          workDescription: { type: 'string' },
+          quantity: { type: 'integer' },
+        },
+        required: ['contentArea'],
+      },
+    },
   },
   required: ['summary', 'fields'],
 }
 
-export function createBriefAutofill(
-  applyFields: (fields: Record<string, string>) => void,
-): AutofillModule<BriefFill> {
+export interface BriefAutofillAppliers {
+  applyFields: (fields: Record<string, string>) => void
+  applyDeliverables: (rows: TemplateDeliverable[]) => void
+  applyWorkPackages: (rows: TemplateShush[]) => void
+}
+
+export function createBriefAutofill(appliers: BriefAutofillAppliers): AutofillModule<BriefFill> {
   return {
     key: 'brief',
     title: 'מילוי חכם — מחולל בריפים',
@@ -115,7 +161,33 @@ export function createBriefAutofill(
         if (!value) continue
         fields[path] = value
       }
-      return { summary: String(r.summary ?? ''), fields }
+
+      const rawDel = Array.isArray(r.deliverables) ? r.deliverables : []
+      const deliverables: BriefDeliverable[] = []
+      for (const item of rawDel) {
+        const di = (item ?? {}) as Record<string, unknown>
+        const name = String(di.name ?? '').trim()
+        if (!name) continue
+        deliverables.push({ name, description: di.description ? String(di.description).trim() : undefined })
+      }
+
+      const rawWp = Array.isArray(r.workPackages) ? r.workPackages : []
+      const workPackages: BriefWorkPackage[] = []
+      for (const item of rawWp) {
+        const wi = (item ?? {}) as Record<string, unknown>
+        const contentArea = String(wi.contentArea ?? '').trim()
+        if (!contentArea) continue
+        const qty = Math.max(0, Math.floor(Number(wi.quantity) || 0))
+        workPackages.push({
+          contentArea,
+          complexity: wi.complexity ? String(wi.complexity).trim() : undefined,
+          quantitativeMetrics: wi.quantitativeMetrics ? String(wi.quantitativeMetrics).trim() : undefined,
+          workDescription: wi.workDescription ? String(wi.workDescription).trim() : undefined,
+          quantity: qty || 1,
+        })
+      }
+
+      return { summary: String(r.summary ?? ''), fields, deliverables, workPackages }
     },
 
     buildPreview(data: BriefFill): AutofillPreview {
@@ -126,7 +198,24 @@ export function createBriefAutofill(
         return { title: group, rows }
       }).filter(g => g.rows.length > 0)
 
-      const filledCount = Object.keys(data.fields).length
+      if (data.deliverables?.length) {
+        groups.push({
+          title: `תפוקות (${data.deliverables.length})`,
+          rows: data.deliverables.map(d => ({ label: d.name, value: '✓', note: d.description })),
+        })
+      }
+      if (data.workPackages?.length) {
+        groups.push({
+          title: `שו"שים (${data.workPackages.length})`,
+          rows: data.workPackages.map(w => ({
+            label: w.contentArea,
+            value: w.complexity ? `✓ ${w.complexity}` : '✓',
+            note: w.workDescription,
+          })),
+        })
+      }
+
+      const filledCount = Object.keys(data.fields).length + (data.deliverables?.length ?? 0) + (data.workPackages?.length ?? 0)
       return {
         summary: data.summary,
         groups,
@@ -135,7 +224,25 @@ export function createBriefAutofill(
     },
 
     applyToState(data: BriefFill): void {
-      applyFields(data.fields)
+      appliers.applyFields(data.fields)
+      if (data.deliverables?.length) {
+        appliers.applyDeliverables(data.deliverables.map(d => ({
+          id: crypto.randomUUID(),
+          name: d.name,
+          description: d.description ?? '',
+          selected: true,
+        })))
+      }
+      if (data.workPackages?.length) {
+        appliers.applyWorkPackages(data.workPackages.map(w => ({
+          id: crypto.randomUUID(),
+          contentArea: w.contentArea,
+          complexity: w.complexity ?? 'בינוני',
+          quantitativeMetrics: w.quantitativeMetrics ?? '',
+          workDescription: w.workDescription ?? '',
+          quantity: w.quantity ?? 1,
+        })))
+      }
     },
   }
 }

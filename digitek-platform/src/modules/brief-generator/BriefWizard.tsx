@@ -121,7 +121,11 @@ export function BriefWizard({ briefId, onClose, initialState }: Props) {
       return obj as unknown as WizardState
     })
   }
-  const briefAutofill = useMemo(() => createBriefAutofill(applyAiFields), [])
+  const briefAutofill = useMemo(() => createBriefAutofill({
+    applyFields: applyAiFields,
+    applyDeliverables: (rows) => setState(prev => ({ ...prev, templateDeliverables: rows })),
+    applyWorkPackages: (rows) => setState(prev => ({ ...prev, templateShush: rows })),
+  }), [])
 
   async function handleSaveNow() {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
