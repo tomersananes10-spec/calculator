@@ -10,12 +10,15 @@ export interface AimlItem {
   scope: Record<AimlSize, string>
 }
 
+export interface AimlQty {
+  base: number
+  extra: number
+}
+
 export interface AimlEntry {
   itemId: string
   checked: boolean
-  size: AimlSize
-  baseQty: number
-  extraQty: number
+  qty: Record<AimlSize, AimlQty>
 }
 
 export interface AimlState {
@@ -26,6 +29,7 @@ export interface AimlState {
   matchingOn: boolean
   matchingPct: number
   riskPct: number
+  budgetTarget: number
   calculationId: string | null
 }
 
@@ -38,6 +42,7 @@ export interface SavedAimlCalculation {
   matchingOn: boolean
   matchingPct: number
   riskPct: number
+  budgetTarget?: number
   grandTotal: number
   createdAt: number
   updatedAt: number

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תכנית יישום · מוקאפ B — Wizard מודרך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1e40af;--primary-light:#3b82f6;--primary-bg:#dbeafe;--primary-dark:#1e3a8a;
+  --secondary:#7c3aed;--secondary-bg:#ede9fe;
+  --navy:#0f172a;--slate:#1e293b;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--border2:#cbd5e1;
+  --green:#059669;--green-bg:#d1fae5;--red:#dc2626;--red-bg:#fee2e2;--amber:#d97706;--amber-bg:#fef3c7;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.1);
+  --l1:#2563eb;--l2:#0f8b8d;--l3:#d97706;--infra:#64748b;--mgmt:#334155;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--text);direction:rtl;font-size:15px;line-height:1.6}
+.num{font-variant-numeric:tabular-nums}
+.head{background:var(--surface);border-bottom:1px solid var(--border);padding:14px clamp(14px,3vw,28px)}
+.h-title{font-size:20px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:10px}
+.h-title .ic{width:36px;height:36px;border-radius:10px;background:var(--primary-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:19px}
+.h-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
+/* progress stepper */
+.steps{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--text3);cursor:pointer;border:1px solid transparent}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2)}
+.step.done{color:var(--green)}.step.done .n{background:var(--green-bg);border-color:var(--green-bg);color:var(--green)}
+.step.on{color:var(--primary-dark);background:var(--primary-bg)}.step.on .n{background:var(--primary);border-color:var(--primary);color:#fff}
+.bar{height:5px;background:var(--border);border-radius:99px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .3s}
+main{padding:20px clamp(14px,3vw,28px) 110px;max-width:1080px;margin:0 auto}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+h2{font-size:19px;font-weight:800;color:var(--navy)}
+h3{font-size:15px;font-weight:700;color:var(--navy)}
+.lead{color:var(--text2);font-size:14px;max-width:70ch;margin-top:4px}
+.note{font-size:12.5px;color:var(--text3)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text2)}
+input,select{font:inherit;font-size:14px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--surface);color:var(--text)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--text2)}
+.pill.bad{background:var(--red-bg);color:var(--red)}.pill.warn{background:var(--amber-bg);color:var(--amber)}.pill.good{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--primary-bg);color:var(--primary-dark)}
+.tile{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px}
+.tile .k{font-size:12px;color:var(--text2);font-weight:600}.tile .v{font-size:24px;font-weight:800;color:var(--navy);margin-top:2px}.tile .d{font-size:11.5px;color:var(--text3)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-weight:700;color:var(--text2);text-align:right;background:var(--bg);padding:7px 9px;border-bottom:1px solid var(--border)}
+td{padding:7px 9px;border-bottom:1px solid var(--border)}
+td.n,th.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;background:var(--bg);border-top:2px solid var(--border2)}
+.scroll{overflow-x:auto}
+.imp{border-inline-start:3px solid var(--primary);background:var(--primary-bg);border-radius:8px;padding:10px 13px;font-size:13px;color:var(--primary-dark);font-weight:600;display:flex;gap:9px;align-items:center}
+.addbtn{border:1px dashed var(--border2);background:var(--bg);color:var(--text2);border-radius:9px;padding:9px;font:inherit;font-weight:700;cursor:pointer;width:100%}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-inline-end:6px}
+/* footer nav */
+.foot{position:fixed;bottom:0;right:0;left:0;background:var(--surface);border-top:1px solid var(--border);padding:12px clamp(14px,3vw,28px);display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:10}
+.btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:10px;padding:10px 20px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn:disabled{opacity:.4;cursor:default}
+.foot .save{font-size:12px;color:var(--text3)}
+/* 360 review cards */
+.rev{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.rev .card{cursor:pointer}
+.rev .card:hover{border-color:var(--primary)}
+.rev h3{display:flex;justify-content:space-between;align-items:center}
+.rev .big{font-size:22px;font-weight:800;color:var(--navy);margin:6px 0 2px}
+@media(max-width:600px){main{padding:16px 12px 120px}}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="h-title"><span class="ic">🗺️</span> תכנית יישום — אשף בנייה</div>
+  <div class="h-sub">פלטפורמת דאטה ו-AI · שירות התעסוקה · טיוטה</div>
+  <div class="steps" id="steps">
+    <div class="step on" data-s="0"><span class="n">1</span> הגדרות</div>
+    <div class="step" data-s="1"><span class="n">2</span> סופר בריף</div>
+    <div class="step" data-s="2"><span class="n">3</span> תקציב</div>
+    <div class="step" data-s="3"><span class="n">4</span> גאנט & תקנים</div>
+    <div class="step" data-s="4"><span class="n">5</span> אבני דרך & סיכונים</div>
+    <div class="step" data-s="5"><span class="n">6</span> שכבות נתונים</div>
+    <div class="step" data-s="6"><span class="n">✓</span> תכנית 360</div>
+  </div>
+  <div class="bar"><i id="prog" style="width:14%"></i></div>
+</div>
+<main>
+  <!-- 1 settings -->
+  <div class="pane on">
+    <div class="card stack">
+      <div><h2>הגדרות התכנית</h2><p class="lead">נתחיל בפרטי הפרויקט ובפרמטרים הכלכליים. אפשר גם לייבא מתכנית/בריף קיימים.</p></div>
+      <div class="imp">📥 רוצה לקצר? ייבא פרטים וסכומים מבריף או מחישוב תכ"ם שמור. <button class="btn ghost" style="margin-inline-start:auto;padding:6px 12px">בחר מקור</button></div>
+      <div class="grid g2">
+        <label class="f">שם הפרויקט<input value="פלטפורמת דאטה ו-AI"></label>
+        <label class="f">משרד / יחידה<input value="שירות התעסוקה"></label>
+        <label class="f">תאריך תחילה<input value="ינואר 2027"></label>
+        <label class="f">משך (חודשי ספק)<input value="14" type="number"></label>
+      </div>
+      <h3>פרמטרים כלכליים</h3>
+      <div class="grid g3">
+        <label class="f">ריזרב / סיכון %<input value="18" type="number"></label>
+        <label class="f">מע"מ %<input value="18" type="number"></label>
+        <label class="f">תחזוקה %<input value="12" type="number"></label>
+        <label class="f">שער $ (FX)<input value="3.10" type="number"></label>
+      </div>
+    </div>
+  </div>
+  <!-- 2 super brief -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>סופר בריף</h2><p class="lead">בחר תוצרים מהקטלוגים — תעריפי תכ"ם, AI/ML (3.16) או תוצר מותאם. כל בריף מתומחר אוטומטית.</p></div>
+      <div class="imp">💡 ייבא שורות ישר מבריף שמור או מחישוב AI/ML — אני אמלא את הטבלה.</div>
+      <div class="card">
+        <h3>בריף 1 — פלטפורמת נתונים <span class="pill blue">Data Integration</span></h3>
+        <div class="scroll" style="margin-top:8px"><table>
+          <tr><th>תוצר</th><th>גודל</th><th class="n">בסיס</th><th class="n">נוספת</th><th class="n">סה"כ</th></tr>
+          <tr><td>אפיון נס מידע</td><td><span class="pill">בינוני</span></td><td class="n">5</td><td class="n">4</td><td class="n">₪405K</td></tr>
+          <tr><td>הכנת נ"מ (ETL)</td><td><span class="pill">בינוני</span></td><td class="n">3</td><td class="n">3</td><td class="n">₪330K</td></tr>
+          <tr class="tot"><td colspan="4">סה"כ בריף 1</td><td class="n">₪660K</td></tr>
+        </table></div>
+        <button class="addbtn" style="margin-top:10px">+ הוסף שורת תוצר מהקטלוג</button>
+      </div>
+      <div class="grid g2">
+        <div class="tile"><div class="k">בריף 2 — WEB</div><div class="v num">₪2.11M</div><div class="d">7 שׁוּ"שים + UI/UX</div></div>
+        <div class="tile"><div class="k">בריף 3 — AI/ML</div><div class="v num">₪0.29M</div><div class="d">LLM+RAG, NLP, אפיון</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- 3 budget -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>תקציב</h2><p class="lead">סיכום כל הבריפים + ריזרב, ענן, רישוי ומע"מ. מתעדכן חי מהסעיפים הקודמים.</p></div>
+      <div class="grid g3">
+        <div class="tile"><div class="k">סה"כ ספקים</div><div class="v num">₪3.61M</div></div>
+        <div class="tile"><div class="k">ענן + נוספות</div><div class="v num">₪231K</div></div>
+        <div class="tile"><div class="k">סה"כ כולל מע"מ</div><div class="v num" style="color:var(--primary)">₪4.53M</div></div>
+      </div>
+      <div class="card">
+        <div class="scroll"><table>
+          <tr><th>רכיב</th><th class="n">₪</th></tr>
+          <tr><td>3 בריפים (בסיס)</td><td class="n">₪3,060,000</td></tr>
+          <tr><td>ריזרב 18%</td><td class="n">₪551,000</td></tr>
+          <tr><td>ענן נימבוס + רישוי</td><td class="n">₪171,000</td></tr>
+          <tr><td>עלויות נוספות</td><td class="n">₪60,000</td></tr>
+          <tr class="tot"><td>לפני מע"מ</td><td class="n">₪3,842,000</td></tr>
+          <tr><td>מע"מ 18%</td><td class="n">₪692,000</td></tr>
+          <tr class="tot"><td>סה"כ</td><td class="n">₪4,534,000</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <!-- 4 gantt -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>גאנט & תקני כוח אדם</h2><p class="lead">סדר משימות על ציר 14 החודשים, סמן תלויות ואבני דרך, והקצה FTE לכל תפקיד.</p></div>
+      <div class="card">
+        <h3>ציר משימות (מקוצר)</h3>
+        <div class="scroll" style="margin-top:8px"><table>
+          <tr><th>משימה</th><th>שכבה</th><th>חודשים</th></tr>
+          <tr><td>אפיון עסקי + נתונים</td><td><span class="pill">דאטה</span></td><td>1–3</td></tr>
+          <tr><td>Landing Zone נימבוס</td><td><span class="pill">תשתית</span></td><td>1–2</td></tr>
+          <tr><td>אגם 1 (ETL)</td><td><span class="pill">דאטה</span></td><td>3–6</td></tr>
+          <tr><td>מערכת Web ליבה</td><td><span class="pill">Web</span></td><td>4–8</td></tr>
+          <tr><td>◆ MVP ב-Production</td><td><span class="pill blue">אבן דרך</span></td><td>10</td></tr>
+        </table></div>
+        <button class="addbtn" style="margin-top:10px">+ הוסף משימה / אבן דרך</button>
+      </div>
+      <div class="card">
+        <h3>heatmap FTE (תמחור רפרנס)</h3>
+        <div class="scroll" style="margin-top:8px"><table>
+          <tr><th>תפקיד</th><th class="n">ח׳1</th><th class="n">ח׳4</th><th class="n">ח׳7</th><th class="n">ח׳10</th></tr>
+          <tr><td>מנהל פרויקט</td><td class="n">1.0</td><td class="n">1.0</td><td class="n">0.75</td><td class="n">0.75</td></tr>
+          <tr><td>מהנדס נתונים</td><td class="n">0.5</td><td class="n">2.0</td><td class="n">1.0</td><td class="n">0.5</td></tr>
+          <tr><td>מפתח Full-Stack</td><td class="n">—</td><td class="n">2.0</td><td class="n">2.0</td><td class="n">1.0</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <!-- 5 risks -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>אבני דרך, תלויות וסיכונים</h2><p class="lead">הגדר תנאי מעבר לכל אבן דרך, מפה תלויות בין בריפים ונהל מטריצת סיכונים.</p></div>
+      <div class="card">
+        <h3>מטריצת סיכונים</h3>
+        <div class="scroll" style="margin-top:8px"><table>
+          <tr><th>סיכון</th><th>חומרה</th><th>מענה</th></tr>
+          <tr><td>איכות מעברת מידע</td><td><span class="pill bad">גבוה</span></td><td>MVP על נתוני שירות התעסוקה</td></tr>
+          <tr><td>עיכוב במיקוד תכולה</td><td><span class="pill bad">גבוה</span></td><td>סופר בריף מוכן מראש</td></tr>
+          <tr><td>מורכבות אפיון מקצועות</td><td><span class="pill warn">בינוני</span></td><td>מיפוי נתונים מראש</td></tr>
+        </table></div>
+        <button class="addbtn" style="margin-top:10px">+ הוסף סיכון</button>
+      </div>
+    </div>
+  </div>
+  <!-- 6 layers -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>שכבות הנתונים</h2><p class="lead">הגדר את הארכיטקטורה השכבתית — מי אחראי, מי בונה ומה עובר בין שכבה לשכבה.</p></div>
+      <div class="card stack">
+        <div style="border-inline-start:6px solid var(--l3);padding:9px 12px;background:var(--bg);border-radius:8px"><b>שכבה 3 — Web / AI</b> · מב"ת אחראי · ספק בריף 2+3 בונה</div>
+        <div style="border-inline-start:6px solid var(--l2);padding:9px 12px;background:var(--bg);border-radius:8px"><b>שכבה 2 — סמנטית</b> · Data Owner · ספק בריף 1</div>
+        <div style="border-inline-start:6px solid var(--l1);padding:9px 12px;background:var(--bg);border-radius:8px"><b>שכבה 1 — אגם מידע</b> · Data Owner · ETL</div>
+        <div style="border-inline-start:6px solid var(--infra);padding:9px 12px;background:var(--bg);border-radius:8px"><b>בסיס — תשתית נימבוס</b> · DevOps</div>
+      </div>
+    </div>
+  </div>
+  <!-- 7 review 360 -->
+  <div class="pane">
+    <div class="stack">
+      <div><h2>תכנית 360</h2><p class="lead">כל הסקשנים במבט אחד. לחיצה על כרטיס חוזרת לעריכת אותו סקשן. מכאן אפשר לשמור, לשתף ולייצא.</p></div>
+      <div class="rev">
+        <div class="card" onclick="go(1)"><h3>📋 סופר בריף <span class="note">ערוך →</span></h3><div class="big num">3 בריפים · 19 שורות</div><div class="note">דאטה · WEB · AI/ML</div></div>
+        <div class="card" onclick="go(2)"><h3>💰 תקציב <span class="note">ערוך →</span></h3><div class="big num">₪4.53M</div><div class="note">כולל מע"מ · לפני ₪3.84M</div></div>
+        <div class="card" onclick="go(3)"><h3>📅 גאנט & תקנים <span class="note">ערוך →</span></h3><div class="big num">14 חודשים</div><div class="note">שיא 5 FTE בחודש 4–5</div></div>
+        <div class="card" onclick="go(4)"><h3>🎯 אבני דרך & סיכונים <span class="note">ערוך →</span></h3><div class="big num">5 · 3 גבוהים</div><div class="note">MVP נוב׳ 2027</div></div>
+        <div class="card" onclick="go(5)"><h3>🗂️ שכבות נתונים <span class="note">ערוך →</span></h3><div class="big num">3 שכבות + תשתית</div><div class="note">נימבוס · ETL · Web/AI</div></div>
+      </div>
+      <div class="imp" style="justify-content:center;gap:14px">
+        <button class="btn">💾 שמור תכנית</button>
+        <button class="btn ghost">🔗 שתף</button>
+        <button class="btn ghost">⬇ ייצוא (HTML / PDF / Word)</button>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="foot">
+  <button class="btn ghost" id="back" disabled>← הקודם</button>
+  <span class="save">💾 נשמר אוטומטית</span>
+  <button class="btn" id="next">הבא →</button>
+</div>
+<script>
+const panes=[...document.querySelectorAll('.pane')],steps=[...document.querySelectorAll('.step')];
+let i=0;const N=panes.length;
+function render(){
+  panes.forEach((p,k)=>p.classList.toggle('on',k===i));
+  steps.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('done',k<i);});
+  document.getElementById('prog').style.width=Math.round((i+1)/N*100)+'%';
+  document.getElementById('back').disabled=i===0;
+  document.getElementById('next').textContent=i===N-1?'סיום':'הבא →';
+  window.scrollTo(0,0);
+}
+function go(k){i=Math.max(0,Math.min(N-1,k));render();}
+document.getElementById('next').onclick=()=>go(i+1);
+document.getElementById('back').onclick=()=>go(i-1);
+steps.forEach(s=>s.onclick=()=>go(+s.dataset.s));
+</script>
+</body>
+</html>

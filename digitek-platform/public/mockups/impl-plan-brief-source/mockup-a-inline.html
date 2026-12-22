@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מקור בריף · מוקאפ A — בורר Inline</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1e40af;--primary-light:#3b82f6;--primary-bg:#dbeafe;--primary-dark:#1e3a8a;--secondary:#7c3aed;--secondary-bg:#ede9fe;--navy:#0f172a;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--border2:#cbd5e1;--green:#059669;--green-bg:#d1fae5;--amber:#d97706;--amber-bg:#fef3c7;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--text);direction:rtl;font-size:15px;line-height:1.6;padding:24px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+.top h1{font-size:19px;color:var(--navy)}.top p{color:var(--text2);font-size:13px;margin-top:3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bh h2{font-size:17px;color:var(--navy)}.sub{font-size:13px;color:var(--text2)}.sub b{color:var(--navy)}
+.hint{font-size:12.5px;color:var(--text3);margin:6px 0 12px}
+.srcRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.srcBtn{border:1.5px solid var(--border);background:var(--surface);border-radius:11px;padding:16px 12px;cursor:pointer;text-align:center;transition:.15s;font-family:inherit}
+.srcBtn:hover{border-color:var(--primary);background:var(--primary-bg)}
+.srcBtn .ic{font-size:26px;display:block;margin-bottom:6px}
+.srcBtn .t{font-weight:800;color:var(--navy);font-size:14px}
+.srcBtn .d{font-size:11.5px;color:var(--text3);margin-top:2px}
+.panel{margin-top:12px;border-top:1px dashed var(--border);padding-top:12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:99px;padding:7px 13px;cursor:pointer}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.x{color:var(--text3)}
+.pick{display:flex;flex-direction:column;gap:7px}
+.pItem{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:9px;padding:9px 12px;cursor:pointer}
+.pItem:hover{border-color:var(--primary);background:var(--primary-bg)}
+.pItem .nm{font-weight:700;color:var(--navy);font-size:13.5px}
+.pItem .mt{font-size:11.5px;color:var(--text3)}
+.cluster{font-size:11px;font-weight:700;background:var(--primary-bg);color:var(--primary-dark);border-radius:99px;padding:2px 9px}
+.drop{border:2px dashed var(--border2);border-radius:11px;padding:22px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer}
+.drop:hover{border-color:var(--primary);color:var(--primary)}
+.twoCards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind{border:1.5px solid var(--border);border-radius:11px;padding:14px;cursor:pointer;transition:.15s}
+.kind:hover{border-color:var(--primary);background:var(--primary-bg)}
+.kind .t{font-weight:800;color:var(--navy)}.kind .d{font-size:12px;color:var(--text2);margin-top:3px}
+.doc{display:flex;align-items:center;gap:10px;background:var(--green-bg);border:1px solid #a7f3d0;border-radius:10px;padding:10px 13px}
+.doc .ic{font-size:20px}.doc .nm{font-weight:700;color:var(--navy);font-size:13.5px}.doc .mt{font-size:11.5px;color:var(--text2)}
+.doc .rm{margin-inline-start:auto;border:none;background:none;color:var(--text3);cursor:pointer}
+.lines{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ln{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--bg)}
+.ln .b{font-size:11px;font-weight:800;border-radius:6px;padding:3px 8px}
+.b.ai{background:var(--secondary-bg);color:var(--secondary)}.b.tk{background:var(--primary-bg);color:var(--primary-dark)}
+.ln .nm{font-weight:700;color:var(--navy);font-size:13px}.ln .tot{margin-inline-start:auto;font-weight:800;color:var(--navy)}
+.addln{border:1px solid var(--primary-bg);background:var(--primary-bg);color:var(--primary-dark);border-radius:9px;padding:8px 13px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;margin-top:10px}
+@media(max-width:620px){.srcRow,.twoCards{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>🗺️ מוקאפ A — בורר מקור Inline</h1><p>כל סלוט בריף פותח בבורר 3 מקורות ישירות בתוך הכרטיס. "בריף חדש" פותח בחירת רגיל/סופר inline.</p></div>
+
+<!-- brief 1: empty → chooser -->
+<div class="card">
+  <div class="bh"><h2>בריף 1</h2><div class="sub">0 שורות · <b>₪0</b></div></div>
+  <div class="hint">בחר מאיפה להביא את הבריף:</div>
+  <div class="srcRow">
+    <button class="srcBtn" onclick="pick(1,'gen')"><span class="ic">📋</span><span class="t">ממחולל הבריפים</span><span class="d">בריף שמור קיים</span></button>
+    <button class="srcBtn" onclick="pick(1,'up')"><span class="ic">📤</span><span class="t">העלאת קובץ</span><span class="d">PDF / Word משלך</span></button>
+    <button class="srcBtn" onclick="pick(1,'new')"><span class="ic">✨</span><span class="t">בריף חדש כאן</span><span class="d">רגיל או סופר</span></button>
+  </div>
+  <div id="p1"></div>
+</div>
+
+<!-- brief 2: already imported from generator (populated example) -->
+<div class="card">
+  <div class="bh"><h2>בריף 2</h2><div class="sub">2 שורות · <b>₪296,280</b></div></div>
+  <div class="doc"><span class="ic">📄</span><div><div class="nm">מערכת מב״ת WEB.docx</div><div class="mt">יובא ממחולל הבריפים · אשכול ניתוח ופיתוח · 18.05</div></div><button class="rm">✕</button></div>
+  <div class="lines">
+    <div class="ln"><span class="b ai">AI/ML</span><span class="nm">מסמך אפיון מפורט · גדול</span><span class="tot">₪270,000</span></div>
+    <div class="ln"><span class="b tk">תכ"ם</span><span class="nm">מפתח תוכנה · דרגה א</span><span class="tot">₪26,280</span></div>
+  </div>
+  <button class="addln">➕ הוסף שורת תוצר</button>
+</div>
+
+<!-- brief 3: empty -->
+<div class="card">
+  <div class="bh"><h2>בריף 3</h2><div class="sub">0 שורות · <b>₪0</b></div></div>
+  <div class="hint">בחר מאיפה להביא את הבריף:</div>
+  <div class="srcRow">
+    <button class="srcBtn" onclick="pick(3,'gen')"><span class="ic">📋</span><span class="t">ממחולל הבריפים</span><span class="d">בריף שמור קיים</span></button>
+    <button class="srcBtn" onclick="pick(3,'up')"><span class="ic">📤</span><span class="t">העלאת קובץ</span><span class="d">PDF / Word משלך</span></button>
+    <button class="srcBtn" onclick="pick(3,'new')"><span class="ic">✨</span><span class="t">בריף חדש כאן</span><span class="d">רגיל או סופר</span></button>
+  </div>
+  <div id="p3"></div>
+</div>
+</div>
+<script>
+const SAVED=[['פלטפורמת נתונים לאומית','דאטה','20.09'],['מערכת מב״ת WEB','ניתוח ופיתוח','18.05'],['מנוע AI לשירות','חדשנות טכנולוגית','04.06']];
+function pick(id,src){
+  const el=document.getElementById('p'+id);
+  if(src==='gen'){
+    el.innerHTML='<div class="panel"><div class="hint">בחר בריף שמור — ייובא קובץ ה-Word שהופק:</div><div class="pick">'+
+      SAVED.map(b=>`<div class="pItem" onclick="chose(${id},'📄 ${b[0]}.docx','יובא ממחולל · אשכול ${b[1]}')"><div><div class="nm">${b[0]}</div><div class="mt">עודכן ${b[2]}</div></div><span class="cluster">${b[1]}</span></div>`).join('')+
+      '</div></div>';
+  } else if(src==='up'){
+    el.innerHTML='<div class="panel"><div class="drop" onclick="chose('+id+',\'📎 בריף-שהועלה.pdf\',\'קובץ שהועלה · בחר אשכול →\')">גרור PDF/Word לכאן או לחץ לבחירה</div></div>';
+  } else {
+    el.innerHTML='<div class="panel"><div class="hint">איזה בריף חדש לבנות?</div><div class="twoCards">'+
+      '<div class="kind" onclick="chose('+id+',\'✨ בריף רגיל (חדש)\',\'בריף ממוקד לנושא אחד\')"><div class="t">בריף רגיל</div><div class="d">ממוקד לנושא אחד — שורות תוצר מהקטלוג</div></div>'+
+      '<div class="kind" onclick="chose('+id+',\'✨ סופר בריף (חדש)\',\'מאגד כמה תתי-נושאים/מודולים\')"><div class="t">סופר בריף</div><div class="d">מאגד כמה תתי-נושאים לבקשה אחת</div></div>'+
+      '</div></div>';
+  }
+}
+function chose(id,name,meta){
+  document.getElementById('p'+id).innerHTML=
+    '<div class="panel"><div class="doc"><span class="ic">📄</span><div><div class="nm">'+name+'</div><div class="mt">'+meta+'</div></div><button class="rm" onclick="document.getElementById(\'p'+id+'\').innerHTML=\'\'">✕</button></div>'+
+    '<button class="addln">➕ הוסף שורת תוצר</button></div>';
+}
+</script>
+</body></html>

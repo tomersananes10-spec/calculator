@@ -12,6 +12,8 @@ interface AiRec {
 interface Props {
   state: CalcState
   dispatch: React.Dispatch<CalcAction>
+  /** When true, render as a smaller secondary FAB above the primary autofill FAB. */
+  secondary?: boolean
 }
 
 function buildSystemPrompt(rolesData: CalcState['rolesData']) {
@@ -68,7 +70,7 @@ ${desc}
 {"summary":"ניתוח של 3-4 משפטים שמסביר את הלוגיקה מאחורי בחירת התמהיל, איזה אתגרים זוהו, ומה הדגשים","roles":[{"id":"1.6","level":"c","scope":100,"reason":"הסבר ספציפי למה תפקיד זה נדרש בפרויקט הזה, בהקשר לתיאור שניתן"}]}`
 }
 
-export function AiAdvisorModal({ state, dispatch }: Props) {
+export function AiAdvisorModal({ state, dispatch, secondary }: Props) {
   const [open, setOpen] = useState(false)
   const [desc, setDesc] = useState('')
   const [loading, setLoading] = useState(false)
@@ -158,8 +160,12 @@ export function AiAdvisorModal({ state, dispatch }: Props) {
 
   return (
     <>
-      <button className={s.aiFab} onClick={openModal}>
-        <span>✨</span> התייעץ עם AI
+      <button
+        className={s.aiFab}
+        onClick={openModal}
+        style={secondary ? { bottom: 80, background: 'linear-gradient(135deg,#475569,#64748b)', height: 40, fontSize: 13, boxShadow: '0 4px 14px rgba(71,85,105,0.4)' } : undefined}
+      >
+        <span>💬</span> {secondary ? 'התייעץ (פר-תפקיד)' : 'התייעץ עם AI'}
       </button>
 
       {open && (

@@ -5,8 +5,10 @@ import { supabase } from '../../../lib/supabase'
 import type {
   Tender,
   TenderApprovalRequest,
+  TenderApprovalSignature,
   TenderAuditLog,
   TenderBudget,
+  TenderCommitteeMeeting,
   TenderContract,
   TenderDocument,
   TenderGuarantee,
@@ -17,6 +19,7 @@ import type {
   TenderProposal,
   TenderProtocol,
   TenderPurchaseOrder,
+  TenderSigner,
   TenderVendor,
   TenderVendorEvaluation,
 } from '../types'
@@ -38,6 +41,9 @@ export interface TenderDetailData {
   purchaseOrders: TenderPurchaseOrder[]
   invoices: TenderInvoice[]
   vendorEvaluations: TenderVendorEvaluation[]
+  signers: TenderSigner[]
+  committeeMeetings: TenderCommitteeMeeting[]
+  approvalSignatures: TenderApprovalSignature[]
 }
 
 export interface UseTenderResult extends TenderDetailData {
@@ -63,6 +69,9 @@ const EMPTY: TenderDetailData = {
   purchaseOrders: [],
   invoices: [],
   vendorEvaluations: [],
+  signers: [],
+  committeeMeetings: [],
+  approvalSignatures: [],
 }
 
 export function useTender(tenderId: string | undefined): UseTenderResult {
@@ -93,6 +102,8 @@ export function useTender(tenderId: string | undefined): UseTenderResult {
       vendorsRes,
       poRes,
       evalsRes,
+      signersRes,
+      meetingsRes,
     ] = await Promise.all([
       supabase.from('tenders').select('*').eq('id', tenderId).maybeSingle(),
       supabase.from('tender_budgets').select('*').eq('tender_id', tenderId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -107,9 +118,11 @@ export function useTender(tenderId: string | undefined): UseTenderResult {
       supabase.from('tender_vendors').select('*').order('name', { ascending: true }),
       supabase.from('tender_purchase_orders').select('*').eq('tender_id', tenderId).order('created_at', { ascending: false }),
       supabase.from('tender_vendor_evaluations').select('*').eq('tender_id', tenderId),
+      supabase.from('tender_signers').select('*').eq('tender_id', tenderId).order('added_at', { ascending: false }),
+      supabase.from('tender_committee_meetings').select('*').contains('tender_refs', [tenderId]).order('scheduled_at', { ascending: false }),
     ])
 
-    const firstError = [tenderRes, budgetRes, docsRes, proposalsRes, contractsRes, milestonesRes, protocolsRes, personasRes, auditRes, approvalsRes, vendorsRes, poRes, evalsRes]
+    const firstError = [tenderRes, budgetRes, docsRes, proposalsRes, contractsRes, milestonesRes, protocolsRes, personasRes, auditRes, approvalsRes, vendorsRes, poRes, evalsRes, signersRes, meetingsRes]
       .find(r => r.error)?.error
     if (firstError) {
       setError(firstError.message)
@@ -126,6 +139,12 @@ export function useTender(tenderId: string | undefined): UseTenderResult {
           supabase.from('tender_insurance').select('*').in('contract_id', contractIds),
           supabase.from('tender_invoices').select('*').in('milestone_id', ((milestonesRes.data ?? []) as TenderMilestone[]).map(m => m.id).concat(['00000000-0000-0000-0000-000000000000'])),
         ])
+
+    // Fetch approval signatures based on the approval requests we just loaded
+    const approvalIds = ((approvalsRes.data ?? []) as TenderApprovalRequest[]).map(a => a.id)
+    const signaturesRes = approvalIds.length === 0
+      ? { data: [], error: null }
+      : await supabase.from('tender_approval_signatures').select('*').in('request_id', approvalIds).order('created_at', { ascending: true })
 
     setData({
       tender: (tenderRes.data as Tender | null) ?? null,
@@ -144,6 +163,9 @@ export function useTender(tenderId: string | undefined): UseTenderResult {
       purchaseOrders: (poRes.data ?? []) as TenderPurchaseOrder[],
       invoices: (invoicesRes.data ?? []) as TenderInvoice[],
       vendorEvaluations: (evalsRes.data ?? []) as TenderVendorEvaluation[],
+      signers: (signersRes.data as TenderSigner[] | null) ?? [],
+      committeeMeetings: (meetingsRes.data as TenderCommitteeMeeting[] | null) ?? [],
+      approvalSignatures: (signaturesRes.data as TenderApprovalSignature[] | null) ?? [],
     })
     setLoading(false)
   }, [tenderId])

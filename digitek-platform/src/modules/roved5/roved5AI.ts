@@ -53,6 +53,43 @@ function stemHebrew(word: string): string[] {
   return [...new Set(results)]
 }
 
+// מילון נרדפות — מאחד מונחי תחום בעברית ובאנגלית כדי שחיפוש keyword
+// יהיה רחב יותר. כל ערך = קבוצת מונחים שמרחיבים זה את זה. כשהמשתמש
+// מקליד "אבטחה" — נחפש גם security, firewall, WAF, הצפנה, וכו'.
+const SYNONYMS: string[][] = [
+  ['אבטחה', 'אבטח', 'security', 'firewall', 'waf', 'הצפנה', 'הגנה', 'cyber', 'siem', 'xdr', 'דלף', 'dlp'],
+  ['גיבוי', 'backup', 'recovery', 'שחזור', 'archive', 'אחסון', 'storage', 'נאס', 'nas', 'blob'],
+  ['בסיס נתונים', 'database', 'db', 'sql', 'nosql', 'redis', 'mongo', 'postgres', 'נתונים'],
+  ['ai', 'ml', 'בינה', 'machine learning', 'למידה', 'nlp', 'gpt', 'neural', 'מלאכותית'],
+  ['וידאו', 'video', 'שיחות', 'תקשורת', 'voip', 'meeting', 'conference', 'ועידה'],
+  ['ניטור', 'monitoring', 'observability', 'log', 'logs', 'מעקב', 'splunk', 'datadog', 'grafana', 'alerts'],
+  ['אנליטיקה', 'analytics', 'bi', 'dashboard', 'ניתוח', 'דוחות', 'reports', 'visualization'],
+  ['מחשוב', 'compute', 'vm', 'virtual', 'container', 'kubernetes', 'docker', 'k8s'],
+  ['serverless', 'lambda', 'function', 'cloud function'],
+  ['load balancer', 'איזון', 'עומסים', 'adc', 'cdn', 'מאזן'],
+  ['erp', 'sap', 'מערכת ניהול', 'ניהול משאבים'],
+  ['crm', 'ניהול לקוחות', 'שירות לקוחות', 'salesforce', 'servicenow'],
+  ['etl', 'אינטגרציה', 'integration', 'pipeline', 'data pipeline'],
+  ['קבצים', 'files', 'file', 'אחסון קבצים', 'מסמכים', 'documents'],
+  ['מסרים', 'messaging', 'kafka', 'pub sub', 'queue', 'topic', 'תורים'],
+  ['identity', 'identification', 'sso', 'oauth', 'זהות', 'הזדהות', 'iam'],
+  ['email', 'מייל', 'דואל', 'דואר', 'mail'],
+  ['compliance', 'עמידה', 'תקינה', 'iso', 'gdpr', 'audit', 'ביקורת'],
+]
+
+// אינדקס: מילה → קבוצת הנרדפות שלה
+const SYNONYM_INDEX = new Map<string, Set<string>>()
+for (const group of SYNONYMS) {
+  const set = new Set(group.map(s => s.toLowerCase()))
+  for (const term of group) SYNONYM_INDEX.set(term.toLowerCase(), set)
+}
+
+function expandWithSynonyms(term: string): string[] {
+  const lower = term.toLowerCase()
+  const group = SYNONYM_INDEX.get(lower)
+  return group ? [...group] : []
+}
+
 function expandTerms(term: string): string[] {
   const variants = stemHebrew(term)
 
@@ -63,11 +100,26 @@ function expandTerms(term: string): string[] {
     }
   }
 
+  // נרדפות תחומיות (אבטחה ↔ security ↔ WAF וכו')
+  variants.push(...expandWithSynonyms(term))
+
   return [...new Set(variants)]
 }
 
-export async function aiSearch(query: string, services: Roved5Service[]): Promise<AISearchResult[]> {
-  const serviceList = services
+export async function aiSearch(
+  query: string,
+  services: Roved5Service[],
+  signal?: AbortSignal,
+): Promise<AISearchResult[]> {
+  // Pre-filter עם keyword + נרדפות (~120 מונחים) כדי לצמצם את הקטלוג
+  // שנשלח ל-Gemini. עם 327 שירותים מלאים הקריאה לקחה ~60 שניות (12k thinking
+  // tokens). אחרי pre-filter ל-~60 מועמדים — ~3-5 שניות.
+  const keywordHits = keywordSearch(query, services)
+  const candidates = keywordHits.length >= 8
+    ? keywordHits.slice(0, 60)
+    : services // אם keyword לא מצא כמעט כלום — נחפש סמנטית בכל הקטלוג
+
+  const serviceList = candidates
     .map(s => `[${s.id}] ${s.name} | ${s.manufacturer} | ${s.description} | ${s.cloud} | ${s.type}`)
     .join('\n')
 
@@ -85,8 +137,14 @@ ${serviceList}
 
 כלול רק שירותים עם score >= 6. מיין לפי score יורד. מקסימום 20 תוצאות.`
 
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 15000)
+  const internalController = new AbortController()
+  const timeoutId = setTimeout(() => internalController.abort(), 30000)
+
+  // איחוד signal חיצוני (לביטול כשהמשתמש מקליד עוד) עם timeout פנימי
+  if (signal) {
+    if (signal.aborted) internalController.abort()
+    else signal.addEventListener('abort', () => internalController.abort(), { once: true })
+  }
 
   try {
     const res = await fetch('/api/ai-advisor', {
@@ -95,7 +153,7 @@ ${serviceList}
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
       }),
-      signal: controller.signal,
+      signal: internalController.signal,
     })
 
     clearTimeout(timeoutId)
@@ -112,6 +170,105 @@ ${serviceList}
   } catch {
     clearTimeout(timeoutId)
     return []
+  }
+}
+
+export interface ChatMessage { role: 'user' | 'bot'; text: string }
+export interface ChatReply { answer: string; serviceIds: string[] }
+
+// Pull the first balanced {...} JSON object out of a model response that may
+// include ``` fences or surrounding prose.
+function extractJsonObject(text: string): string | null {
+  const cleaned = text.replace(/```json?/gi, '').replace(/```/g, '')
+  const start = cleaned.indexOf('{')
+  const end = cleaned.lastIndexOf('}')
+  if (start === -1 || end === -1 || end <= start) return null
+  return cleaned.slice(start, end + 1)
+}
+
+// Conversational assistant over the רובד 5 catalog. Reuses the /api/ai-advisor
+// Gemini proxy (no auth). Pre-filters candidates by the latest user message
+// (keyword + synonyms) to keep the prompt small and fast.
+export async function roved5Chat(
+  messages: ChatMessage[],
+  services: Roved5Service[],
+  signal?: AbortSignal,
+): Promise<ChatReply> {
+  const lastUser = [...messages].reverse().find(m => m.role === 'user')?.text ?? ''
+  // Send the FULL catalog so the assistant can find any relevant service.
+  // Keyword hits are surfaced first (better relevance), the rest follow.
+  // ~15k tokens for ~340 services — well within Gemini Flash limits (~15s).
+  const keywordHits = keywordSearch(lastUser, services)
+  const hitIds = new Set(keywordHits.map(s => s.id))
+  const candidates = [...keywordHits, ...services.filter(s => !hitIds.has(s.id))]
+
+  const serviceList = candidates
+    .map(s => `[${s.id}] ${s.name} | ${s.manufacturer} | ${s.description} | ${s.cloud} | ${s.type}`)
+    .join('\n')
+
+  const history = messages
+    .map(m => `${m.role === 'user' ? 'משתמש' : 'סייען'}: ${m.text}`)
+    .join('\n')
+
+  const prompt = `אתה סייען חכם וידידותי לקטלוג שירותי הענן הממשלתיים ברובד 5.
+ענה בעברית, בקצרה וברור. עזור למשתמש למצוא שירותים מתאימים, הסבר הבדלים, וענה על שאלות.
+
+שיחה עד כה:
+${history}
+
+רשימת השירותים הרלוונטיים (מק"ט | שם | יצרן | תיאור | ענן | סוג):
+${serviceList}
+
+החזר JSON בלבד ללא markdown וללא קוד בלוקים:
+{"answer":"תשובה קצרה וברורה בעברית","ids":["מק\\"ט של שירות מומלץ",...]}
+
+ב-ids כלול עד 5 מק"טים של השירותים הרלוונטיים ביותר מהרשימה (או [] אם אין). ה-answer חייב להיות טקסט אנושי, לא JSON.`
+
+  const internalController = new AbortController()
+  const timeoutId = setTimeout(() => internalController.abort(), 30000)
+  if (signal) {
+    if (signal.aborted) internalController.abort()
+    else signal.addEventListener('abort', () => internalController.abort(), { once: true })
+  }
+
+  try {
+    const res = await fetch('/api/ai-advisor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        // thinkingBudget:0 keeps the full-catalog call fast (~2s vs ~58s);
+        // responseMimeType forces clean JSON (no ``` fences).
+        generationConfig: {
+          thinkingConfig: { thinkingBudget: 0 },
+          responseMimeType: 'application/json',
+          // Structured output — guarantees valid, correctly-escaped JSON even
+          // when the answer text contains quotes (otherwise JSON.parse breaks).
+          responseSchema: {
+            type: 'object',
+            properties: {
+              answer: { type: 'string' },
+              ids: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['answer', 'ids'],
+          },
+        },
+      }),
+      signal: internalController.signal,
+    })
+    clearTimeout(timeoutId)
+    if (!res.ok) return { answer: 'הסייען אינו זמין כרגע — נסה שוב בעוד רגע.', serviceIds: [] }
+    const data = await res.json()
+    if (data.error) return { answer: 'הסייען אינו זמין כרגע — נסה שוב בעוד רגע.', serviceIds: [] }
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+    // Robust extraction: grab the JSON object even if wrapped in prose or ``` fences
+    const jsonStr = extractJsonObject(raw)
+    if (!jsonStr) return { answer: raw.trim() || 'לא הצלחתי למצוא תשובה — נסו לנסח אחרת.', serviceIds: [] }
+    const parsed = JSON.parse(jsonStr)
+    return { answer: parsed.answer || '', serviceIds: Array.isArray(parsed.ids) ? parsed.ids : [] }
+  } catch {
+    clearTimeout(timeoutId)
+    return { answer: 'הסייען אינו זמין כרגע — נסה שוב בעוד רגע.', serviceIds: [] }
   }
 }
 

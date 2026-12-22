@@ -15,6 +15,8 @@ interface AiRec {
 interface Props {
   state: AimlState
   dispatch: AimlDispatch
+  /** When true, render as a smaller secondary FAB above the primary autofill FAB. */
+  secondary?: boolean
 }
 
 function buildSystemPrompt() {
@@ -63,7 +65,7 @@ ${desc}
 {"summary":"ניתוח של 3-4 משפטים שמסביר את הלוגיקה: איזה אתגרי AI/ML זוהו, מדוע נבחרו תוצרים אלה ומה הדגשים","items":[{"itemId":"spec","size":"medium","baseQty":1,"extraQty":0,"reason":"הסבר ספציפי למה תוצר זה בגודל זה נדרש לפרויקט הזה"}]}`
 }
 
-export function AimlAiAdvisorModal({ state, dispatch }: Props) {
+export function AimlAiAdvisorModal({ state, dispatch, secondary }: Props) {
   const [open, setOpen] = useState(false)
   const [desc, setDesc] = useState('')
   const [loading, setLoading] = useState(false)
@@ -147,12 +149,17 @@ export function AimlAiAdvisorModal({ state, dispatch }: Props) {
 
   function addItem(rec: AiRec) {
     const entry = state.entries[rec.itemId]
+    const base = Math.max(1, rec.baseQty)
+    // set the recommended size's qty and zero the others before checking,
+    // so TOGGLE_CHECK's default (1 medium) doesn't kick in on top
+    ;(['small', 'medium', 'large'] as AimlSize[]).forEach(size => {
+      const isRec = size === rec.size
+      dispatch({ type: 'SET_QTY', payload: { itemId: rec.itemId, size, field: 'base', qty: isRec ? base : 0 } })
+      dispatch({ type: 'SET_QTY', payload: { itemId: rec.itemId, size, field: 'extra', qty: isRec ? rec.extraQty : 0 } })
+    })
     if (!entry?.checked) {
       dispatch({ type: 'TOGGLE_CHECK', payload: rec.itemId })
     }
-    dispatch({ type: 'SET_SIZE', payload: { itemId: rec.itemId, size: rec.size } })
-    dispatch({ type: 'SET_BASE_QTY', payload: { itemId: rec.itemId, qty: rec.baseQty } })
-    dispatch({ type: 'SET_EXTRA_QTY', payload: { itemId: rec.itemId, qty: rec.extraQty } })
     setAdded(prev => new Set(prev).add(rec.itemId))
   }
 
@@ -164,8 +171,12 @@ export function AimlAiAdvisorModal({ state, dispatch }: Props) {
 
   return (
     <>
-      <button className={s.aiFab} onClick={openModal}>
-        <span>✨</span> התייעץ עם AI
+      <button
+        className={s.aiFab}
+        onClick={openModal}
+        style={secondary ? { bottom: 80, background: 'linear-gradient(135deg,#475569,#64748b)', height: 40, fontSize: 13, boxShadow: '0 4px 14px rgba(71,85,105,0.4)' } : undefined}
+      >
+        <span>💬</span> {secondary ? 'התייעץ (פר-תוצר)' : 'התייעץ עם AI'}
       </button>
 
       {open && (
@@ -214,7 +225,7 @@ export function AimlAiAdvisorModal({ state, dispatch }: Props) {
                       const item = AIML_ITEMS.find(it => it.id === rec.itemId)
                       if (!item) return null
                       const entry = state.entries[rec.itemId]
-                      const isAdded = added.has(rec.itemId) || (entry?.checked && entry.size === rec.size)
+                      const isAdded = added.has(rec.itemId) || (entry?.checked && entry.qty[rec.size].base + entry.qty[rec.size].extra > 0)
                       return (
                         <div key={rec.itemId} className={s.aiRoleRow}>
                           <div className={s.aiRoleInfo}>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { safeFileName } from '../lib/safeFileName'
 import type { TenderApprovalRequest } from '../types'
 import styles from './StageRequirementsTab.module.css'
 
@@ -39,7 +40,7 @@ export function InlineApprovalForm({ request, tenderId, onDecided }: Props) {
     if (accepted.length) setFiles([...files, ...accepted])
   }
 
-  async function submit(decision: 'approved' | 'rejected') {
+  async function submit(decision: 'approved' | 'rejected' | 'returned') {
     setSubmitError(null)
     if (!signatureName.trim()) {
       setSubmitError('יש להזין שם מלא לחתימה')
@@ -53,13 +54,17 @@ export function InlineApprovalForm({ request, tenderId, onDecided }: Props) {
       setSubmitError('בדחיה — יש לפרט את הסיבה בשדה ההערות')
       return
     }
+    if (decision === 'returned' && !comments.trim()) {
+      setSubmitError('בהחזרה לתיקונים — יש לפרט בהערות מה צריך לתקן')
+      return
+    }
 
     setSubmitting(true)
 
     // Upload optional attachments
     const attachmentPaths: string[] = []
     for (const file of files) {
-      const safeName = file.name.replace(/[^\w.\-א-ת ]/g, '_')
+      const safeName = safeFileName(file.name)
       const path = `${tenderId}/approval-${request.id}-decision-${Date.now()}-${safeName}`
       const { error: upErr } = await supabase.storage
         .from('tender-documents')
@@ -166,6 +171,14 @@ export function InlineApprovalForm({ request, tenderId, onDecided }: Props) {
           onClick={() => submit('rejected')}
         >
           ❌ דחה
+        </button>
+        <button
+          className={`${styles.inlineBtn} ${styles.inlineBtnReturn}`}
+          disabled={submitting}
+          onClick={() => submit('returned')}
+          title="הבקשה תחזור לבעל ההליך לתיקון, ואז תגיע אליך שוב לחתימה"
+        >
+          ↩ החזר לתיקונים
         </button>
         <button
           className={`${styles.inlineBtn} ${styles.inlineBtnApprove}`}

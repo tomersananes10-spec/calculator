@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תכנית יישום — 3 מוקאפים לבחירה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1e40af;--primary-bg:#dbeafe;--primary-dark:#1e3a8a;--navy:#0f172a;--text2:#475569;--text3:#94a3b8;--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--navy);direction:rtl;padding:28px clamp(14px,4vw,40px) 60px}
+h1{font-size:28px;font-weight:800}
+.sub{color:var(--text2);margin:6px 0 24px;max-width:70ch;font-size:15px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));max-width:1100px}
+a.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px;transition:border-color .15s,box-shadow .15s,transform .15s}
+a.card:hover{border-color:var(--primary);box-shadow:0 8px 24px rgba(30,64,175,.13);transform:translateY(-3px)}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:var(--primary-dark);background:var(--primary-bg);border-radius:99px;padding:3px 12px;width:fit-content}
+h3{font-size:20px;font-weight:800}
+p{font-size:14px;color:var(--text2);line-height:1.6}
+ul{margin:4px 0 0;padding-inline-start:18px;font-size:13px;color:var(--text2)}
+li{margin:3px 0}
+.go{margin-top:auto;color:var(--primary);font-weight:800;font-size:14px}
+.note{margin-top:28px;font-size:13px;color:var(--text3);max-width:70ch}
+</style>
+</head>
+<body>
+<h1>🗺️ תכנית יישום — 3 כיווני עיצוב</h1>
+<p class="sub">מודול חדש לליבה שמאפשר לכל יוזר לבנות תכנית יישום מלאה (סופר בריף · תקציב חי · גאנט + תקני כ"א · אבני דרך & סיכונים · שכבות נתונים). שלושה כיוונים ל-UX. בחר אחד — ונתחיל לבנות. כל מוקאפ פונקציונלי ובצבעי ליבה.</p>
+<div class="grid">
+  <a class="card" href="mockup-a-tabs.html">
+    <span class="tag">מוקאפ A</span>
+    <h3>Tabbed Workspace</h3>
+    <p>סרגל טאבים עליון, כל סקשן full-width. קרוב ביותר ל-HTML המקורי שבנית.</p>
+    <ul><li>מעבר מהיר בין 6 הסקשנים</li><li>הכל גלוי במקום אחד</li><li>מתאים למשתמש שמכיר את התכנית</li></ul>
+    <span class="go">פתח מוקאפ A ←</span>
+  </a>
+  <a class="card" href="mockup-b-wizard.html">
+    <span class="tag">מוקאפ B</span>
+    <h3>Wizard מודרך</h3>
+    <p>שלב-אחר-שלב עם פס התקדמות, ובסוף "תכנית 360" לסקירה ועריכה. כמו מחולל הבריפים.</p>
+    <ul><li>מוביל את המשתמש צעד-צעד</li><li>פחות מבהיל למתחיל</li><li>מסך 360 לסיכום וייצוא</li></ul>
+    <span class="go">פתח מוקאפ B ←</span>
+  </a>
+  <a class="card" href="mockup-c-dashboard.html">
+    <span class="tag">מוקאפ C</span>
+    <h3>Dashboard + Drill-in</h3>
+    <p>דשבורד עם כרטיסי-מודול חיים (סכומים/counts), לחיצה פותחת עורך ממוקד במגירה. כמו Tender 360.</p>
+    <ul><li>סקירה מיידית של כל התכנית</li><li>עריכה ממוקדת בלי לעזוב את ההקשר</li><li>כרטיס "חיבור למודולים" ייעודי</li></ul>
+    <span class="go">פתח מוקאפ C ←</span>
+  </a>
+</div>
+<p class="note">💬 כל מוקאפ הוא קובץ עצמאי — אפשר לשלוח אותו ב-WhatsApp ולפתוח בנייד. אחרי שתבחר כיוון (ושם למודול) — נתחיל בבנייה המדורגת: scaffold → ליבה פיננסית → גאנט → סיכונים → שכבות → ייצוא.</p>
+</body>
+</html>
