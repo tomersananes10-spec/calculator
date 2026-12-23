@@ -353,6 +353,7 @@ CLAUDE_CODE_TOMER/
 | 01.12 | **feat(impl-plan): בורר מקור בריף בטאב סופר-בריף (מוקאפ A, אחרי 3 מוקאפים)**. המשתמש ביקש שכל סלוט בריף יוכל לבוא מ-3 מקורות, ושבריף חדש ישאל רגיל/סופר. **החלטות (AskUserQuestion)**: רגיל=נושא אחד · סופר=מאגד תתי-נושאים; ייבוא ממחולל = קובץ ה-Word שהופק; העלאה = צירוף קובץ + אשכול ידני. **מומש מוקאפ A** (בורר inline): 3 כפתורי מקור בכל סלוט → ממחולל (רשימת בריפים שמורים, בחירה מקשרת id/שם/אשכול) / העלאה (`<input file>` → Storage) / חדש (כרטיסי רגיל/סופר). מקור נבחר = doc chip ירוק עם ✕. **migration 046** — bucket `impl-plan-docs` פרטי + 4 RLS policies (בעלות דרך `implementation_plans.user_id`, `path[1]=plan_id`), הוחל ב-digitek-dev. **types**: `BriefSlot` + `briefSlots?` על ImplPlanState (JSONB). **[briefSources.ts](digitek-platform/src/modules/impl-plan/briefSources.ts)**: `fetchSavedBriefs` (טבלת briefs, cluster_id→שם) + `uploadBriefDoc` + `signedDocUrl`. **רפקטור**: הטאב חולץ ל-[SuperBriefTab.tsx](digitek-platform/src/modules/impl-plan/components/SuperBriefTab.tsx) חדש (כולל LineRow) — ה-builder דק יותר. **אומת חי ב-Playwright** (BYPASS): בורר 3 המקורות לכל בריף, חדש→סופר→chip, פאנל ממחולל (ריק ב-BYPASS עם hint), הוספת שורת תוצר עדיין עובדת (₪70K), מובייל 390px (בורר נערם). `tsc` נקי. **follow-up**: ייבוא ממחולל כרגע מקשר את הבריף (id/שם/אשכול); הורדת/יצירת ה-Word עצמו בלחיצה = שלב הבא. commit `4d5dbdc`. |
 | 02.12 | **fix(impl-plan): העלאת בריף עם שם קובץ עברי נכשלה (Invalid key)** — Supabase Storage דוחה תווים לא-ASCII במפתח. `uploadBriefDoc` בנה מפתח עם שם הקובץ המקורי. תוקן: מפתח = `{plan}/brief{n}-{ts}.{ext}` (ASCII, סיומת מסוננת ל-`a-z0-9`); השם העברי נשמר רק לתצוגה ב-chip. commit `6203030`. |
 | 22.12 | **release: מיזוג develop→main — הפרודקשן השתחרר מיוני (192 קומיטים עלו חי)**. המשתמש דיווח שכפתור "מלא לי" בבריף לא מופיע; אבחון: הפרויקט ב-Vercel **שוּנה שם** מ-`calculator` ל-`liba` (פרויקט יחיד), וה-production (`calculator-ashen-delta-32.vercel.app` = branch `main`) היה **תקוע מאז יוני** (`00441a6`) — כל עבודת ספט'–דצמ' חיה רק ב-`develop` preview. כתובות `calculator-git-develop-*` קפואות, רק `liba-git-develop-*` עדכני (אבל דורש login). **פתרון — URL אחד**: מיזוג `develop`→`main` ב-worktree מבודד (`../liba-merge`, בלי לגעת ב-working tree המלוכלך), **אפס קונפליקטים** (11 הקומיטים של main היו merge-commits היסטוריים), `npx vite build` עבר נקי, push ל-main → Vercel בנה production אוטומטית. אומת: `calculator-ashen-delta-32.vercel.app` מגיש כעת bundle עם 3 כפתורי autofill (polling 0→3). merge commit `91180b7`. **לקח**: אם המשתמש אומר "לא רואה שינוי" — לבדוק קודם ש-URL הוא הפרודקשן העדכני (`calculator-ashen-delta-32`=main) ולא alias ישן/preview; `npx vercel project ls` מראה ש-production URL של `liba` הוא `calculator-ashen-delta-32`. |
+| 23.12 | **fix(auth): redirectTo לא מנסה preview URLs שאינם ב-Supabase whitelist**. `window.location.origin` על `liba-git-develop-*` גרם ל-Supabase ליפול ל-`localhost:5173` באיפוס סיסמה וכניסת Google. `AUTH_REDIRECT_BASE` ב-useAuth.ts + Login.tsx עכשיו = `VITE_APP_URL` ∣∣ production URL לכל מה שאינו localhost. commit `f0df95b`. |
 | 23.12 | **feat(infra): הגירת coe-hub → digitek-dev — מודולי eligibility + SmartItur/recruit מובְנים ב-LIBA**. coe-hub הושהה לצמיתות. **migration 047** — סכמת `recruit` מלאה ב-digitek-dev (18 טבלאות, 4 RPCs, RLS 3 תפקידים, bucket `recruit-cvs`). **migration 048** — סכמת `eligibility` ב-digitek-dev (4 טבלאות, 2 triggers, RLS פרמיסיבי, bucket `cv-files`). שתי הסכמות נחשפות ל-Data API: `alter role authenticator set pgrst.db_schemas = 'public, graphql_public, eligibility, recruit'`. **מודול eligibility** (27 קבצים): `src/modules/eligibility/` עם engine/check-flow/pages/hooks/data/components, `src/lib/supabaseEligibility.ts` (digitek-dev + schema eligibility). **מודול recruit** (27 קבצים): `src/modules/recruit/` — SmartItur הועתק מ-coe-recruit, כל paths עודכנו ל-`/recruit/*`, supabase → digitek-dev + schema recruit, `src/lib/supabaseRecruit.ts`. **חיבור ל-LIBA**: routes `/eligibility/*` + `/recruit/*` ב-App.tsx; פריטי Sidebar `🔍 בדיקת זכאות` + `🎯 SmartItur — גיוס`. **הסרת coe-hub מ-keep-alive** (`.github/workflows/supabase-keep-alive.yml`). `tsc` נקי. עדיין נדרש: QA ידני ב-preview + מחיקת coe-hub ע"י תומר ב-Supabase dashboard + deprecation של coe-recruit-sigma / eligibility-engine-sigma ב-Vercel. |
 | 22.12 | **feat(ai-autofill): שכפול ל-מחולל בריפים**. שכפול שני — המודול הראשון ב-`useState` (לא reducer), מוכיח שהמנוע עובד גם בלי actions. קובץ adapter אחד [briefAutofill.ts](digitek-platform/src/modules/brief-generator/briefAutofill.ts) (`AutofillModule<BriefFill>`) ממלא 20 שדות טקסט חופשי לפי dot-paths של `WizardState` (זיהוי / מצב קיים / ארכיטקטורה / תיאור / יעדים); `responseSchema` עם `fields:[{path(enum),value}]`, `validate` whitelist שזורק path שאינו ברשימה (מגן מפני כתיבה לשדות לא-צפויים), `buildPreview` מקבץ לפי קטגוריה. ב-[BriefWizard.tsx](digitek-platform/src/modules/brief-generator/BriefWizard.tsx): `applyAiFields` ממחזר את `setPath` הקיים ב-**setState אטומי יחיד** (במקום N×onChange → N re-renders), באנר + מודאל, `onApplied`→`goStep(1)`. אין פעולת reducer חדשה — רק closure. `tsc` נקי. **אומת חי ב-Playwright** (BYPASS, fetch mock, אשכול ניתוח מערכות): preview מקובץ, path לא-חוקי נזרק (9→8), מילוי — `identification.*` + `currentSituation.businessProblem` העמוק + `projectDescription.*` + `goals.*`, שדות שלא סופקו שמרו על ברירת התבנית (overwrite סלקטיבי), קפיצה לשלב 1, מובייל 390px. הבא: תכנית יישום (`setMeta`/`setParams`). commit `371f226`. |
 | 10.12 | **feat(ai-autofill): שכפול ל-מחשבון AI/ML**. שכפול ראשון של המנוע הגנרי (אימות הארכיטקטורה). קובץ adapter אחד [aimlAutofill.ts](digitek-platform/src/modules/aiml-calculator/aimlAutofill.ts) (`AutofillModule<AimlFill>`) — `systemPrompt` מקטלוג 16 התוצרים של סעיף 3.16, `validate` זורק itemId שאינו ב-`AIML_ITEMS` + size לא חוקי (מגן על `data.ts`), `buildPreview` מציג גודל·כמות·₪ פר תוצר, `applyToState`→`APPLY_AI_FILL`. action `APPLY_AI_FILL` חדש ב-[useAimlCalculator.ts](digitek-platform/src/modules/aiml-calculator/useAimlCalculator.ts) (replace/merge — בונה מחדש את `entries` כך שכל הקטלוג נוכח, replace מתחיל ריק+unchecked). באנר + מודאל ב-[AimlCalculator.tsx](digitek-platform/src/modules/aiml-calculator/AimlCalculator.tsx), היועץ הישן→FAB משני "💬 התייעץ (פר-תוצר)". `tsc` נקי. **אומת חי ב-Playwright** (BYPASS, fetch mock, טאב "תוצרי AI"): preview מלא, itemId לא-חוקי נזרק (3→2), מילוי — spec בינוני base=1, llm גדול base=1+extra=1 (₪600K), project/period 12/matching off הוחלו, בדיוק 2 מסומנים (replace), קפיצה לשלב 3, מובייל 390px. **מוכיח: הוספת מודול = קובץ adapter אחד + action אחד.** הבא: בריף (`onChange(path,val)`, ללא reducer) → תכנית יישום (`setMeta`/`setParams`). commit `1d07362`. |
@@ -366,10 +367,14 @@ CLAUDE_CODE_TOMER/
 ## 10. שיחה אחרונה
 
 > **תאריך**: 23.12.2026
-> **נושא**: הקשחת eligibility — שרשרת מיגרציות אבטחה 049–054 (המשך הגירת coe-hub)
+> **נושא**: fix(auth) + הגירת coe-hub + הקשחת eligibility (049–054)
 
 ### מה קרה
-אחרי קומיט ההגירה (023.12) הופעלו סקירות אבטחה אוטומטיות שזיהו ממצאים בכל מיגרציה. בוצעה שרשרת תיקונים עד migration 054.
+
+**הגירת coe-hub → digitek-dev (23.12)**:
+מודולי eligibility + SmartItur/recruit הוגרו לסכמות `eligibility` / `recruit` ב-digitek-dev, מחוברים ל-LIBA דרך routes + Sidebar (`/eligibility/*` + `/recruit/*`). פרטים בהיסטוריה 23.12 למטה.
+
+**הקשחת eligibility — מיגרציות 049–054 (23.12)**:
 
 | migration | מה תוקן |
 |-----------|---------|
@@ -380,16 +385,25 @@ CLAUDE_CODE_TOMER/
 | 051 | החלטות append-only (revoke UPDATE/DELETE), audit על מחיקת בדיקה |
 | 052 | ON DELETE RESTRICT, drop FK על audit_log, lock trigger לבדיקות מוחלטות, UNIQUE(check_id) |
 | 053 | `_mark_check_decided`: server-side state flip; `_enforce_decision_metadata`: מונע backdating; revoke UPDATE(status) |
-| 054 | **תיקון self-conflict**: `_lock_decided_check` חוסם את `_mark_check_decided` שלו עצמו — תוקן ע"י detect pending→decided בלבד; `_enforce_check_metadata` BEFORE INSERT; צמצום UPDATE grant ל-(candidate_name, candidate_company) בלבד |
+| 054 | **תיקון self-conflict**: `_lock_decided_check` חוסם `_mark_check_decided` שלו עצמו — תוקן ע"י detect pending→decided בלבד; `_enforce_check_metadata` BEFORE INSERT; צמצום UPDATE grant ל-(candidate_name, candidate_company) בלבד |
 
 - commits: `e7a5f65` (053) → `a6acd74` (054)
 - מודול recruit: XSS fix ב-[CustomStagePage.tsx](digitek-platform/src/modules/recruit/pages/CustomStagePage.tsx) — ולידציית URL scheme לפני `window.open`
 
+**fix(auth): redirectTo תמיד מצביע ל-production (23.12)** commit `f0df95b`:
+**שורש הבעיה**: `window.location.origin` על preview URLs (`liba-git-develop-*`) לא ב-Supabase allowed-redirect list → Supabase נפל חזרה ל-`localhost:5173`. תוקן ב-[useAuth.ts](digitek-platform/src/hooks/useAuth.ts) + [Login.tsx](digitek-platform/src/pages/Login.tsx): `AUTH_REDIRECT_BASE` = `VITE_APP_URL` אם מוגדר, אחרת `calculator-ashen-delta-32.vercel.app` לכל מה שאינו localhost. חל על `resetPasswordForEmail` + `signInWithOAuth(google)`. **לאחר הפתרון האמיתי** (הוספת URLs ל-Supabase allowed list): אפשר להחזיר ל-`window.location.origin`.
+
+**פתרון ארוך טווח** (עדיין נדרש): להיכנס ל-Supabase Dashboard → Authentication → URL Configuration → הוסף:
+- `https://liba-git-develop-tomersananes10-3173s-projects.vercel.app/**`
+- `https://calculator-git-develop-tomersananes10-3173s-projects.vercel.app/**`
+- (אופציונלי) `https://*.vercel.app/**` לכסות כל preview עתידי
+
 ### נותר לתומר
-- [ ] **QA ידני ב-preview** — `/eligibility` (בדיקה חדשה עם PDF) + `/recruit` (login → מסך בית → גיוס)
+- [ ] **QA ידני ב-preview** — `/eligibility` (בדיקה חדשה עם PDF) + `/recruit` (login → מסך בית → גיוס)  
+- [ ] **בדיקת auth**: נסה כניסה עם Google + שכחתי סיסמה על `https://liba-git-develop-tomersananes10-3173s-projects.vercel.app`
+- [ ] **Supabase Dashboard** → Authentication → URL Configuration → הוסף `https://*.vercel.app/**` ל-Additional Redirect URLs (פתרון ארוך-טווח)
 - [ ] **מחיקת coe-hub** ב-Supabase dashboard (לאחר QA)
 - [ ] **deprecation** של coe-recruit-sigma / eligibility-engine-sigma ב-Vercel (הפנייה ל-LIBA)
-- [ ] **migrate נתונים** מ-coe-hub ל-digitek-dev (אם יש נתונים שיש לשמר — גיבוי מ-Supabase לפני המחיקה)
 
 ---
 
