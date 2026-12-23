@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { supabase } from '../../lib/supabaseRecruit';
+import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { avg } from '../lib/calc';

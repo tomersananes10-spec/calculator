@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { supabase } from '../../lib/supabaseRecruit';
+import { supabase } from '../../../lib/supabaseRecruit';
 import { useData } from '../hooks/useData';
 import { BUILTIN_STAGES, BUILTIN_LABEL, buildPipeline } from '../lib/stages';
 import type { CustomScoring, CustomCriterion, CustomStage } from '../types';

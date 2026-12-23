@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { supabase } from '../../lib/supabaseRecruit';
+import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { avg, finalScore } from '../lib/calc';
