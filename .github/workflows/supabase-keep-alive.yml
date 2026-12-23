@@ -15,11 +15,26 @@ jobs:
           SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsZHd5bmN4b3l0dmFsbGtycWpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTg4MTIsImV4cCI6MjA5MDg5NDgxMn0.8BpdtIEH0ah01sdbsoolqC4hd38jCO2_VcWTo1WdkLk
         run: |
           response=$(curl -sS -o /dev/null -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/roved5_services?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY")
           echo "digitek-dev ping status: $response"
           if [ "$response" != "200" ] && [ "$response" != "206" ]; then
             echo "::error::Unexpected status from digitek-dev: $response"
+            exit 1
+          fi
+
+      - name: Ping coe-hub
+        env:
+          COE_HUB_URL: https://aukflcgnzzppxnimyrcw.supabase.co
+          COE_HUB_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1a2ZsY2duenpwcHhuaW15cmN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ0MTE2NjIsImV4cCI6MjAyOTk4NzY2Mn0.w1sJlOTAGxHoFJz9W2mMzpVJH7IXNIEfk2bvO7bbbss
+        run: |
+          response=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "$COE_HUB_URL/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: $COE_HUB_ANON_KEY" \
+            -H "Authorization: Bearer $COE_HUB_ANON_KEY")
+          echo "coe-hub ping status: $response"
+          if [ "$response" != "200" ] && [ "$response" != "206" ]; then
+            echo "::error::Unexpected status from coe-hub: $response"
             exit 1
           fi
