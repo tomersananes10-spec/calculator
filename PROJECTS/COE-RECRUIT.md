@@ -20,12 +20,13 @@
 
 ## צעדים פתוחים
 - [ ] כניסה ראשונה של תומר + ייבוא ה-JSON מהמערכת הישנה (⚙️ ניהול → ייבוא)
-- [ ] אופציונלי: הוספת הכתובת ל-Redirect URLs ב-Supabase כדי ש-magic link יחזור לכאן
+- [x] ~~הוספת הכתובת ל-Redirect URLs ב-Supabase~~ — בוצע 18.10.2026 (כניסת Google/magic link עובדת)
 - [ ] הזמנת מראיינים אמיתיים (נרשמים → תומר מאשר כ"מראיין")
 
 ## יומן
 | תאריך | מה נעשה | צעד הבא |
 |--------|----------|----------|
+| 18.10.2026 | **תיקון כניסת Google** — OAuth הפנה ל-COE Hub במקום לגיוס. שורש: coe-recruit חולק פרויקט Supabase עם COE Hub, וכתובת הגיוס לא הייתה ב-Redirect URLs → Supabase נפל ל-Site URL (coe-hub). נוספה `https://coe-recruit-sigma.vercel.app/**` ל-Redirect URLs. אומת חי — עובד | — |
 | 18.08.2026 | הקמה מלאה E2E + deploy + QA לכל תפקיד | כניסת תומר + ייבוא JSON |
 | 18.08.2026 | הגירה למחיצת סכמה `recruit` (migration 004) + QA חוזר | — |
 | 19.08.2026 | תקן ארכיטקטורה מלאה: GitHub פרטי + auto-deploy + env vars | — |

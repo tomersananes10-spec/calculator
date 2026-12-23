@@ -16,6 +16,11 @@ import { TendersDashboardPage } from './pages/TendersDashboardPage'
 import { SuppliersPage }   from './pages/SuppliersPage'
 import { ExpertisePage }   from './pages/ExpertisePage'
 import { ImplPlanPage }    from './pages/ImplPlanPage'
+import { EligibilityDashboard } from './modules/eligibility/pages/EligibilityDashboard'
+import { NewCheck }        from './modules/eligibility/pages/NewCheck'
+import { CheckDetail }     from './modules/eligibility/pages/CheckDetail'
+import { CheckHistory }    from './modules/eligibility/pages/CheckHistory'
+import RecruitApp          from './modules/recruit/RecruitApp'
 import { ProjectsPage }    from './pages/ProjectsPage'
 import { TestPage }        from './pages/TestPage'
 import { ApprovalPage }    from './pages/ApprovalPage'
@@ -56,6 +61,11 @@ export default function App() {
         <Route path="/suppliers"      element={<Protected><SuppliersPage /></Protected>} />
         <Route path="/expertise"      element={<Protected><ExpertisePage /></Protected>} />
         <Route path="/implementation-plan" element={<Protected><ImplPlanPage /></Protected>} />
+        <Route path="/eligibility"    element={<Protected><EligibilityDashboard /></Protected>} />
+        <Route path="/eligibility/check/new" element={<Protected><NewCheck /></Protected>} />
+        <Route path="/eligibility/check/:id" element={<Protected><CheckDetail /></Protected>} />
+        <Route path="/eligibility/history" element={<Protected><CheckHistory /></Protected>} />
+        <Route path="/recruit/*"      element={<RecruitApp />} />
         <Route path="/projects"       element={<Protected><ProjectsPage /></Protected>} />
         <Route path="/profile"        element={<Protected><Profile /></Protected>} />
         <Route path="/admin"          element={<Protected><Admin /></Protected>} />

@@ -19,6 +19,8 @@
     "html-to-image": "^1.11.13",
     "html2pdf.js": "^0.14.0",
     "lucide-react": "^0.469.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^5.7.284",
     "pizzip": "^3.2.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

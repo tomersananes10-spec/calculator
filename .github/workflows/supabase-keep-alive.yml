@@ -24,17 +24,3 @@ jobs:
             exit 1
           fi
 
-      - name: Ping coe-hub
-        env:
-          COE_HUB_URL: https://aukflcgnzzppxnimyrcw.supabase.co
-          COE_HUB_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1a2ZsY2duenpwcHhuaW15cmN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ0MTE2NjIsImV4cCI6MjAyOTk4NzY2Mn0.w1sJlOTAGxHoFJz9W2mMzpVJH7IXNIEfk2bvO7bbbss
-        run: |
-          response=$(curl -sS -o /dev/null -w "%{http_code}" \
-            "$COE_HUB_URL/rest/v1/profiles?select=id&limit=1" \
-            -H "apikey: $COE_HUB_ANON_KEY" \
-            -H "Authorization: Bearer $COE_HUB_ANON_KEY")
-          echo "coe-hub ping status: $response"
-          if [ "$response" != "200" ] && [ "$response" != "206" ]; then
-            echo "::error::Unexpected status from coe-hub: $response"
-            exit 1
-          fi
