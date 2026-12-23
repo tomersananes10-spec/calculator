@@ -355,22 +355,24 @@ CLAUDE_CODE_TOMER/
 ## 10. שיחה אחרונה
 
 > **תאריך**: 23.12.2026
-> **נושא**: הגירת coe-hub → digitek-dev — מודולי eligibility + SmartItur/recruit מובְנים ב-LIBA
+> **נושא**: הקשחת eligibility — שרשרת מיגרציות אבטחה 049–054 (המשך הגירת coe-hub)
 
 ### מה קרה
-coe-hub הושהה לצמיתות. תומר ביקש להעביר את שתי האפליקציות שגרו שם (eligibility-engine + SmartItur/coe-recruit) ל-LIBA כמודולים מלאים.
+אחרי קומיט ההגירה (023.12) הופעלו סקירות אבטחה אוטומטיות שזיהו ממצאים בכל מיגרציה. בוצעה שרשרת תיקונים עד migration 054.
 
-| שלב | מה נבנה |
-|-----|---------|
-| DB — recruit | [migration 047](digitek-platform/supabase/migrations/047_recruit_schema.sql) — סכמת `recruit` מלאה ב-digitek-dev: 18 טבלאות, 4 RPCs (role/claim_profile/interview_candidates/admin_user_activity), RLS 3 תפקידים (admin/interviewer/viewer + עיוורון ב-RLS), bucket `recruit-cvs` |
-| DB — eligibility | [migration 048](digitek-platform/supabase/migrations/048_eligibility_schema.sql) — סכמת `eligibility` ב-digitek-dev: 4 טבלאות, 2 audit triggers, RLS פרמיסיבי, bucket `cv-files`. `alter role authenticator set pgrst.db_schemas = 'public, graphql_public, eligibility, recruit'` |
-| מודול eligibility | 27 קבצים ב-`src/modules/eligibility/`: engine (types/engine/keywordEngine/aiEngine/fileParser), check-flow (Wizard 3 שלבים), pages (Dashboard/NewCheck/CheckDetail/CheckHistory), hooks, components/ui. client: [supabaseEligibility.ts](digitek-platform/src/lib/supabaseEligibility.ts) → digitek-dev + schema eligibility |
-| מודול recruit | 27 קבצים ב-`src/modules/recruit/`: SmartItur העתק מ-coe-recruit, paths עודכנו ל-`/recruit/*`, כל imports ל-supabase → [supabaseRecruit.ts](digitek-platform/src/lib/supabaseRecruit.ts) → digitek-dev + schema recruit |
-| חיבור | routes `/eligibility/*` + `/recruit/*` ב-App.tsx; Sidebar: `🔍 בדיקת זכאות` + `🎯 SmartItur — גיוס` |
-| keep-alive | הוסרת שלב coe-hub מ-`.github/workflows/supabase-keep-alive.yml` |
+| migration | מה תוקן |
+|-----------|---------|
+| 047 | סכמת `recruit` מלאה (18 טבלאות, 4 RPCs, RLS 3 תפקידים, bucket `recruit-cvs`) |
+| 048 | סכמת `eligibility` ב-digitek-dev (4 טבלאות, 2 audit triggers, RLS פרמיסיבי, bucket `cv-files`) |
+| 049 | הסרת anon מ-eligibility + storage scoped, XSS ב-CustomStagePage, RLS splits ב-recruit |
+| 050 | תיקון שמות פונקציות טריגר שגויים, scope candidates לבעלים, `decided_by=auth.uid()` |
+| 051 | החלטות append-only (revoke UPDATE/DELETE), audit על מחיקת בדיקה |
+| 052 | ON DELETE RESTRICT, drop FK על audit_log, lock trigger לבדיקות מוחלטות, UNIQUE(check_id) |
+| 053 | `_mark_check_decided`: server-side state flip; `_enforce_decision_metadata`: מונע backdating; revoke UPDATE(status) |
+| 054 | **תיקון self-conflict**: `_lock_decided_check` חוסם את `_mark_check_decided` שלו עצמו — תוקן ע"י detect pending→decided בלבד; `_enforce_check_metadata` BEFORE INSERT; צמצום UPDATE grant ל-(candidate_name, candidate_company) בלבד |
 
-- **אימות**: `tsc` נקי בכל השלבים. DB migrations הוחלו על digitek-dev דרך Supabase MCP.
-- packages חדשים ב-digitek-platform: `pdfjs-dist@^5.7.284`, `mammoth@^1.12.0`
+- commits: `e7a5f65` (053) → `a6acd74` (054)
+- מודול recruit: XSS fix ב-[CustomStagePage.tsx](digitek-platform/src/modules/recruit/pages/CustomStagePage.tsx) — ולידציית URL scheme לפני `window.open`
 
 ### נותר לתומר
 - [ ] **QA ידני ב-preview** — `/eligibility` (בדיקה חדשה עם PDF) + `/recruit` (login → מסך בית → גיוס)
