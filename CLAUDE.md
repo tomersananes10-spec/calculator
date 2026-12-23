@@ -23,7 +23,18 @@
 
 ---
 
-## 2. Stack טכנולוגי
+## 2. URLs
+
+| סביבה | כתובת |
+|--------|--------|
+| Production (main) | `https://calculator-ashen-delta-32.vercel.app` |
+| Preview (develop) | `https://liba-git-develop-tomersananes10-3173s-projects.vercel.app` |
+
+> ⚠️ פרויקט Vercel שונה שם מ-`calculator` ל-`liba` — branch URL ישן (`calculator-git-develop-*`) לא עדכני. תמיד השתמש ב-URL לעיל.
+
+---
+
+## 3. Stack טכנולוגי
 
 | שכבה | טכנולוגיה |
 |------|-----------|
