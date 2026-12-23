@@ -98,7 +98,13 @@ export default function CustomStagePage() {
     setDraft({ ...cur!, file_ref: path, file_is_link: false });
   };
   const openFile = async (ref: string, isLink: boolean) => {
-    if (isLink) { window.open(ref, '_blank'); return; }
+    if (isLink) {
+      let u: URL;
+      try { u = new URL(ref); } catch { alert('קישור לא תקין'); return; }
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') { alert('קישור לא תקין'); return; }
+      window.open(u.href, '_blank', 'noopener,noreferrer');
+      return;
+    }
     const { data: signed } = await supabase.storage.from('recruit-cvs').createSignedUrl(ref, 3600);
     if (signed) window.open(signed.signedUrl, '_blank');
   };
