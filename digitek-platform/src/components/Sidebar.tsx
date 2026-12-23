@@ -4,20 +4,23 @@ import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import styles from './Sidebar.module.css'
 
-type BadgeKey = 'briefs' | 'calculator' | 'tenders'
+type BadgeKey = 'briefs' | 'calculator' | 'tenders' | 'implPlans'
 
 interface NavItem {
   href: string
   label: string
   icon: string
   badgeKey?: BadgeKey
+  beta?: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/',           label: 'בית',        icon: '🏠' },
+  { href: '/',           label: 'מרכז ידע',   icon: '💡' },
   { href: '/calculator', label: 'מחשבון',     icon: '🧮', badgeKey: 'calculator' },
   { href: '/briefs',     label: 'בריפים',     icon: '📋', badgeKey: 'briefs' },
+  { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans', beta: true },
   { href: '/tenders',    label: 'מורשי חתימה', icon: '✅', badgeKey: 'tenders' },
+  { href: '/expertise',  label: 'אשכולות והתמחויות', icon: '🧩' },
   { href: '/layer5',     label: 'רובד 5',      icon: '⚖️' },
   { href: '/suppliers',  label: 'ספקים זוכים דיגיטק', icon: '🏢' },
   // { href: '/projects',   label: 'פרויקטים',   icon: '📊' },
@@ -37,6 +40,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
   const [briefsCount, setBriefsCount] = useState<number | null>(null)
   const [calcCount, setCalcCount] = useState<number | null>(null)
   const [tendersCount, setTendersCount] = useState<number | null>(null)
+  const [implPlansCount, setImplPlansCount] = useState<number | null>(null)
 
   useEffect(() => {
     if (!user) return
@@ -53,6 +57,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
     fetchCount('briefs', setBriefsCount)
     fetchCount('calculations', setCalcCount)
     fetchCount('tenders', setTendersCount)
+    fetchCount('implementation_plans', setImplPlansCount)
 
     return () => { cancelled = true }
   }, [user])
@@ -61,6 +66,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
     briefs: briefsCount,
     calculator: calcCount,
     tenders: tendersCount,
+    implPlans: implPlansCount,
   }
 
   return (
@@ -75,6 +81,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
         <div className={styles.brandIcon}>🏛️</div>
         <div className={styles.brandText}>
           <div className={styles.brandName}>LIBA</div>
+          <div className={styles.brandSub}>המערכת שתתמוך בליבה שלך</div>
         </div>
       </NavLink>
 
@@ -87,6 +94,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
               key={item.href}
               to={item.href}
               end={item.href === '/'}
+              state={{ fromSidebar: true, ts: Date.now() }}
               className={({ isActive }) =>
                 `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
               }
@@ -94,6 +102,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
             >
               <span className={styles.navIcon}>{item.icon}</span>
               <span className={styles.navLabel}>{item.label}</span>
+              {item.beta && <span className={styles.navBeta}>BETA</span>}
               {badge !== null && (
                 <span className={styles.navBadge}>{badge}</span>
               )}

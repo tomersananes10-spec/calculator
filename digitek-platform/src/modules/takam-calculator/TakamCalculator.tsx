@@ -1,6 +1,8 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCalculator } from './useCalculator'
+import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { createTakamAutofill } from './takamAutofill'
 import { useAuth } from '../../hooks/useAuth'
 import { useCalculationHistory } from './useCalculationHistory'
 import { Step1Setup }       from './Step1Setup'
@@ -9,6 +11,7 @@ import { Step3Mix }         from './Step3Mix'
 import { Step4Results }     from './Step4Results'
 import { AiAdvisorModal }   from './AiAdvisorModal'
 import { HistoryPanel }     from './HistoryPanel'
+import { PriceListModal }   from './PriceListModal'
 import { ROLES_DATA }       from './data'
 import type { MixEntry, Level } from './types'
 import type { SavedCalculation } from './useCalculationHistory'
@@ -21,9 +24,30 @@ export function TakamCalculator() {
   const { user } = useAuth()
   const history = useCalculationHistory(user?.id)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [priceOpen, setPriceOpen] = useState(false)
+  const [autofillOpen, setAutofillOpen] = useState(false)
+  const takamAutofill = useMemo(() => createTakamAutofill(state, dispatch), [state, dispatch])
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
+  const journeyStepIdRef = useRef<string | null>(null)
+
+  // Knowledge Hub deep-link: ?journey_step_id=…&name=…&ministry=…
+  useEffect(() => {
+    const stepId = searchParams.get('journey_step_id')
+    if (!stepId) return
+    journeyStepIdRef.current = stepId
+    const name = searchParams.get('name') ?? ''
+    const ministry = searchParams.get('ministry') ?? ''
+    if (name || ministry) {
+      dispatch({ type: 'SET_PROJECT', payload: { name, ministry } })
+    }
+    const params = new URLSearchParams(searchParams)
+    params.delete('journey_step_id')
+    params.delete('name')
+    params.delete('ministry')
+    setSearchParams(params, { replace: true })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load from share token on mount
   useEffect(() => {
@@ -116,9 +140,10 @@ export function TakamCalculator() {
     if (!user || s.viewOnly) return
     const hasContent = s.project.name || s.project.ministry || s.mix.length > 0
     if (!hasContent) return
-    const id = await history.saveDraft(s)
+    const id = await history.saveDraft(s, { journey_step_id: journeyStepIdRef.current })
     if (id && !s.calculationId) {
       dispatch({ type: 'SET_CALCULATION_ID', payload: id })
+      journeyStepIdRef.current = null // already linked on insert; future updates skip it
     }
   }, [user, history, dispatch])
 
@@ -151,9 +176,10 @@ export function TakamCalculator() {
     setSaving(true)
     setSaveMsg(null)
     try {
-      const id = await history.saveCalculation(state)
+      const id = await history.saveCalculation(state, { journey_step_id: journeyStepIdRef.current })
       if (id) {
         dispatch({ type: 'SET_CALCULATION_ID', payload: id })
+        journeyStepIdRef.current = null
         setSaveMsg('נשמר!')
         setTimeout(() => setSaveMsg(null), 2500)
       } else {
@@ -218,23 +244,28 @@ export function TakamCalculator() {
               )
             })}
           </div>
-          {user && !state.viewOnly && (
-            <div className={s.wizardActions}>
-              <button
-                className={s.saveHeaderBtn}
-                onClick={handleSave}
-                disabled={saving}
-              >
-                {saving ? '💾 שומר...' : saveMsg === 'נשמר!' ? '✓ נשמר!' : saveMsg === 'שגיאה בשמירה' ? '✕ שגיאה' : '💾 שמור'}
-              </button>
-              <button className={s.historyBtn} onClick={() => setHistoryOpen(true)}>
-                📋 החישובים שלי
-                {history.calculations.length > 0 && (
-                  <span className={s.historyBadge}>{history.calculations.length}</span>
-                )}
-              </button>
-            </div>
-          )}
+          <div className={s.wizardActions}>
+            <button className={`${s.historyBtn} ${s.priceBtn}`} onClick={() => setPriceOpen(true)}>
+              📋 טבלת תעריפים מהוראת התכ"ם להורדה
+            </button>
+            {user && !state.viewOnly && (
+              <>
+                <button
+                  className={s.saveHeaderBtn}
+                  onClick={handleSave}
+                  disabled={saving}
+                >
+                  {saving ? '💾 שומר...' : saveMsg === 'נשמר!' ? '✓ נשמר!' : saveMsg === 'שגיאה בשמירה' ? '✕ שגיאה' : '💾 שמור'}
+                </button>
+                <button className={s.historyBtn} onClick={() => setHistoryOpen(true)}>
+                  📋 החישובים שלי
+                  {history.calculations.length > 0 && (
+                    <span className={s.historyBadge}>{history.calculations.length}</span>
+                  )}
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -255,7 +286,22 @@ export function TakamCalculator() {
         )}
       </div>
 
-      {!state.viewOnly && <AiAdvisorModal state={state} dispatch={dispatch} />}
+      {priceOpen && <PriceListModal onClose={() => setPriceOpen(false)} />}
+
+      {!state.viewOnly && (
+        <>
+          <button className={s.aiFab} onClick={() => setAutofillOpen(true)}>
+            <span>✨</span> רוצה שאמלא לך את הטופס?
+          </button>
+          <AiAutofillModal
+            module={takamAutofill}
+            open={autofillOpen}
+            onClose={() => setAutofillOpen(false)}
+            onApplied={() => dispatch({ type: 'GO_STEP', payload: 3 })}
+          />
+          <AiAdvisorModal state={state} dispatch={dispatch} secondary />
+        </>
+      )}
 
       {/* History Panel */}
       <HistoryPanel

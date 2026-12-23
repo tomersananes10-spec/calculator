@@ -4,11 +4,32 @@ import { supabase } from '../../../../lib/supabase'
 import { computeDueAt } from '../../slaEngine'
 import { enqueueNotification } from '../../lib/notifications'
 import { searchEmailContacts, recordEmailContact, type EmailContact } from '../../lib/emailContacts'
-import type { ApprovalRequestType } from '../../types'
+import { safeFileName } from '../../lib/safeFileName'
+import { activeByRole, SIGNER_ROLE_LABELS } from '../../lib/signers'
+import type { ApprovalRequestType, SignerRole, TenderApprovalRequest, TenderSigner } from '../../types'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 const ACCEPTED_TYPES = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg'
+
+// מיפוי requestType ל-role. עבור contract_signature משתמשים ב-requestedRole שמועבר.
+const REQUEST_TYPE_TO_SIGNER_ROLE: Partial<Record<ApprovalRequestType, SignerRole>> = {
+  budget_approval:    'budget_officer',
+  committee_outbound: 'committee_head',
+  committee_winner:   'committee_head',
+}
+
+function resolveSignerRole(
+  requestType: ApprovalRequestType,
+  requestedRole?: string,
+): SignerRole | null {
+  if (requestType === 'contract_signature' && requestedRole) {
+    if (requestedRole === 'legal_professional' || requestedRole === 'treasurer' || requestedRole === 'signatory') {
+      return requestedRole
+    }
+  }
+  return REQUEST_TYPE_TO_SIGNER_ROLE[requestType] ?? null
+}
 
 interface Props {
   open: boolean
@@ -16,34 +37,75 @@ interface Props {
   tenderId: string
   /** סוג הבקשה מקבע את ה-SLA והמסך. */
   requestType: ApprovalRequestType
+  /**
+   * תפקיד המאשר (אופציונלי) — נשמר ב-requested_role.
+   * משמש למשל בחתימות (legal_professional/budget_officer/signatory) כדי שמערכת
+   * הדרישות תזהה מי חתם.
+   */
+  requestedRole?: string
+  /**
+   * תווית כותרת מותאמת אישית (מחליפה את REQUEST_TYPE_LABELS). שימושי כשמשתמשים
+   * ב-requestType כללי כמו 'contract_signature' אבל רוצים להציג "חתימת משפטן".
+   */
+  customTitle?: string
+  /** שם ההליך — יוצג כ-subtitle לקונטקסט. */
+  tenderTitle?: string
   /** סכום (לבקשת תקציב — יחושב גם budget). */
   estimatedAmount?: number
   onSubmitted: () => void
+  /**
+   * במצב "שליחה מחדש לאחר תיקון" (resubmit) — הבקשה הקודמת שהוחזרה לתיקונים.
+   * אם קיימת, הטופס נטען עם הנתונים שלה + מוצג באנר עם הערות המאשר,
+   * ובשליחה נוצרת בקשה חדשה עם `metadata.parent_request_id` המקשרת לאחור.
+   */
+  resubmitOf?: TenderApprovalRequest
+  /**
+   * מסמכים מהבקשה הקודמת (כשמדובר ב-resubmit) — מוצגים כקריאה-בלבד בשלב 1
+   * כדי שהמשתמש יראה מה היה צמוד קודם ויוכל להעלות גרסה מעודכנת.
+   */
+  previousDocs?: {
+    id: string
+    title: string
+    file_ref: string | null
+    file_size_bytes: number | null
+    /** מקור הקובץ: 'approver_returned' = הקובץ שהמאשר ערך והחזיר; אחרת הוא של כותב הבקשה */
+    source?: string
+    /** מייל המעלה (משמש כ-fallback אם signature_name חסר) */
+    uploaded_by_email?: string
+  }[]
+  /**
+   * רשימת חתמים מוגדרים להליך — משמשת לפרה-פיל של כתובת המייל לנמען לפי requestType.
+   * אופציונלי; אם לא מועבר, הנמענים מתחילים ריקים (התנהגות קיימת).
+   */
+  signers?: TenderSigner[]
 }
 
 const REQUEST_TYPE_LABELS: Partial<Record<ApprovalRequestType, string>> = {
   budget_approval: 'בקשת אישור תקציבי',
   olma_approval: 'בקשת אישור מינהל הרכש',
   professional_review: 'בקשת בדיקת גורם מקצועי',
-  committee_outbound: 'בקשת ועדה ליציאה לתיחור',
-  committee_winner: 'בקשת ועדה לאישור זוכה',
+  committee_outbound: 'בקשת פרוטוקול ועדה — יציאה לתיחור',
+  committee_winner: 'בקשת פרוטוקול ועדה — אישור זוכה',
+  contract_signature: 'בקשת חתימה',
 }
 
 const REQUEST_TYPE_ROLE_HINT: Partial<Record<ApprovalRequestType, string>> = {
   budget_approval: 'תקציבן המערך',
   olma_approval: 'מנהל הרכש',
   professional_review: 'גורם מקצועי במינהל הרכש',
-  committee_outbound: 'חברי ועדת מכרזים',
-  committee_winner: 'חברי ועדת מכרזים',
+  committee_outbound: 'מנהלת ועדת מכרזים',
+  committee_winner: 'מנהלת ועדת מכרזים',
+  contract_signature: 'מורשה חתימה',
 }
 
 // מיפוי סוג בקשה → doc_type ב-tender_documents (לפי CHECK constraint במיגרציה 006)
-const DOC_TYPE_BY_REQUEST: Record<ApprovalRequestType, string> = {
+const DOC_TYPE_BY_REQUEST: Partial<Record<ApprovalRequestType, string>> = {
   budget_approval: 'budget_approval',
   olma_approval: 'olma_approval',
   professional_review: 'other',
   committee_outbound: 'committee_request',
   committee_winner: 'committee_request',
+  contract_signature: 'contract',
 }
 
 function formatBytes(b: number): string {
@@ -61,19 +123,75 @@ function fileIcon(mime: string, name: string): string {
   return '📎'
 }
 
-export function ApprovalRequestModal({ open, onClose, tenderId, requestType, estimatedAmount, onSubmitted }: Props) {
+export function ApprovalRequestModal({ open, onClose, tenderId, requestType, requestedRole, customTitle, tenderTitle, estimatedAmount, onSubmitted, resubmitOf, previousDocs, signers }: Props) {
+  const isResubmit = !!resubmitOf
+
+  // טעינה ראשונית של ערכי הטופס. כשמדובר ב-resubmit — שולפים מההיסטוריה של הבקשה הקודמת.
+  const initialEmails = (): string[] => {
+    if (resubmitOf) {
+      const rec = resubmitOf.metadata?.recipients
+      if (Array.isArray(rec)) return rec.filter((r): r is string => typeof r === 'string')
+      return []
+    }
+    // Pre-fill from active signer
+    if (signers && signers.length > 0) {
+      const targetRole = resolveSignerRole(requestType, requestedRole)
+      if (targetRole) {
+        const active = activeByRole(signers, targetRole)
+        if (active) return [active.email]
+      }
+    }
+    return []
+  }
+  const initialSubject = (): string => {
+    if (!resubmitOf) return ''
+    const subj = resubmitOf.metadata?.subject
+    return typeof subj === 'string' ? subj : ''
+  }
+  const initialBody = (): string => {
+    if (!resubmitOf) return ''
+    const b = resubmitOf.metadata?.body
+    return typeof b === 'string' ? b : ''
+  }
+  const initialAmount = (): number => {
+    if (resubmitOf) {
+      const amt = (resubmitOf.metadata as Record<string, unknown> | null)?.amount
+      if (typeof amt === 'number') return amt
+    }
+    return estimatedAmount ?? 0
+  }
+
+  // רשימת מורשי החתימה הפעילים של ההליך, ממוינים לפי תפקיד.
+  const activeSigners = (signers ?? []).filter(s => !s.replaced_at)
+  // ברירת מחדל: אם requestType ממופה לתפקיד signer מוגדר, נסמן אותו אוטומטית.
+  const initialAuthorizedIds = (): string[] => {
+    if (resubmitOf) {
+      const prev = (resubmitOf.metadata as Record<string, unknown> | null)?.authorized_signer_ids
+      if (Array.isArray(prev)) return prev.filter((x): x is string => typeof x === 'string')
+    }
+    const targetRole = resolveSignerRole(requestType, requestedRole)
+    if (targetRole) {
+      const active = activeByRole(activeSigners, targetRole)
+      if (active) return [active.id]
+    }
+    return []
+  }
+
   const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [amount, setAmount] = useState<number>(estimatedAmount ?? 0)
-  const [notes, setNotes] = useState('')
-  const [emails, setEmails] = useState<string[]>([])
+  const [amount, setAmount] = useState<number>(initialAmount())
+  const [resubmitResponse, setResubmitResponse] = useState('')
+  const [emails, setEmails] = useState<string[]>(initialEmails())
   const [emailDraft, setEmailDraft] = useState('')
-  const [subject, setSubject] = useState('')
-  const [body, setBody] = useState('')
+  const [subject, setSubject] = useState<string>(initialSubject())
+  const [body, setBody] = useState<string>(initialBody())
   const [files, setFiles] = useState<File[]>([])
   const [dragActive, setDragActive] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // מורשי חתימה שצריכים לחתום (AND) — חובה לפחות אחד.
+  const [authorizedSignerIds, setAuthorizedSignerIds] = useState<string[]>(initialAuthorizedIds())
+  const [showSignerPicker, setShowSignerPicker] = useState(false)
 
   // Autocomplete state
   const [suggestions, setSuggestions] = useState<EmailContact[]>([])
@@ -81,10 +199,43 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
   const [highlightedIdx, setHighlightedIdx] = useState(-1)
   const autocompleteRef = useRef<HTMLDivElement>(null)
 
-  const title = REQUEST_TYPE_LABELS[requestType] ?? 'בקשת אישור'
+  const baseTitle = customTitle ?? REQUEST_TYPE_LABELS[requestType] ?? 'בקשת אישור'
+  const title = isResubmit ? `📤 גרסה מתוקנת — ${baseTitle}` : baseTitle
   const roleHint = REQUEST_TYPE_ROLE_HINT[requestType] ?? 'בעל תפקיד מתאים'
   const slaDueAt = computeDueAt(requestType)
   const isBudgetReq = requestType === 'budget_approval'
+
+  // נגזרות לפיקר מורשי החתימה
+  const selectedSignersForUI = activeSigners.filter(s => authorizedSignerIds.includes(s.id))
+  const availableSignersForUI = activeSigners.filter(s => !authorizedSignerIds.includes(s.id))
+
+  // הערות המאשר שהחזיר את הבקשה הקודמת לתיקונים — מוצגות כבאנר בראש שלב 1.
+  const returnerComments = resubmitOf?.comments?.trim() ?? null
+  const returnerName = (() => {
+    if (!resubmitOf) return null
+    const sig = (resubmitOf.metadata as Record<string, unknown> | null)?.signature_name
+    return typeof sig === 'string' && sig.trim() ? sig : null
+  })()
+
+  // בעת פתיחת המודאל ב-resubmit mode עם בקשה חדשה — לאתחל מחדש את הטופס מהמטא של הבקשה הקודמת.
+  useEffect(() => {
+    if (!open || !resubmitOf) return
+    setStep(1)
+    setError(null)
+    setEmails(initialEmails())
+    setSubject(initialSubject())
+    setBody(initialBody())
+    setAmount(initialAmount())
+    setEmailDraft('')
+    setResubmitResponse('')
+    setFiles([])
+    setSuggestions([])
+    setShowSuggestions(false)
+    setHighlightedIdx(-1)
+    setAuthorizedSignerIds(initialAuthorizedIds())
+    setShowSignerPicker(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, resubmitOf?.id])
 
   function resetState() {
     setStep(1)
@@ -93,13 +244,14 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
     setEmailDraft('')
     setSubject('')
     setBody('')
-    setNotes('')
     setFiles([])
     setDragActive(false)
     setAmount(estimatedAmount ?? 0)
     setSuggestions([])
     setShowSuggestions(false)
     setHighlightedIdx(-1)
+    setAuthorizedSignerIds([])
+    setShowSignerPicker(false)
   }
 
   // טוען הצעות autocomplete בעת הקלדה/פוקוס (debounced).
@@ -243,14 +395,30 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
     setSubmitting(true)
     setError(null)
 
-    const effectiveSubject = subject.trim() || title
-    const effectiveBody = body.trim()
+    const effectiveSubject = subject.trim() || baseTitle
+    // ב-resubmit ה"תגובה לתיקונים" משמשת גם כגוף המייל (אין שדה תיאור נפרד).
+    const effectiveBody = isResubmit ? resubmitResponse.trim() : body.trim()
+
+    // מורשי החתימה שנבחרו (AND). אם אף אחד — שגיאה.
+    const selectedSigners = activeSigners.filter(s => authorizedSignerIds.includes(s.id))
+    if (selectedSigners.length === 0) {
+      setSubmitting(false)
+      setError('יש לבחור לפחות מורשה חתימה אחד לבקשה')
+      return
+    }
 
     const metadata: Record<string, unknown> = {}
-    if (notes.trim()) metadata.notes = notes.trim()
     if (emails.length) metadata.recipients = emails
     if (subject.trim()) metadata.subject = subject.trim()
     if (effectiveBody) metadata.body = effectiveBody
+    metadata.authorized_signer_ids = authorizedSignerIds
+    if (isResubmit && resubmitOf) {
+      metadata.parent_request_id = resubmitOf.id
+      const prevIter = (resubmitOf.metadata as Record<string, unknown> | null)?.resubmit_iteration
+      const prevN = typeof prevIter === 'number' ? prevIter : 1
+      metadata.resubmit_iteration = prevN + 1
+      if (resubmitResponse.trim()) metadata.resubmit_response = resubmitResponse.trim()
+    }
 
     // 1. צור approval_request
     const { data: approvalRow, error: appErr } = await supabase
@@ -259,7 +427,7 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
         tender_id: tenderId,
         request_type: requestType,
         requested_from: null,  // ניתוב לפי תפקיד; בעתיד dropdown של משתמשים
-        requested_role: roleHint,
+        requested_role: requestedRole ?? roleHint,
         status: 'pending',
         sla_due_at: slaDueAt.toISOString(),
         metadata,
@@ -272,6 +440,29 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
       setError(appErr.message)
       return
     }
+
+    // 1.5 רישום שורות חתימה — שורה לכל מורשה חתימה (AND).
+    const signatureRows = selectedSigners.map(sg => ({
+      request_id: approvalRow.id,
+      signer_id: sg.id,
+      signer_email: sg.email.toLowerCase(),
+      signer_role: sg.role,
+      signer_display_name: sg.display_name,
+      status: 'pending' as const,
+    }))
+    const { error: sigErr } = await supabase
+      .from('tender_approval_signatures')
+      .insert(signatureRows)
+    if (sigErr) {
+      setSubmitting(false)
+      setError(`בקשה נוצרה אבל רישום מורשי החתימה נכשל: ${sigErr.message}`)
+      return
+    }
+
+    // איחוד אוטומטי: כל מורשה חתימה חייב לקבל מייל. נוסיף את המיילים שלהם
+    // לרשימת הנמענים (אם לא כבר שם) כדי שה-dispatcher ישלח אליהם.
+    const signerEmails = selectedSigners.map(s => s.email.toLowerCase())
+    const allRecipientEmails = Array.from(new Set([...emails.map(e => e.toLowerCase()), ...signerEmails]))
 
     // 2. אם בקשת תקציב — צור גם budget pending
     if (isBudgetReq && amount > 0) {
@@ -290,10 +481,10 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
       }
     }
 
-    // 3. הטבעת approval token לכל נמען — נצרך ע"י ה-dispatcher כדי לבנות לינק ייעודי במייל.
+    // 3. הטבעת approval token לכל נמען — כולל מורשי חתימה (חייבים לחתום) ו-CC.
     //    מפה: email → token. מי שאין לו token לא יקבל לינק עם t=... (אבל עדיין יקבל מייל).
     const tokensByEmail: Record<string, string> = {}
-    for (const recipientEmail of emails) {
+    for (const recipientEmail of allRecipientEmails) {
       const { data: token, error: tokenErr } = await supabase.rpc('mint_approval_token', {
         p_request_id: approvalRow.id,
         p_recipient_email: recipientEmail,
@@ -306,23 +497,26 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
     }
 
     // 4. העלאת קבצים מצורפים → Storage + tender_documents
+    //    כשל בכל שלב נחשב כשל אמיתי — מציגים שגיאה ולא ממשיכים בשקט.
+    //    הבקשה כבר נוצרה ב-DB, אבל המשתמש יקבל הודעה ברורה שמשהו נכשל כדי שיוכל לתקן.
     type UploadedDoc = { filename: string; path: string; size: number; mime: string }
     const uploadedDocs: UploadedDoc[] = []
+    const uploadErrors: string[] = []
     for (const file of files) {
-      const safeName = file.name.replace(/[^\w.\-א-ת ]/g, '_')
+      const safeName = safeFileName(file.name)
       const path = `${tenderId}/approval-${approvalRow.id}-${Date.now()}-${safeName}`
       const { error: upErr } = await supabase.storage
         .from('tender-documents')
         .upload(path, file, { contentType: file.type, upsert: false })
       if (upErr) {
-        console.warn(`Failed to upload ${file.name}: ${upErr.message}`)
-        continue // לא חוסם — הבקשה כבר נוצרה
+        uploadErrors.push(`${file.name}: ${upErr.message}`)
+        continue
       }
       const { error: docErr } = await supabase
         .from('tender_documents')
         .insert({
           tender_id: tenderId,
-          doc_type: DOC_TYPE_BY_REQUEST[requestType],
+          doc_type: DOC_TYPE_BY_REQUEST[requestType] ?? 'other',
           title: file.name,
           file_ref: path,
           file_size_bytes: file.size,
@@ -330,19 +524,30 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
           metadata: { approval_request_id: approvalRow.id, source: 'approval_request_modal' },
         })
       if (docErr) {
-        console.warn(`Uploaded but failed to register ${file.name}: ${docErr.message}`)
+        uploadErrors.push(`${file.name} (נשמר ב-Storage אך לא נרשם): ${docErr.message}`)
         continue
       }
       uploadedDocs.push({ filename: file.name, path, size: file.size, mime: file.type })
     }
+    if (uploadErrors.length > 0) {
+      setSubmitting(false)
+      setError(`הבקשה נוצרה אבל העלאת ${uploadErrors.length} קבצים נכשלה — נסה לפתוח שוב ולצרף את הקובץ. שגיאה: ${uploadErrors.join('; ')}`)
+      return
+    }
+    // הגנה ב-resubmit: אם הגענו לכאן ללא קבצים — שגיאה (לא אמור לקרות בגלל הוולידציה ב-step 1).
+    if (isResubmit && uploadedDocs.length === 0) {
+      setSubmitting(false)
+      setError('שליחה מחדש לאחר תיקון מחייבת לפחות קובץ אחד — חזור לשלב 1 וצרף קובץ מתוקן.')
+      return
+    }
 
     // 5. שמירת המיילים למאגר Autofill (non-blocking — לא חוסם את שליחת ההתראות)
-    for (const recipientEmail of emails) {
+    for (const recipientEmail of allRecipientEmails) {
       void recordEmailContact(recipientEmail)
     }
 
-    // 6. הזנת תור התראות — מייל לכל נמען עם token ייעודי וקבצי attachments ב-payload
-    for (const recipientEmail of emails) {
+    // 6. הזנת תור התראות — מייל לכל נמען (חותמים + CCs) עם token ייעודי וקבצי attachments ב-payload
+    for (const recipientEmail of allRecipientEmails) {
       const enqRes = await enqueueNotification({
         recipientEmail,
         subject: effectiveSubject,
@@ -373,13 +578,96 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title={title}>
+    <Modal open={open} onClose={handleClose} title={title} subtitle={tenderTitle ? `עבור הליך: ${tenderTitle}` : undefined}>
       <StepDots total={3} current={step} label={
         step === 1 ? 'פרטי הבקשה' : step === 2 ? 'נמענים והודעה' : 'סקירה ושליחה'
       } />
 
       {step === 1 && (
         <>
+          {isResubmit && returnerComments && (
+            <div style={{
+              background: 'var(--amber-bg)',
+              border: '1px solid var(--amber)',
+              borderRadius: 10,
+              padding: '12px 14px',
+              marginBottom: 14,
+            }}>
+              <div style={{ fontWeight: 700, color: '#78350f', marginBottom: 6, fontSize: 13 }}>
+                ↩ הערות {returnerName ?? 'המאשר'} מההחזרה הקודמת:
+              </div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>
+                {returnerComments}
+              </div>
+              <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text2)' }}>
+                💡 תקן את הבקשה לפי ההערות שלעיל. הנתונים של הבקשה הקודמת הועתקו ויש להעלות גרסה מעודכנת של המסמכים.
+              </div>
+            </div>
+          )}
+          {isResubmit && previousDocs && previousDocs.length > 0 && (
+            <PreviousDocCard doc={previousDocs[0]} returnerName={returnerName} />
+          )}
+          {isResubmit && (
+            <>
+              <div className={s.formGroup}>
+                <label className={s.label}>תגובה לתיקונים <span style={{ fontWeight: 400, color: 'var(--text3)' }}>(אופציונלי, מומלץ)</span></label>
+                <textarea
+                  className={s.textarea}
+                  value={resubmitResponse}
+                  onChange={e => setResubmitResponse(e.target.value)}
+                  placeholder='הסבר בקצרה מה תוקן — לדוגמה: "צירפתי חתימת ראש האגף", "עדכנתי את הטבלה בעמ׳ 3" וכו׳'
+                />
+                <div className={s.hint}>ישמש גם כגוף המייל שיישלח למאשר.</div>
+              </div>
+              <div className={s.formGroup}>
+                <label className={`${s.label} ${s.required}`}>
+                  קובץ מתוקן
+                </label>
+                <div
+                  className={`${s.fileDrop} ${dragActive ? s.fileDropActive : ''}`}
+                  style={files.length === 0 ? { borderColor: 'var(--amber)', background: 'var(--amber-bg)' } : undefined}
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={e => { e.preventDefault(); setDragActive(true) }}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={handleDrop}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <div className={s.fileDropIcon}>📎</div>
+                  <div className={s.fileDropText}>
+                    {files.length === 0 ? 'חובה לצרף לפחות קובץ אחד מתוקן' : 'לחץ או גרור כדי להוסיף עוד קבצים'}
+                  </div>
+                  <div className={s.fileDropHint}>PDF, Word, Excel, תמונה · עד 10MB לקובץ</div>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept={ACCEPTED_TYPES}
+                  onChange={handleFileInputChange}
+                  style={{ display: 'none' }}
+                />
+                {files.length > 0 && (
+                  <div className={s.fileList}>
+                    {files.map((f, i) => (
+                      <div key={`${f.name}-${i}`} className={s.fileItem}>
+                        <span className={s.fileItemIcon}>{fileIcon(f.type, f.name)}</span>
+                        <span className={s.fileItemName} title={f.name}>{f.name}</span>
+                        <span className={s.fileItemSize}>{formatBytes(f.size)}</span>
+                        <button
+                          type="button"
+                          className={s.fileItemRemove}
+                          onClick={e => { e.stopPropagation(); removeFile(i) }}
+                          aria-label={`הסר ${f.name}`}
+                        >×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className={s.hint}>הקובץ ייכנס לארכיון ההליך כגרסה חדשה.</div>
+              </div>
+            </>
+          )}
           {isBudgetReq && (
             <div className={s.formGroup}>
               <label className={`${s.label} ${s.required}`}>סכום מבוקש (₪)</label>
@@ -393,58 +681,51 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
               <div className={s.hint}>הסכום שעבורו מבוקש האישור התקציבי</div>
             </div>
           )}
-          <div className={s.formGroup}>
-            <label className={s.label}>הערות לבקשה</label>
-            <textarea
-              className={s.textarea}
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              placeholder="פרטים נוספים שיוצגו למאשר"
-            />
-          </div>
 
-          <div className={s.formGroup}>
-            <label className={s.label}>מסמכים תומכים (אופציונלי)</label>
-            <div
-              className={`${s.fileDrop} ${dragActive ? s.fileDropActive : ''}`}
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={e => { e.preventDefault(); setDragActive(true) }}
-              onDragLeave={() => setDragActive(false)}
-              onDrop={handleDrop}
-              role="button"
-              tabIndex={0}
-            >
-              <div className={s.fileDropIcon}>📎</div>
-              <div className={s.fileDropText}>לחץ או גרור קבצים לכאן</div>
-              <div className={s.fileDropHint}>PDF, Word, Excel, תמונה · עד 10MB לקובץ</div>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept={ACCEPTED_TYPES}
-              onChange={handleFileInputChange}
-              style={{ display: 'none' }}
-            />
-            {files.length > 0 && (
-              <div className={s.fileList}>
-                {files.map((f, i) => (
-                  <div key={`${f.name}-${i}`} className={s.fileItem}>
-                    <span className={s.fileItemIcon}>{fileIcon(f.type, f.name)}</span>
-                    <span className={s.fileItemName} title={f.name}>{f.name}</span>
-                    <span className={s.fileItemSize}>{formatBytes(f.size)}</span>
-                    <button
-                      type="button"
-                      className={s.fileItemRemove}
-                      onClick={e => { e.stopPropagation(); removeFile(i) }}
-                      aria-label={`הסר ${f.name}`}
-                    >×</button>
-                  </div>
-                ))}
+          {!isResubmit && (
+            <div className={s.formGroup}>
+              <label className={s.label}>מסמכים תומכים (אופציונלי)</label>
+              <div
+                className={`${s.fileDrop} ${dragActive ? s.fileDropActive : ''}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={e => { e.preventDefault(); setDragActive(true) }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+                role="button"
+                tabIndex={0}
+              >
+                <div className={s.fileDropIcon}>📎</div>
+                <div className={s.fileDropText}>לחץ או גרור קבצים לכאן</div>
+                <div className={s.fileDropHint}>PDF, Word, Excel, תמונה · עד 10MB לקובץ</div>
               </div>
-            )}
-            <div className={s.hint}>המסמכים יישמרו בתיק ההליך ויופיעו ב-Tab "מסמכים".</div>
-          </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept={ACCEPTED_TYPES}
+                onChange={handleFileInputChange}
+                style={{ display: 'none' }}
+              />
+              {files.length > 0 && (
+                <div className={s.fileList}>
+                  {files.map((f, i) => (
+                    <div key={`${f.name}-${i}`} className={s.fileItem}>
+                      <span className={s.fileItemIcon}>{fileIcon(f.type, f.name)}</span>
+                      <span className={s.fileItemName} title={f.name}>{f.name}</span>
+                      <span className={s.fileItemSize}>{formatBytes(f.size)}</span>
+                      <button
+                        type="button"
+                        className={s.fileItemRemove}
+                        onClick={e => { e.stopPropagation(); removeFile(i) }}
+                        aria-label={`הסר ${f.name}`}
+                      >×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className={s.hint}>המסמכים יישמרו בתיק ההליך ויופיעו ב-Tab "מסמכים".</div>
+            </div>
+          )}
 
           {error && <div className={s.error}>{error}</div>}
 
@@ -452,8 +733,15 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
             <button className={`${s.btn} ${s.btnSecondary}`} onClick={handleClose}>ביטול</button>
             <button
               className={`${s.btn} ${s.btnPrimary}`}
-              disabled={isBudgetReq && !(amount > 0)}
-              onClick={() => { setError(null); setStep(2) }}
+              disabled={(isBudgetReq && !(amount > 0)) || (isResubmit && files.length === 0)}
+              onClick={() => {
+                if (isResubmit && files.length === 0) {
+                  setError('חובה לצרף לפחות קובץ אחד מתוקן לפני המשך')
+                  return
+                }
+                setError(null)
+                setStep(2)
+              }}
             >המשך</button>
           </div>
         </>
@@ -462,16 +750,134 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
       {step === 2 && (
         <>
           <div className={s.formGroup}>
-            <label className={s.label}>תפקיד נמען</label>
-            <input className={s.input} value={roleHint} disabled />
+            <label className={`${s.label} ${authorizedSignerIds.length === 0 ? s.required : ''}`}>
+              מי מורשי החתימה בתהליך?
+            </label>
+            {selectedSignersForUI.length === 0 ? (
+              <div style={{
+                padding: '12px 14px', background: 'var(--amber-bg)', border: '1px dashed var(--amber)',
+                borderRadius: 10, fontSize: 13, color: '#78350f',
+              }}>
+                ⚠ עדיין לא נבחרו מורשי חתימה. לחץ "+ הוסף" למטה כדי לבחור מתוך צוות החתימות של ההליך.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {selectedSignersForUI.map(sg => (
+                  <div key={sg.id} style={{
+                    display: 'flex', alignItems: 'center', gap: 10,
+                    padding: '10px 14px',
+                    background: 'var(--surface)',
+                    border: '1.5px solid var(--primary)',
+                    borderRadius: 10,
+                  }}>
+                    <div style={{
+                      width: 32, height: 32, borderRadius: '50%',
+                      background: 'var(--primary-bg)', color: 'var(--primary-dark)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontWeight: 700, fontSize: 14, flexShrink: 0,
+                    }}>{sg.display_name.charAt(0)}</div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text)' }}>
+                        {SIGNER_ROLE_LABELS[sg.role as SignerRole] ?? sg.role} · {sg.display_name}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text3)', direction: 'ltr', textAlign: 'right' }}>
+                        {sg.email}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAuthorizedSignerIds(ids => ids.filter(id => id !== sg.id))}
+                      style={{
+                        border: 'none', background: 'transparent', cursor: 'pointer',
+                        color: 'var(--text3)', fontSize: 18, padding: '0 4px',
+                      }}
+                      aria-label={`הסר ${sg.display_name}`}
+                    >×</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {availableSignersForUI.length > 0 && !showSignerPicker && (
+              <button
+                type="button"
+                onClick={() => setShowSignerPicker(true)}
+                style={{
+                  marginTop: 8, padding: '8px 14px',
+                  background: 'var(--primary-bg)', color: 'var(--primary-dark)',
+                  border: '1px dashed var(--primary)', borderRadius: 8,
+                  fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                }}
+              >+ הוסף מורשה חתימה</button>
+            )}
+
+            {showSignerPicker && availableSignersForUI.length > 0 && (
+              <div style={{
+                marginTop: 8, padding: 8,
+                background: 'var(--bg)', border: '1.5px solid var(--border)',
+                borderRadius: 10, display: 'flex', flexDirection: 'column', gap: 4,
+              }}>
+                <div style={{ fontSize: 11.5, color: 'var(--text3)', padding: '4px 8px', fontWeight: 600 }}>
+                  בחר מתוך צוות החתימות של ההליך:
+                </div>
+                {availableSignersForUI.map(sg => (
+                  <button
+                    type="button"
+                    key={sg.id}
+                    onClick={() => {
+                      setAuthorizedSignerIds(ids => [...ids, sg.id])
+                      // אם נשאר חותם נוסף לבחור — להשאיר את הפיקר פתוח. אחרת לסגור.
+                      if (availableSignersForUI.length === 1) setShowSignerPicker(false)
+                    }}
+                    style={{
+                      textAlign: 'right',
+                      display: 'flex', alignItems: 'center', gap: 10,
+                      padding: '8px 10px',
+                      background: 'var(--surface)', border: '1px solid transparent',
+                      borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)' }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'transparent' }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0, textAlign: 'right' }}>
+                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>
+                        {SIGNER_ROLE_LABELS[sg.role as SignerRole] ?? sg.role} · {sg.display_name}
+                      </div>
+                      <div style={{ fontSize: 11, color: 'var(--text3)', direction: 'ltr', textAlign: 'right' }}>
+                        {sg.email}
+                      </div>
+                    </div>
+                    <span style={{ color: 'var(--primary)', fontSize: 16, fontWeight: 700 }}>+</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowSignerPicker(false)}
+                  style={{
+                    marginTop: 4, padding: '4px 8px',
+                    background: 'transparent', border: 'none',
+                    color: 'var(--text3)', fontSize: 11.5, cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >סגור</button>
+              </div>
+            )}
+
+            {activeSigners.length === 0 && (
+              <div style={{ marginTop: 8, padding: '10px 12px', background: 'var(--red-bg)', borderRadius: 8, fontSize: 12, color: 'var(--red)' }}>
+                לא הוגדרו מורשי חתימה להליך. סגור את הבקשה והגדר תחילה ב"צוות חתימות" (Sidebar).
+              </div>
+            )}
+
             <div className={s.hint}>
-              הבקשה תופיע ב"תור האישורים" של כל בעל תפקיד זה במשרד.
+              💡 הבקשה תאושר רק אחרי שכל מורשי החתימה שנבחרו יאשרו (AND).
+              אחד דוחה → הבקשה נדחית. אחד מחזיר לתיקונים → חוזרת אליך.
             </div>
           </div>
 
           <div className={s.formGroup}>
-            <label className={`${s.label} ${emails.length === 0 ? s.required : ''}`}>
-              כתובות מייל לנמענים
+            <label className={`${s.label}`}>
+              נמענים נוספים (CC) — אופציונלי
             </label>
             <div className={s.autocompleteWrap} ref={autocompleteRef}>
               <div className={s.chipsField} onClick={() => setShowSuggestions(true)}>
@@ -540,15 +946,17 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
             <div className={s.hint}>אם לא מולא, ייעשה שימוש בכותרת ברירת המחדל: "{title}".</div>
           </div>
 
-          <div className={s.formGroup}>
-            <label className={s.label}>תיאור</label>
-            <textarea
-              className={s.textarea}
-              value={body}
-              onChange={e => setBody(e.target.value)}
-              placeholder="גוף ההודעה שיישלח לנמענים — פרטי הבקשה, קישור להליך, מועדי SLA וכו'."
-            />
-          </div>
+          {!isResubmit && (
+            <div className={s.formGroup}>
+              <label className={s.label}>תיאור</label>
+              <textarea
+                className={s.textarea}
+                value={body}
+                onChange={e => setBody(e.target.value)}
+                placeholder="גוף ההודעה שיישלח לנמענים — פרטי הבקשה, קישור להליך, מועדי SLA וכו'."
+              />
+            </div>
+          )}
 
           {error && <div className={s.error}>{error}</div>}
 
@@ -556,14 +964,15 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
             <button className={`${s.btn} ${s.btnSecondary}`} onClick={() => setStep(1)}>חזור</button>
             <button
               className={`${s.btn} ${s.btnPrimary}`}
-              disabled={emails.length === 0 && emailDraft.trim() === ''}
               onClick={() => {
-                const finalList = commitEmailDraft()
-                if (finalList === null) return
-                if (finalList.length === 0) {
-                  setError('יש להוסיף לפחות נמען אחד')
+                if (authorizedSignerIds.length === 0) {
+                  setError('יש לבחור לפחות מורשה חתימה אחד לבקשה')
                   return
                 }
+                // commit אם נשארה טיוטה ב-CC
+                const finalList = commitEmailDraft()
+                if (finalList === null) return
+                setError(null)
                 setStep(3)
               }}
             >המשך</button>
@@ -573,14 +982,32 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
 
       {step === 3 && (
         <>
+          <div style={{
+            marginBottom: 14, padding: '12px 14px',
+            background: 'var(--primary-bg)',
+            border: '1px solid var(--primary)',
+            borderRadius: 10,
+            fontSize: 13, lineHeight: 1.55, color: 'var(--text)',
+          }}>
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>✉ סקירה אחרונה לפני שליחה</div>
+            ברגע שתלחץ <strong>"שלח בקשה"</strong>, יישלח מייל לכל מורשי החתימה (ול-CC אם קיים) עם
+            לינק להחלטה. כל אחד יוכל לאשר / להחזיר לתיקונים / לדחות. <strong>הבקשה תאושר רק
+            אחרי שכולם יחתמו</strong> (AND).
+          </div>
           <div className={s.summary}>
             <div><strong>סוג בקשה:</strong> {title}</div>
-            <div><strong>תפקיד נמען:</strong> {roleHint}</div>
-            <div><strong>נמענים במייל ({emails.length}):</strong> <span style={{ direction: 'ltr', display: 'inline-block' }}>{emails.join(', ')}</span></div>
+            <div>
+              <strong>מורשי חתימה ({selectedSignersForUI.length}):</strong>{' '}
+              {selectedSignersForUI.map(sg => `${SIGNER_ROLE_LABELS[sg.role as SignerRole] ?? sg.role} (${sg.display_name})`).join(' · ')}
+            </div>
+            {emails.length > 0 && (
+              <div><strong>CC נוסף ({emails.length}):</strong> <span style={{ direction: 'ltr', display: 'inline-block' }}>{emails.join(', ')}</span></div>
+            )}
             <div><strong>נושא:</strong> {subject.trim() || title}</div>
-            {body.trim() && <div><strong>תיאור:</strong> {body.trim()}</div>}
+            {isResubmit
+              ? resubmitResponse.trim() && <div><strong>תגובה לתיקונים:</strong> {resubmitResponse.trim()}</div>
+              : body.trim() && <div><strong>תיאור:</strong> {body.trim()}</div>}
             {isBudgetReq && <div><strong>סכום:</strong> {new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(amount)}</div>}
-            {notes && <div><strong>הערות פנימיות:</strong> {notes}</div>}
             {files.length > 0 && (
               <div>
                 <strong>מסמכים מצורפים ({files.length}):</strong>
@@ -606,5 +1033,104 @@ export function ApprovalRequestModal({ open, onClose, tenderId, requestType, est
         </>
       )}
     </Modal>
+  )
+}
+
+// ───────── PreviousDocCard ─────────
+// מציג את הגרסה האחרונה של המסמך מהבקשה הקודמת — בדר"כ הקובץ שהמאשר ערך
+// והחזיר לתיקונים. כפתור הורדה נותן signed URL ל-bucket tender-documents.
+interface PreviousDocCardProps {
+  doc: {
+    id: string
+    title: string
+    file_ref: string | null
+    file_size_bytes: number | null
+    source?: string
+    uploaded_by_email?: string
+  }
+  returnerName: string | null
+}
+
+function PreviousDocCard({ doc, returnerName }: PreviousDocCardProps) {
+  const [downloading, setDownloading] = useState(false)
+  const isApproverFile = doc.source === 'approver_returned'
+
+  // שם המציג: סדר עדיפויות — signature_name של המאשר → אימייל המעלה → "המאשר"
+  const displayName = returnerName ?? doc.uploaded_by_email ?? 'המאשר'
+
+  async function handleDownload() {
+    if (!doc.file_ref) return
+    setDownloading(true)
+    const { data, error } = await supabase.storage
+      .from('tender-documents')
+      .createSignedUrl(doc.file_ref, 3600)
+    setDownloading(false)
+    if (error || !data?.signedUrl) {
+      alert(`כשל בהורדה: ${error?.message ?? 'לא ידוע'}`)
+      return
+    }
+    window.open(data.signedUrl, '_blank', 'noopener')
+  }
+
+  return (
+    <div style={{
+      background: isApproverFile ? 'var(--amber-bg)' : 'var(--bg)',
+      border: `1.5px solid ${isApproverFile ? 'var(--amber)' : 'var(--border)'}`,
+      borderRadius: 10,
+      padding: '12px 14px',
+      marginBottom: 14,
+      fontSize: 12.5,
+    }}>
+      <div style={{ fontWeight: 700, color: isApproverFile ? '#78350f' : 'var(--text2)', marginBottom: 8, fontSize: 13 }}>
+        {isApproverFile
+          ? `📥 הקובץ ש${displayName} ערך והחזיר לתיקונים`
+          : '📎 מסמך מהבקשה הקודמת'}
+      </div>
+
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: 8,
+        padding: '8px 12px',
+      }}>
+        <span style={{ fontSize: 16 }}>📄</span>
+        <span style={{ flex: 1, fontWeight: 600, color: 'var(--text)', wordBreak: 'break-word' }}>
+          {doc.title}
+        </span>
+        {doc.file_size_bytes ? (
+          <span style={{ color: 'var(--text3)', fontSize: 11.5 }}>
+            {formatBytes(doc.file_size_bytes)}
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={!doc.file_ref || downloading}
+          style={{
+            background: 'var(--primary)',
+            color: '#fff',
+            border: 'none',
+            padding: '6px 14px',
+            borderRadius: 7,
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            opacity: !doc.file_ref || downloading ? 0.5 : 1,
+          }}
+        >
+          {downloading ? 'מוריד…' : '⬇ הורד'}
+        </button>
+      </div>
+
+      {isApproverFile && (
+        <div style={{ marginTop: 8, fontSize: 11.5, color: '#78350f' }}>
+          הורד את הקובץ, תקן לפי ההערות וההסימונים, ולאחר מכן העלה למטה את הגרסה המעודכנת.
+        </div>
+      )}
+    </div>
   )
 }

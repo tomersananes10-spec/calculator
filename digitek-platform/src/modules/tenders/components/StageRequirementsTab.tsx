@@ -1,35 +1,63 @@
 import { useState } from 'react'
-import { STAGE_REQUIREMENTS, isRequirementDone, type ActionId, type RequirementStatus } from '../data/stageRequirements'
+import { STAGE_REQUIREMENTS, isRequirementDone, type ActionId, type RequirementStatus, type StageRequirement } from '../data/stageRequirements'
 import { getStage } from '../data/stagesBaseline'
 import type { TenderDetailData } from '../hooks/useTender'
+import type { DocumentType, TenderApprovalRequest } from '../types'
 import { RequirementDetailPanel } from './RequirementDetailPanel'
 import styles from './StageRequirementsTab.module.css'
+
+// דרישות מבוססות-העלאה: ה-id של ה-requirement → doc_type ב-DB.
+// כשהדרישה מסומנת כ"הושלם" — נציג את שם הקובץ והתאריך במקום ההסבר הסטטי.
+const UPLOAD_REQ_DOC_TYPE: Record<string, DocumentType> = {
+  brief_uploaded: 'brief',
+  initial_protocol_uploaded: 'protocol_initial',
+  winner_protocol_uploaded: 'winner_protocol',
+}
+
+function relativeDate(iso: string): string {
+  const d = new Date(iso)
+  const diffMs = Date.now() - d.getTime()
+  const days = Math.floor(diffMs / 86_400_000)
+  if (days < 1) return 'היום'
+  if (days === 1) return 'אתמול'
+  if (days < 7) return `לפני ${days} ימים`
+  return d.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
 
 interface Props {
   detail: TenderDetailData
   onAction: (action: ActionId) => void
   onRefresh?: () => void | Promise<void>
+  onResubmit?: (request: TenderApprovalRequest) => void
 }
 
 const ACTION_BUTTON_LABEL: Record<ActionId, string> = {
+  // T0
+  upload_brief: 'העלה בריף',
+  upload_initial_protocol: 'העלה פרוטוקול ראשוני',
+  // T1
   create_budget_approval: 'בקש אישור תקציבי',
-  set_tender_number: 'הזן מספר תיחור',
-  create_olma_approval: 'בקש אישור מינהל הרכש',
-  create_committee_outbound_protocol: 'הכן פרוטוקול ועדה',
-  create_professional_review: 'בקש בדיקת גורם מקצועי',
-  create_committee_winner_protocol: 'הכן פרוטוקול זכיה',
-  distribute_to_vendors: 'הפץ לספקים',
-  register_proposal: 'רשום הצעה',
-  select_winner: 'בחר זוכה',
+  // T2 + T6 — ועדה
+  schedule_committee_outbound: 'קבע דיון ועדה',
+  create_committee_outbound_protocol: 'שלח לאישור ועדה',
+  schedule_committee_winner: 'קבע דיון ועדת זכייה',
+  create_committee_winner_protocol: 'שלח לאישור ועדת זכייה',
+  // T3 + T7 — חתימות
+  request_signature_legal: 'בקש חתימת משפטן',
+  request_signature_treasurer: 'בקש חתימת חשב',
+  request_signature_vp: 'בקש חתימת סמנכ"ל',
+  // T4
+  minhal_rechesh_winner_received: 'התקבל ספק זוכה',
+  // T5
+  upload_winner_protocol: 'העלה פרוטוקול זכייה',
+  // T8
   draft_contract: 'צור חוזה',
   verify_guarantee: 'אמת ערבות',
   verify_insurance: 'אמת ביטוח',
   sign_contract_internal: 'חתום פנימית',
   create_purchase_order: 'הקם PO',
   create_milestone: 'הגדר אבן דרך',
-  approve_milestone: 'אשר אבן דרך',
-  approve_invoice: 'אשר חשבונית',
-  evaluate_vendor: 'הערך ספק',
+  // generic
   advance_stage: 'המשך לשלב הבא',
 }
 
@@ -40,12 +68,38 @@ function statusPillFor(state: RequirementStatus['state']) {
       return { label: '✓ הושלם', className: styles.statusDone }
     case 'awaiting':
       return { label: 'ממתין למאשר', className: styles.statusAwaiting }
+    case 'returned':
+      return { label: '↩ הוחזר לתיקונים', className: styles.statusReturned }
     case 'rejected':
       return { label: '❌ נדחה', className: styles.statusRejected }
     case 'not_started':
     default:
       return { label: 'ממתין', className: styles.statusPending }
   }
+}
+
+/**
+ * מחזיר תוכן UI לשורת ה-summary כשהדרישה הושלמה.
+ * - לדרישות העלאה: מחפש את הקובץ האחרון מהסוג המתאים ומציג שם + תאריך
+ * - אחרת: "הושלם בהצלחה" כללי
+ */
+function satisfiedSummaryEl(req: StageRequirement, detail: TenderDetailData): React.ReactNode {
+  const docType = UPLOAD_REQ_DOC_TYPE[req.id]
+  if (docType) {
+    const latest = detail.documents
+      .filter(d => d.doc_type === docType)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+    if (latest) {
+      return (
+        <>
+          <span>📄</span>
+          <span className={styles.descriptionDoneFile}>{latest.title}</span>
+          <span>· הועלה {relativeDate(latest.created_at)}</span>
+        </>
+      )
+    }
+  }
+  return <span>✓ הושלם בהצלחה</span>
 }
 
 function summaryFor(status: RequirementStatus, fallbackDescription?: string): string | null {
@@ -71,10 +125,15 @@ function summaryFor(status: RequirementStatus, fallbackDescription?: string): st
     const sigStr = typeof sig === 'string' ? ` ע״י ${sig}` : ''
     return `נדחתה${sigStr} · ${new Date(status.request.decided_at).toLocaleDateString('he-IL')}`
   }
+  if (status.state === 'returned' && status.request.decided_at) {
+    const sig = (status.request.metadata as Record<string, unknown>)?.signature_name
+    const sigStr = typeof sig === 'string' ? ` ע״י ${sig}` : ''
+    return `הוחזרה לתיקונים${sigStr} · ${new Date(status.request.decided_at).toLocaleDateString('he-IL')}`
+  }
   return fallbackDescription ?? null
 }
 
-export function StageRequirementsTab({ detail, onAction, onRefresh }: Props) {
+export function StageRequirementsTab({ detail, onAction, onRefresh, onResubmit }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const tender = detail.tender
   if (!tender) return null
@@ -113,12 +172,13 @@ export function StageRequirementsTab({ detail, onAction, onRefresh }: Props) {
         const isBlocker = req.blocker !== false && !done
         const isExpanded = expandedId === req.id
         const canExpand =
-          status.state === 'awaiting' || status.state === 'approved' || status.state === 'rejected'
+          status.state === 'awaiting' || status.state === 'approved' || status.state === 'rejected' || status.state === 'returned'
 
         const pill = statusPillFor(status.state)
         const summary = summaryFor(status, req.description)
         const stateClass =
           status.state === 'awaiting' ? styles.awaiting
+          : status.state === 'returned' ? styles.returned
           : status.state === 'rejected' ? styles.rejected
           : done ? styles.done
           : isBlocker ? styles.blocker
@@ -163,7 +223,11 @@ export function StageRequirementsTab({ detail, onAction, onRefresh }: Props) {
               <div className={`${styles.status} ${pill.className}`}>{pill.label}</div>
               <div className={styles.body}>
                 <div className={`${styles.label} ${done ? styles.done : ''}`}>{req.label}</div>
-                {summary && <div className={styles.description}>{summary}</div>}
+                {done ? (
+                  <div className={styles.descriptionDone}>{satisfiedSummaryEl(req, detail)}</div>
+                ) : (
+                  summary && <div className={styles.description}>{summary}</div>
+                )}
               </div>
               {actionEl}
               {canExpand && (
@@ -173,7 +237,7 @@ export function StageRequirementsTab({ detail, onAction, onRefresh }: Props) {
               )}
             </div>
             {isExpanded && canExpand && (
-              <RequirementDetailPanel status={status} detail={detail} onRefresh={onRefresh} />
+              <RequirementDetailPanel status={status} detail={detail} onRefresh={onRefresh} onResubmit={onResubmit} />
             )}
           </div>
         )

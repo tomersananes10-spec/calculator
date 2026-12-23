@@ -5,12 +5,14 @@ import type { TenderApprovalRequest, TenderDocument } from '../types'
 import type { RequirementStatus } from '../data/stageRequirements'
 import { InlineApprovalForm } from './InlineApprovalForm'
 import { DocumentVersionsTable } from './DocumentVersionsTable'
+import { buildApprovalChain, getChainRequestIds, getResubmitIteration } from '../lib/approvalChain'
 import styles from './StageRequirementsTab.module.css'
 
 interface Props {
   status: RequirementStatus
   detail: TenderDetailData
   onRefresh?: () => void | Promise<void>
+  onResubmit?: (request: TenderApprovalRequest) => void
 }
 
 function formatBytes(b: number | null | undefined) {
@@ -99,7 +101,7 @@ function AttachmentLink({ doc }: { doc: TenderDocument }) {
   )
 }
 
-export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
+export function RequirementDetailPanel({ status, detail, onRefresh, onResubmit }: Props) {
   const [currentEmail, setCurrentEmail] = useState<string | null>(null)
 
   useEffect(() => {
@@ -118,17 +120,38 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
   const recipients = getRecipients(request)
   const body = getRequestBody(request)
   const amount = getAmount(request)
-  const attachments = findRequestDocuments(detail, request.id)
+
+  // שרשרת הסבבים — מהראשון לנוכחי. נצרך כדי להציג היסטוריה ולהוריד מסמכים מסבבים קודמים.
+  const chain = buildApprovalChain(request, detail.approvalRequests)
+  const chainIds = getChainRequestIds(chain)
+  const iteration = getResubmitIteration(request)
+  const previousRounds = chain.slice(0, -1)  // הכל חוץ מהנוכחי
+  const resubmitResponse = (() => {
+    const v = (request.metadata as Record<string, unknown> | null)?.resubmit_response
+    return typeof v === 'string' && v.trim() ? v : null
+  })()
+  const attachments = detail.documents.filter(d => {
+    const rid = (d.metadata as Record<string, unknown> | undefined)?.approval_request_id
+    return typeof rid === 'string' && chainIds.includes(rid)
+  })
 
   const isAwaiting = status.state === 'awaiting'
   const isApproved = status.state === 'approved'
   const isRejected = status.state === 'rejected'
+  const isReturned = status.state === 'returned'
 
   // האם המשתמש המחובר הוא נמען של הבקשה? אם כן — נציג לו טופס פעולה.
   const isRecipient = !!currentEmail && recipients.some(r => r.toLowerCase() === currentEmail)
 
-  // אם הגרסה האחרונה נמצאת במצב "התבקש שינוי", אסור לאשר עד שהוגשה גרסה חדשה.
-  const latestVersion = attachments
+  // אם הגרסה האחרונה של **הבקשה הנוכחית** נמצאת במצב "התבקש שינוי",
+  // אסור לאשר עד שהוגשה גרסה חדשה. חשוב לסנן את הקבצים לפי request.id
+  // ולא לפי כל השרשרת — אחרת קבצי revision_requested מסבבים קודמים נספרים
+  // כ"latest" וטופס האישור נחבא כשלא צריך.
+  const currentRequestAttachments = attachments.filter(d => {
+    const rid = (d.metadata as Record<string, unknown> | undefined)?.approval_request_id
+    return rid === request.id
+  })
+  const latestVersion = currentRequestAttachments
     .slice()
     .sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
   const latestStatusRaw = (latestVersion?.metadata as Record<string, unknown> | undefined)?.version_status
@@ -136,7 +159,54 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
 
   return (
     <div className={styles.detailPanel}>
-      {/* AWAITING — מי, מתי, SLA, מסמכים */}
+      {/* RESUBMIT RESPONSE — הסבר המבקש מה תוקן */}
+      {resubmitResponse && (
+        <div className={styles.resubmitResponseBanner}>
+          <div className={styles.resubmitResponseTitle}>
+            📤 תגובת המבקש לתיקונים (סבב {iteration}):
+          </div>
+          <div className={styles.resubmitResponseBody}>{resubmitResponse}</div>
+        </div>
+      )}
+
+      {/* PREVIOUS ROUNDS — היסטוריית סבבים (אם זהו resubmit) */}
+      {previousRounds.length > 0 && (
+        <div className={styles.roundsTimeline}>
+          <div className={styles.roundsTimelineTitle}>
+            🔁 היסטוריית סבבים (סבב נוכחי: {iteration})
+          </div>
+          {previousRounds.map((round, idx) => {
+            const sig = getSignatureName(round)
+            const decidedAt = round.decided_at
+            const isReturn = round.status === 'returned'
+            const isReject = round.status === 'rejected'
+            const decisionLabel = isReturn ? '↩ הוחזר לתיקונים'
+              : isReject ? '❌ נדחה'
+              : round.status === 'approved' ? '✓ אושר'
+              : round.status
+            const decisionColor = isReturn ? 'var(--amber)'
+              : isReject ? 'var(--red)'
+              : 'var(--green)'
+            return (
+              <div key={round.id} className={styles.roundItem}>
+                <div className={styles.roundHead}>
+                  <span className={styles.roundNumber}>סבב {idx + 1}</span>
+                  <span className={styles.roundDecision} style={{ color: decisionColor }}>
+                    {decisionLabel}
+                  </span>
+                  {sig && <span className={styles.roundBy}>ע״י {sig}</span>}
+                  {decidedAt && <span className={styles.roundDate}>· {formatDateTime(decidedAt)}</span>}
+                </div>
+                {round.comments && (
+                  <div className={styles.roundComments}>"{round.comments}"</div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {/* AWAITING — מי, מתי, מסמכים */}
       {isAwaiting && (
         <>
           <div className={styles.detailGrid}>
@@ -169,13 +239,6 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
               </span>
             </div>
 
-            {request.sla_due_at && (
-              <>
-                <div className={styles.detailLabel}>SLA יסתיים</div>
-                <div className={styles.detailValue}>{formatDateTime(request.sla_due_at)}</div>
-              </>
-            )}
-
             {amount != null && (
               <>
                 <div className={styles.detailLabel}>סכום מבוקש</div>
@@ -202,6 +265,7 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
               canUpload={true /* RLS enforces server-side; UI surfaces upload only when allowed */}
               currentUserEmail={currentEmail}
               onRefresh={onRefresh}
+              chainRequestIds={chainIds}
             />
           </div>
 
@@ -226,17 +290,15 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
         </>
       )}
 
-      {/* APPROVED / REJECTED — תיעוד החלטה */}
-      {(isApproved || isRejected) && (
+      {/* APPROVED / REJECTED / RETURNED — תיעוד החלטה */}
+      {(isApproved || isRejected || isReturned) && (
         <>
           <div className={styles.detailGrid}>
             <div className={styles.detailLabel}>החלטה</div>
             <div className={styles.detailValue}>
-              {isApproved ? (
-                <span style={{ color: 'var(--green)', fontWeight: 700 }}>✓ אושרה</span>
-              ) : (
-                <span style={{ color: 'var(--red)', fontWeight: 700 }}>❌ נדחתה</span>
-              )}
+              {isApproved && <span style={{ color: 'var(--green)', fontWeight: 700 }}>✓ אושרה</span>}
+              {isRejected && <span style={{ color: 'var(--red)', fontWeight: 700 }}>❌ נדחתה</span>}
+              {isReturned && <span style={{ color: 'var(--amber)', fontWeight: 700 }}>↩ הוחזרה לתיקונים</span>}
             </div>
 
             {getSignatureName(request) && (
@@ -289,7 +351,23 @@ export function RequirementDetailPanel({ status, detail, onRefresh }: Props) {
                 canUpload={false /* request closed — no more uploads */}
                 currentUserEmail={currentEmail}
                 onRefresh={onRefresh}
+                chainRequestIds={chainIds}
               />
+            </div>
+          )}
+
+          {isReturned && onResubmit && (
+            <div className={styles.resubmitCta}>
+              <div className={styles.resubmitText}>
+                <strong>{request.requested_role ?? 'המאשר'}</strong> מבקש/ת תיקונים. תקן את הבקשה לפי ההערות שלמעלה ושלח שוב לחתימה.
+              </div>
+              <button
+                type="button"
+                className={styles.resubmitBtn}
+                onClick={() => onResubmit(request)}
+              >
+                📤 שלח שוב לאחר תיקון
+              </button>
             </div>
           )}
         </>

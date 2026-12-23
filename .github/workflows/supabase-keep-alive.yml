@@ -27,7 +27,7 @@ jobs:
       - name: Ping coe-hub
         env:
           COE_HUB_URL: https://aukflcgnzzppxnimyrcw.supabase.co
-          COE_HUB_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1a2ZsY2duenpwcHhuaW15cmN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTQ0MTE2NjIsImV4cCI6MjAyOTk4NzY2Mn0.w1sJlOTAGxHoFJz9W2mMzpVJH7IXNIEfk2bvO7bbbss
+          COE_HUB_ANON_KEY: sb_publishable_ZL-7JJ59y-eQLs_3N8O24g_OsKTLUz3
         run: |
           response=$(curl -sS -o /dev/null -w "%{http_code}" \
             "$COE_HUB_URL/rest/v1/profiles?select=id&limit=1" \

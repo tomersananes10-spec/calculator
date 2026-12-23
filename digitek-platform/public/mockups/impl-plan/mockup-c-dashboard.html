@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תכנית יישום · מוקאפ C — Dashboard + Drill-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1e40af;--primary-light:#3b82f6;--primary-bg:#dbeafe;--primary-dark:#1e3a8a;
+  --secondary:#7c3aed;--secondary-bg:#ede9fe;
+  --navy:#0f172a;--slate:#1e293b;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--border2:#cbd5e1;
+  --green:#059669;--green-bg:#d1fae5;--red:#dc2626;--red-bg:#fee2e2;--amber:#d97706;--amber-bg:#fef3c7;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.1);--shadow-lg:0 8px 30px rgba(15,23,42,.14);
+  --l1:#2563eb;--l2:#0f8b8d;--l3:#d97706;--infra:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--text);direction:rtl;font-size:15px;line-height:1.6}
+.num{font-variant-numeric:tabular-nums}
+/* hero */
+.hero{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:20px clamp(14px,3vw,28px)}
+.hero-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.hero h1{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+.hero .sub{font-size:13px;opacity:.85;margin-top:3px}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{font:inherit;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:8px 13px;cursor:pointer}
+.hbtn.solid{background:#fff;color:var(--primary-dark);border-color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:11px 14px}
+.kpi .k{font-size:12px;opacity:.85}.kpi .v{font-size:22px;font-weight:800;margin-top:2px}
+main{padding:20px clamp(14px,3vw,28px) 48px;max-width:1280px;margin:0 auto}
+.secTitle{font-size:14px;font-weight:700;color:var(--text2);margin:4px 2px 12px}
+.hub{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;display:flex;flex-direction:column;gap:12px}
+.mod:hover{border-color:var(--primary);box-shadow:0 6px 20px rgba(30,64,175,.12);transform:translateY(-2px)}
+.mod .top{display:flex;gap:13px;align-items:center}
+.mod .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c)}
+.mod h3{font-size:18px;font-weight:800;color:var(--navy)}
+.mod .desc{font-size:13px;color:var(--text2)}
+.mod .big{font-size:25px;font-weight:800;color:var(--navy)}
+.mod .kv{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px}
+.mod .kv span:nth-child(odd){color:var(--text2)}.mod .kv span:nth-child(even){font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.mod .go{margin-top:auto;color:var(--primary);font-weight:700;font-size:13px}
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.ov.on{opacity:1;pointer-events:auto}
+.dw{position:fixed;top:0;bottom:0;left:0;width:min(680px,96vw);background:var(--surface);box-shadow:var(--shadow-lg);transform:translateX(-104%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:90;display:flex;flex-direction:column}
+.dw.on{transform:translateX(0)}
+.dw-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dw-head h2{font-size:18px;font-weight:800;color:var(--navy);display:flex;gap:9px;align-items:center}
+.dw-head .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c)}
+.x{border:none;background:var(--bg);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:16px;color:var(--text2)}
+.dw-body{flex:1;overflow-y:auto;padding:18px 20px}
+h3{font-size:15px;font-weight:700;color:var(--navy)}
+.note{font-size:12.5px;color:var(--text3)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--text2)}
+.pill.bad{background:var(--red-bg);color:var(--red)}.pill.warn{background:var(--amber-bg);color:var(--amber)}.pill.good{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--primary-bg);color:var(--primary-dark)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th{font-weight:700;color:var(--text2);text-align:right;background:var(--bg);padding:7px 9px;border-bottom:1px solid var(--border)}
+td{padding:7px 9px;border-bottom:1px solid var(--border)}
+td.n,th.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;background:var(--bg);border-top:2px solid var(--border2)}
+.imp{border-inline-start:3px solid var(--primary);background:var(--primary-bg);border-radius:8px;padding:10px 13px;font-size:12.5px;color:var(--primary-dark);font-weight:600;margin-bottom:12px}
+.addbtn{border:1px dashed var(--border2);background:var(--bg);color:var(--text2);border-radius:9px;padding:9px;font:inherit;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+.tier{border-inline-start:6px solid var(--t);background:var(--bg);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:13px}
+@media(max-width:600px){.kpi .v{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-top">
+    <div><h1>🗺️ תכנית יישום — פלטפורמת דאטה ו-AI</h1><div class="sub">שירות התעסוקה · 14 חודשי ספק · טיוטה · נשמר 29.11.2026</div></div>
+    <div class="hero-actions"><button class="hbtn">📥 ייבא</button><button class="hbtn">🔗 שתף</button><button class="hbtn solid">⬇ ייצוא</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">תקציב כולל מע"מ</div><div class="v num">₪4.53M</div></div>
+    <div class="kpi"><div class="k">משך</div><div class="v num">14 ח'</div></div>
+    <div class="kpi"><div class="k">בריפים</div><div class="v num">3</div></div>
+    <div class="kpi"><div class="k">אבני דרך</div><div class="v num">5</div></div>
+    <div class="kpi"><div class="k">סיכונים גבוהים</div><div class="v num">3</div></div>
+  </div>
+</div>
+<main>
+  <div class="secTitle">מודולי התכנית — לחיצה פותחת עורך ממוקד</div>
+  <div class="hub" id="hub">
+    <div class="mod" data-m="brief" style="--c:var(--l1)">
+      <div class="top"><div class="ic">📋</div><div><h3>סופר בריף</h3><div class="desc">3 בריפים לפי תוצרים</div></div></div>
+      <div class="big num">₪3.06M <span class="note" style="font-weight:600">בסיס</span></div>
+      <div class="kv"><span>בריף 1 — דאטה</span><span>₪0.66M</span><span>בריף 2 — WEB</span><span>₪2.11M</span><span>בריף 3 — AI/ML</span><span>₪0.29M</span></div>
+      <div class="go">פתח עורך ←</div>
+    </div>
+    <div class="mod" data-m="budget" style="--c:var(--primary)">
+      <div class="top"><div class="ic">💰</div><div><h3>תקציב</h3><div class="desc">סיכום, ענן, מע"מ, תזרים</div></div></div>
+      <div class="big num">₪4.53M</div>
+      <div class="kv"><span>ספקים + ריזרב</span><span>₪3.61M</span><span>ענן נימבוס</span><span>₪171K</span><span>מע"מ 18%</span><span>₪692K</span></div>
+      <div class="go">פתח עורך ←</div>
+    </div>
+    <div class="mod" data-m="gantt" style="--c:var(--l3)">
+      <div class="top"><div class="ic">📅</div><div><h3>גאנט & תקנים</h3><div class="desc">משימות, תלויות, FTE</div></div></div>
+      <div class="big num">14 חודשים</div>
+      <div class="kv"><span>משימות</span><span>23</span><span>שיא FTE</span><span>5.0</span><span>נתיב קריטי</span><span>6 משימות</span></div>
+      <div class="go">פתח עורך ←</div>
+    </div>
+    <div class="mod" data-m="risks" style="--c:var(--amber)">
+      <div class="top"><div class="ic">🎯</div><div><h3>אבני דרך & סיכונים</h3><div class="desc">תנאי מעבר, תלויות</div></div></div>
+      <div class="big num">5 · 4</div>
+      <div class="kv"><span>אבני דרך</span><span>5</span><span>סיכונים</span><span>4</span><span>MVP</span><span>נוב׳ 2027</span></div>
+      <div class="go">פתח עורך ←</div>
+    </div>
+    <div class="mod" data-m="layers" style="--c:var(--l2)">
+      <div class="top"><div class="ic">🗂️</div><div><h3>שכבות נתונים</h3><div class="desc">ארכיטקטורה שכבתית</div></div></div>
+      <div class="big num">3 + תשתית</div>
+      <div class="kv"><span>אגם מידע</span><span>₪0.74M</span><span>סמנטית</span><span>₪0.28M</span><span>Web/AI</span><span>₪2.83M</span></div>
+      <div class="go">פתח עורך ←</div>
+    </div>
+    <div class="mod" data-m="connect" style="--c:var(--secondary)">
+      <div class="top"><div class="ic">🔌</div><div><h3>חיבור למודולים</h3><div class="desc">ייבוא מבריף / תכ"ם / AI-ML</div></div></div>
+      <div class="big">2 מקורות זמינים</div>
+      <div class="kv"><span>חישוב תכ"ם שמור</span><span class="pill good">זוהה</span><span>בריף "מב"ת WEB"</span><span class="pill good">זוהה</span></div>
+      <div class="go">נהל חיבורים ←</div>
+    </div>
+  </div>
+</main>
+<div class="ov" id="ov"></div>
+<aside class="dw" id="dw" style="--c:var(--primary)">
+  <div class="dw-head"><h2 id="dwTitle"><span class="ic" id="dwIc">💰</span> <span id="dwName">תקציב</span></h2><button class="x" id="dwClose">✕</button></div>
+  <div class="dw-body" id="dwBody"></div>
+</aside>
+<script>
+const CONT={
+  brief:{ic:'📋',name:'סופר בריף',c:'var(--l1)',html:`
+    <div class="imp">📥 ייבא שורות ישר מבריף שמור או מחישוב AI/ML — הטבלה תתמלא אוטומטית.</div>
+    <h3>בריף 1 — פלטפורמת נתונים <span class="pill blue">Data Integration</span></h3>
+    <table><tr><th>תוצר</th><th>גודל</th><th class="n">בסיס</th><th class="n">נוספת</th><th class="n">סה"כ</th></tr>
+    <tr><td>אפיון נס מידע</td><td><span class="pill">בינוני</span></td><td class="n">5</td><td class="n">4</td><td class="n">₪405K</td></tr>
+    <tr><td>הכנת נ"מ (ETL)</td><td><span class="pill">בינוני</span></td><td class="n">3</td><td class="n">3</td><td class="n">₪330K</td></tr>
+    <tr class="tot"><td colspan="4">סה"כ בריף 1</td><td class="n">₪660K</td></tr></table>
+    <button class="addbtn">+ הוסף שורת תוצר מהקטלוג (תכ"ם / AI-ML / מותאם)</button>`},
+  budget:{ic:'💰',name:'תקציב',c:'var(--primary)',html:`
+    <h3>סיכום תקציב</h3>
+    <table><tr><th>רכיב</th><th class="n">₪</th></tr>
+    <tr><td>3 בריפים (בסיס)</td><td class="n">₪3,060,000</td></tr>
+    <tr><td>ריזרב 18%</td><td class="n">₪551,000</td></tr>
+    <tr><td>ענן נימבוס + רישוי</td><td class="n">₪171,000</td></tr>
+    <tr><td>עלויות נוספות</td><td class="n">₪60,000</td></tr>
+    <tr class="tot"><td>לפני מע"מ</td><td class="n">₪3,842,000</td></tr>
+    <tr><td>מע"מ 18%</td><td class="n">₪692,000</td></tr>
+    <tr class="tot"><td>סה"כ כולל מע"מ</td><td class="n">₪4,534,000</td></tr></table>
+    <div class="note" style="margin-top:8px">* ענן לפי מחירון GCP נימבוס, המרה 3.1.</div>`},
+  gantt:{ic:'📅',name:'גאנט & תקני כוח אדם',c:'var(--l3)',html:`
+    <h3>ציר משימות (מקוצר)</h3>
+    <table><tr><th>משימה</th><th>שכבה</th><th>חודשים</th></tr>
+    <tr><td>אפיון עסקי + נתונים</td><td><span class="pill">דאטה</span></td><td>1–3</td></tr>
+    <tr><td>Landing Zone נימבוס</td><td><span class="pill">תשתית</span></td><td>1–2</td></tr>
+    <tr><td>אגם 1 (ETL)</td><td><span class="pill">דאטה</span></td><td>3–6</td></tr>
+    <tr><td>מערכת Web ליבה</td><td><span class="pill">Web</span></td><td>4–8</td></tr>
+    <tr><td>◆ MVP ב-Production</td><td><span class="pill blue">אבן דרך</span></td><td>10</td></tr></table>
+    <h3 style="margin-top:16px">heatmap FTE</h3>
+    <table><tr><th>תפקיד</th><th class="n">ח׳1</th><th class="n">ח׳4</th><th class="n">ח׳7</th><th class="n">ח׳10</th></tr>
+    <tr><td>מנהל פרויקט</td><td class="n">1.0</td><td class="n">1.0</td><td class="n">0.75</td><td class="n">0.75</td></tr>
+    <tr><td>מהנדס נתונים</td><td class="n">0.5</td><td class="n">2.0</td><td class="n">1.0</td><td class="n">0.5</td></tr>
+    <tr><td>מפתח Full-Stack</td><td class="n">—</td><td class="n">2.0</td><td class="n">2.0</td><td class="n">1.0</td></tr></table>
+    <button class="addbtn">+ הוסף משימה / אבן דרך</button>`},
+  risks:{ic:'🎯',name:'אבני דרך & סיכונים',c:'var(--amber)',html:`
+    <h3>אבני דרך</h3>
+    <table><tr><th>אבן דרך</th><th>מתי</th></tr>
+    <tr><td>◆ חתימה עם ספק</td><td>פבר׳ 2027</td></tr>
+    <tr><td>◆ אגם 1 (Gold)</td><td>יולי 2027</td></tr>
+    <tr><td>◆ MVP ב-Production</td><td>נוב׳ 2027</td></tr></table>
+    <h3 style="margin-top:16px">מטריצת סיכונים</h3>
+    <table><tr><th>סיכון</th><th>חומרה</th></tr>
+    <tr><td>איכות מעברת מידע</td><td><span class="pill bad">גבוה</span></td></tr>
+    <tr><td>עיכוב במיקוד תכולה</td><td><span class="pill bad">גבוה</span></td></tr>
+    <tr><td>מורכבות אפיון מקצועות</td><td><span class="pill warn">בינוני</span></td></tr></table>
+    <button class="addbtn">+ הוסף סיכון</button>`},
+  layers:{ic:'🗂️',name:'שכבות הנתונים',c:'var(--l2)',html:`
+    <div class="note" style="margin-bottom:10px">תבנית שכבתית ניתנת לעריכה · אחריות + מבצע + זרימה לכל שכבה.</div>
+    <div class="tier" style="--t:var(--l3)"><b>שכבה 3 — Web / AI</b> · מב"ת אחראי · ספק בריף 2+3 · ₪2.83M</div>
+    <div class="tier" style="--t:var(--l2)"><b>שכבה 2 — סמנטית</b> · Data Owner · ספק בריף 1 · ₪0.28M</div>
+    <div class="tier" style="--t:var(--l1)"><b>שכבה 1 — אגם מידע</b> · Data Owner · ETL · ₪0.74M</div>
+    <div class="tier" style="--t:var(--infra)"><b>בסיס — תשתית נימבוס</b> · DevOps · ₪171K ענן</div>`},
+  connect:{ic:'🔌',name:'חיבור למודולים',c:'var(--secondary)',html:`
+    <div class="imp">💡 ליבה מזהה אוטומטית בריפים וחישובים שמורים שלך ומציעה לשייך אותם לתכנית.</div>
+    <h3>מקורות זמינים</h3>
+    <table><tr><th>מקור</th><th>סוג</th><th></th></tr>
+    <tr><td>חישוב תכ"ם "פלטפורמת דאטה"</td><td><span class="pill">תמהיל תפקידים</span></td><td><span class="pill good">שייך →</span></td></tr>
+    <tr><td>בריף "מערכת מב"ת WEB"</td><td><span class="pill">תוצרים + ענן</span></td><td><span class="pill good">שייך →</span></td></tr>
+    <tr><td>חישוב AI/ML "מנוע שירות"</td><td><span class="pill">תוצרי 3.16</span></td><td><span class="pill">שייך →</span></td></tr></table>`},
+};
+const ov=document.getElementById('ov'),dw=document.getElementById('dw');
+function open(m){const c=CONT[m];dw.style.setProperty('--c',c.c);document.getElementById('dwIc').textContent=c.ic;document.getElementById('dwName').textContent=c.name;document.getElementById('dwBody').innerHTML=c.html;ov.classList.add('on');dw.classList.add('on');}
+function close(){ov.classList.remove('on');dw.classList.remove('on');}
+document.getElementById('hub').addEventListener('click',e=>{const m=e.target.closest('.mod');if(m)open(m.dataset.m);});
+document.getElementById('dwClose').onclick=close;ov.onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+</script>
+</body>
+</html>

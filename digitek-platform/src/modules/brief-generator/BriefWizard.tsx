@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import type { WizardState, CloudServiceItem, TemplateDeliverable, TemplateShush } from './types'
 import { INITIAL_STATE } from './types'
+import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { createBriefAutofill } from './briefAutofill'
 import { shouldShowArchitectureStep } from './Step3Architecture'
 import { useBriefs } from '../../hooks/useBriefs'
 import { Step1Identification } from './Step1Identification'
@@ -52,6 +54,7 @@ export function BriefWizard({ briefId, onClose, initialState }: Props) {
   const [state, setState] = useState<WizardState>(initialState ?? INITIAL_STATE)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [toast, setToast] = useState(false)
+  const [autofillOpen, setAutofillOpen] = useState(false)
   const [ready, setReady] = useState(!!initialState)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { saveBrief, loadBrief } = useBriefs()
@@ -108,6 +111,17 @@ export function BriefWizard({ briefId, onClose, initialState }: Props) {
   function onChangeCloudServices(items: CloudServiceItem[]) {
     setState(prev => ({ ...prev, cloudServices: items }))
   }
+
+  // AI autofill applies many fields at once — batch into a single setState so
+  // we don't fire N re-renders / N auto-save cycles.
+  function applyAiFields(fields: Record<string, string>) {
+    setState(prev => {
+      let obj = prev as unknown as Record<string, unknown>
+      for (const [path, val] of Object.entries(fields)) obj = setPath(obj, path, val)
+      return obj as unknown as WizardState
+    })
+  }
+  const briefAutofill = useMemo(() => createBriefAutofill(applyAiFields), [])
 
   async function handleSaveNow() {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
@@ -181,6 +195,26 @@ export function BriefWizard({ briefId, onClose, initialState }: Props) {
         {step === 11 && <Step11Boilerplate state={state} onChange={onChange} onNext={next} onBack={back} onSave={handleSaveNow} />}
         {step === 12 && <Step12Preview state={state} onBack={back} onSubmit={handleSubmit} saving={saveStatus === 'saving'} />}
       </div>
+      <button
+        onClick={() => setAutofillOpen(true)}
+        style={{
+          position: 'fixed', bottom: 24, left: 24, zIndex: 200,
+          display: 'flex', alignItems: 'center', gap: 8,
+          background: 'linear-gradient(135deg,#0d9488,#14b8a6)', color: '#fff',
+          border: 'none', borderRadius: 50, padding: '0 20px', height: 44,
+          fontSize: 14, fontWeight: 700, fontFamily: 'Heebo, sans-serif',
+          cursor: 'pointer', boxShadow: '0 4px 16px rgba(13,148,136,0.45)',
+        }}
+      >
+        <span>✨</span> רוצה שאמלא לך את הטופס?
+      </button>
+      <AiAutofillModal
+        module={briefAutofill}
+        open={autofillOpen}
+        onClose={() => setAutofillOpen(false)}
+        onApplied={() => goStep(1)}
+      />
+
       {toast && (
         <div style={{
           position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',

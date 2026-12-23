@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Login }           from './pages/Login'
-import { Dashboard }       from './pages/Dashboard'
+import { KnowledgeHubPage } from './modules/knowledge-hub/KnowledgeHubPage'
 import { Calculator }      from './pages/Calculator'
 import { BriefGenerator }  from './pages/BriefGenerator'
 import { Admin }           from './pages/Admin'
@@ -14,9 +14,12 @@ import { TenderDetailPage } from './pages/TenderDetailPage'
 import { VendorPortalPage } from './pages/VendorPortalPage'
 import { TendersDashboardPage } from './pages/TendersDashboardPage'
 import { SuppliersPage }   from './pages/SuppliersPage'
+import { ExpertisePage }   from './pages/ExpertisePage'
+import { ImplPlanPage }    from './pages/ImplPlanPage'
 import { ProjectsPage }    from './pages/ProjectsPage'
 import { TestPage }        from './pages/TestPage'
 import { ApprovalPage }    from './pages/ApprovalPage'
+import { PublicRoved5Page } from './pages/PublicRoved5Page'
 import { ProtectedRoute }  from './components/ProtectedRoute'
 import { AppLayout }       from './components/AppLayout'
 
@@ -35,7 +38,9 @@ export default function App() {
         <Route path="/login"          element={<Login />} />
         <Route path="/auth/callback"  element={<AuthCallback />} />
         <Route path="/approve/:requestId" element={<ApprovalPage />} />
-        <Route path="/"               element={<Protected><Dashboard /></Protected>} />
+        <Route path="/share/layer5"   element={<PublicRoved5Page />} />
+        <Route path="/"               element={<Protected><KnowledgeHubPage /></Protected>} />
+        <Route path="/knowledge-hub"  element={<Navigate to="/" replace />} />
         <Route path="/briefs"         element={<Protected><BriefGenerator /></Protected>} />
         <Route path="/calculator"     element={<Protected><Calculator /></Protected>} />
         <Route path="/aiml-calculator" element={<Navigate to="/calculator?mode=ai" replace />} />
@@ -49,6 +54,8 @@ export default function App() {
         <Route path="/approvals"      element={<Navigate to="/tenders" replace />} />
         <Route path="/approvals-old"  element={<Protected><ApprovalsPage /></Protected>} />
         <Route path="/suppliers"      element={<Protected><SuppliersPage /></Protected>} />
+        <Route path="/expertise"      element={<Protected><ExpertisePage /></Protected>} />
+        <Route path="/implementation-plan" element={<Protected><ImplPlanPage /></Protected>} />
         <Route path="/projects"       element={<Protected><ProjectsPage /></Protected>} />
         <Route path="/profile"        element={<Protected><Profile /></Protected>} />
         <Route path="/admin"          element={<Protected><Admin /></Protected>} />

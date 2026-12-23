@@ -5,20 +5,18 @@
 
 // ---------- Enums ----------
 
+// 9-stage flow (T0..T8) — replaces the legacy 12-stage S-codes
+// אנו שומרים על השם TenderStage כדי לא לשבור imports קיימים.
 export type TenderStage =
-  | 'S0_preconditions'
-  | 'S1_initiation_budget'
-  | 'S2_olma_approval'
-  | 'S3_committee_outbound'
-  | 'S4_system_input_review'
-  | 'S5_distribution_response'
-  | 'S6_proposal_evaluation'
-  | 'S7_committee_winner'
-  | 'S8_contract'
-  | 'S9_purchase_order'
-  | 'S10_execution_m1'
-  | 'S11_execution_m2'
-  | 'S12_closure_evaluation'
+  | 'T0_brief_protocol'
+  | 'T1_budget_approval'
+  | 'T2_committee_outbound'
+  | 'T3_signatures_outbound'
+  | 'T4_minhal_rechesh'
+  | 'T5_winner_protocol_upload'
+  | 'T6_committee_winner'
+  | 'T7_signatures_winner'
+  | 'T8_engagement'
   | 'cancelled'
   | 'closed'
 
@@ -38,6 +36,8 @@ export type PersonaRole =
   | 'vendor'
   | 'professional_manager'
   | 'signatory'
+  | 'treasurer'         // חדש — חשב (חתימה ב-T3/T7)
+  | 'committee_head'    // חדש — מנהלת ועדת מכרזים
   | 'admin'
 
 export type CommitteeType = 'tenders' | 'exceptions' | 'subcommittee_quality'
@@ -60,6 +60,8 @@ export type ProposalStatus =
 
 export type DocumentType =
   | 'brief'
+  | 'protocol_initial'           // T0 — פרוטוקול ראשוני המוטען בפתיחת ההליך
+  | 'winner_protocol'            // T5 — פרוטוקול זכייה שמועלה אחרי מינהל הרכש
   | 'budget_approval'
   | 'olma_approval'
   | 'committee_request'
@@ -478,6 +480,26 @@ export interface TenderApprovalRequest {
   updated_at: string
 }
 
+/**
+ * שורת חתימה פר-חותם נדרש לבקשת אישור. כשבקשה דורשת כמה חותמים (AND),
+ * כל אחד מקבל שורה כזו ומחליט בנפרד. הסטטוס של ה-parent נגזר אגרגטיבית.
+ */
+export interface TenderApprovalSignature {
+  id: string
+  request_id: string
+  signer_id: string | null
+  signer_email: string
+  signer_role: string
+  signer_display_name: string
+  status: 'pending' | 'approved' | 'rejected' | 'returned'
+  decision_comments: string | null
+  signature_name: string | null
+  signature_image_path: string | null
+  attachment_paths: string[] | null
+  decided_at: string | null
+  created_at: string
+}
+
 export interface TenderSlaEvent {
   id: string
   tender_id: string | null
@@ -551,3 +573,26 @@ export interface TenderStatsResult {
 }
 
 export type GatewayResult = Record<string, unknown>
+
+// ---------- Signers (מורשי חתימה פר-הליך) ----------
+
+export type SignerRole =
+  | 'budget_officer'      // תקציבן — T1
+  | 'legal_professional'  // משפטן — T3/T7
+  | 'treasurer'           // חשב — T3/T7 + ועדה
+  | 'signatory'           // סמנכ"ל אחראי תורן — T3/T7
+  | 'committee_head'      // מנהלת ועדת מכרזים — T2/T6
+
+export interface TenderSigner {
+  id: string
+  tender_id: string
+  role: SignerRole
+  display_name: string
+  email: string
+  added_by: string | null
+  added_at: string
+  replaced_at: string | null
+  replaced_by: string | null
+  replaces_id: string | null
+  active: boolean
+}
