@@ -98,20 +98,20 @@ function InnerApp() {
   return (
     <DataContext.Provider value={data}>
       <Routes>
-        <Route path="/recruit/login" element={<LoginPage />} />
-        <Route path="/recruit/home" element={<Guarded roles={['admin', 'viewer']}><HomePage /></Guarded>} />
-        <Route path="/recruit/hr" element={<Guarded roles={['admin', 'viewer']}><HrPage /></Guarded>} />
-        <Route path="/recruit/mapal" element={<Guarded roles={['admin', 'viewer']}><MapalPage /></Guarded>} />
-        <Route path="/recruit/tests" element={<Guarded roles={['admin', 'viewer']}><TestsPage /></Guarded>} />
-        <Route path="/recruit/interviews" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><InterviewsPage /></Guarded>} />
-        <Route path="/recruit/interviews/schedule" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><SchedulePage /></Guarded>} />
-        <Route path="/recruit/references" element={<Guarded roles={['admin', 'viewer']}><ReferencesPage /></Guarded>} />
-        <Route path="/recruit/candidates" element={<Guarded roles={['admin']}><CandidatesPage /></Guarded>} />
-        <Route path="/recruit/stages" element={<Guarded roles={['admin']}><StagesEditorPage /></Guarded>} />
-        <Route path="/recruit/stage/:id" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><CustomStagePage /></Guarded>} />
-        <Route path="/recruit/summary" element={<Guarded roles={['admin', 'viewer']}><SummaryPage /></Guarded>} />
-        <Route path="/recruit/profile" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><ProfilePage /></Guarded>} />
-        <Route path="/recruit/admin" element={<Guarded roles={['admin']}><AdminPage /></Guarded>} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="home" element={<Guarded roles={['admin', 'viewer']}><HomePage /></Guarded>} />
+        <Route path="hr" element={<Guarded roles={['admin', 'viewer']}><HrPage /></Guarded>} />
+        <Route path="mapal" element={<Guarded roles={['admin', 'viewer']}><MapalPage /></Guarded>} />
+        <Route path="tests" element={<Guarded roles={['admin', 'viewer']}><TestsPage /></Guarded>} />
+        <Route path="interviews" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><InterviewsPage /></Guarded>} />
+        <Route path="interviews/schedule" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><SchedulePage /></Guarded>} />
+        <Route path="references" element={<Guarded roles={['admin', 'viewer']}><ReferencesPage /></Guarded>} />
+        <Route path="candidates" element={<Guarded roles={['admin']}><CandidatesPage /></Guarded>} />
+        <Route path="stages" element={<Guarded roles={['admin']}><StagesEditorPage /></Guarded>} />
+        <Route path="stage/:id" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><CustomStagePage /></Guarded>} />
+        <Route path="summary" element={<Guarded roles={['admin', 'viewer']}><SummaryPage /></Guarded>} />
+        <Route path="profile" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><ProfilePage /></Guarded>} />
+        <Route path="admin" element={<Guarded roles={['admin']}><AdminPage /></Guarded>} />
         <Route path="*" element={<HomeRedirect />} />
       </Routes>
     </DataContext.Provider>
