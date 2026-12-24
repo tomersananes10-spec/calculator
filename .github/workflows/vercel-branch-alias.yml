@@ -1,0 +1,42 @@
+name: Update Vercel Branch Alias
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  alias:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Vercel deployment and update branch alias
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          BRANCH_ALIAS: calculator-git-develop-tomersananes10-3173s-projects.vercel.app
+          TEAM_SLUG: tomersananes10-3173s-projects
+          PROJECT_NAME: calculator
+        run: |
+          echo "Waiting for latest deployment to be ready..."
+          COMMIT_SHA="${{ github.sha }}"
+
+          for i in $(seq 1 30); do
+            sleep 10
+            DEPLOY_URL=$(curl -s \
+              "https://api.vercel.com/v6/deployments?teamId=${TEAM_SLUG}&limit=5&projectId=prj_9wLpUjD061Q0DRJAKsCuhOfF2uwt" \
+              -H "Authorization: Bearer $VERCEL_TOKEN" | \
+              python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for d in data.get('deployments', []):
+    if d.get('state') == 'READY' and d.get('meta', {}).get('githubCommitSha', '').startswith('${COMMIT_SHA}'):
+        print(d['url'])
+        break
+")
+            if [ -n "$DEPLOY_URL" ]; then
+              echo "Found ready deployment: $DEPLOY_URL"
+              npx vercel@latest alias set "https://${DEPLOY_URL}" "$BRANCH_ALIAS" --token "$VERCEL_TOKEN"
+              echo "Branch alias updated to https://$BRANCH_ALIAS"
+              exit 0
+            fi
+            echo "Attempt $i/30: deployment not ready yet..."
+          done
+          echo "::warning::Could not find matching deployment within 5 minutes. Run manually: npx vercel alias set <deploy-url> $BRANCH_ALIAS"
