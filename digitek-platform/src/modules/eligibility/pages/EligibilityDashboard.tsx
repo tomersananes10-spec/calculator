@@ -66,14 +66,24 @@ export function EligibilityDashboard() {
       <p className={s.subtitle}>בדיקות תנאי סף לתפקידי ליבה טכנולוגיים</p>
 
       <div className={s.aiPlanCard}>
-        <div className={s.aiPlanIcon}>🤖</div>
-        <div>
-          <div className={s.aiPlanTitle}>בקרוב — מנוע AI לסיווג קורות חיים</div>
-          <div className={s.aiPlanText}>
-            כאן ייבנה מנוע AI שיסווג קורות חיים אוטומטית לפי דרישות התפקיד —
-            חילוץ ניסיון, השכלה וכישורים, התאמה לתנאי הסף, וניקוד מועמדים חכם.
+        <div className={s.aiPlanHeader}>
+          <div className={s.aiPlanIcon}>🤖</div>
+          <div>
+            <div className={s.aiPlanTitle}>בקרוב — מנוע AI לסיווג קורות חיים</div>
+            <div className={s.aiPlanText}>
+              כאן ייבנה מנוע AI שיסווג קורות חיים אוטומטית לפי דרישות התפקיד —
+              חילוץ ניסיון, השכלה וכישורים, התאמה לתנאי הסף, וניקוד מועמדים חכם.
+            </div>
           </div>
         </div>
+        <figure className={s.aiPlanPreview}>
+          <img
+            src="/mockups/eligibility-ai/cv-ai-module.png"
+            alt="תצוגה מקדימה — מנוע AI לסיווג קורות חיים"
+            loading="lazy"
+          />
+          <figcaption className={s.aiPlanCaption}>תצוגה מקדימה — קונספט עיצובי (בפיתוח)</figcaption>
+        </figure>
       </div>
 
       <div className={s.statsGrid}>
