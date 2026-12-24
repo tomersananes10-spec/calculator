@@ -112,7 +112,7 @@ function InnerApp() {
         <Route path="/recruit/summary" element={<Guarded roles={['admin', 'viewer']}><SummaryPage /></Guarded>} />
         <Route path="/recruit/profile" element={<Guarded roles={['admin', 'interviewer', 'viewer']}><ProfilePage /></Guarded>} />
         <Route path="/recruit/admin" element={<Guarded roles={['admin']}><AdminPage /></Guarded>} />
-        <Route path="/recruit/*" element={<HomeRedirect />} />
+        <Route path="*" element={<HomeRedirect />} />
       </Routes>
     </DataContext.Provider>
   );
