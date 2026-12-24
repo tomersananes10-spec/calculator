@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../../lib/supabaseRecruit';
+import { supabase } from '../../../lib/supabase'; // main LIBA auth client
 
 type Mode = 'login' | 'signup' | 'magic';
 

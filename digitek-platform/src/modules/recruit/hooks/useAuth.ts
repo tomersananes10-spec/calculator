@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '../../../lib/supabaseRecruit';
+import { supabase as supabaseAuth } from '../../../lib/supabase'; // main LIBA client — single GoTrueClient for auth
+import { supabase } from '../../../lib/supabaseRecruit'; // recruit schema client — DB queries only
 import type { RecruitUser } from '../types';
 
 interface AuthState {
@@ -34,16 +35,20 @@ export function useAuthProvider(): AuthState {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
+    // use the main LIBA auth client to avoid competing GoTrueClient instances
+    supabaseAuth.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
-      if (data.session) await claim();
+      if (data.session) {
+        try { await claim(); } catch { /* claim_profile RPC error — user not in recruit schema */ }
+      }
       setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, s) => {
+    }).catch(() => setLoading(false));
+
+    const { data: sub } = supabaseAuth.auth.onAuthStateChange(async (_event, s) => {
       setSession(s);
       if (s) {
         const pendingName = localStorage.getItem('recruit:signupName') || '';
-        await claim(pendingName);
+        try { await claim(pendingName); } catch {}
         localStorage.removeItem('recruit:signupName');
       } else {
         setProfile(null);
@@ -57,6 +62,6 @@ export function useAuthProvider(): AuthState {
     profile,
     loading,
     refreshProfile: () => claim(),
-    signOut: async () => { await supabase.auth.signOut(); },
+    signOut: async () => { await supabaseAuth.auth.signOut(); },
   };
 }
