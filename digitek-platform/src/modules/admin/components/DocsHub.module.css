@@ -1,0 +1,185 @@
+/* ── Status bar ── */
+.statusBar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: var(--green-bg);
+  border: 1px solid var(--green);
+  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.statusItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  padding-right: 4px;
+}
+
+/* ── Cards ── */
+.cards {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent, var(--primary));
+  border-radius: 0 var(--radius) var(--radius) 0;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.card:hover {
+  border-color: var(--accent, var(--primary));
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--accent, var(--primary)) 14%, transparent);
+  transform: translateY(-2px);
+}
+.card:hover::before {
+  opacity: 1;
+}
+
+.cardIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--icon-bg, var(--primary-bg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+.cardNum {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent, var(--primary));
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.cardTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+.cardDesc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.55;
+}
+
+.cardArrow {
+  color: var(--text3);
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: color 0.18s, transform 0.18s;
+}
+.card:hover .cardArrow {
+  color: var(--accent, var(--primary));
+  transform: translateX(-4px);
+}
+
+/* color variants */
+.cBlue {
+  --accent: #2563eb;
+  --icon-bg: #eff6ff;
+}
+.cTeal {
+  --accent: #0d9488;
+  --icon-bg: #f0fdfa;
+}
+.cPurple {
+  --accent: #7c3aed;
+  --icon-bg: #f5f3ff;
+}
+.cRed {
+  --accent: #dc2626;
+  --icon-bg: #fef2f2;
+}
+.cGreen {
+  --accent: #16a34a;
+  --icon-bg: #f0fdf4;
+}
+
+/* tag chips */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary-bg);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.tagG {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 30%, transparent);
+}
+.tagA {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 30%, transparent);
+}
+
+@media (max-width: 600px) {
+  .statusBar {
+    gap: 14px;
+  }
+  .card {
+    padding: 16px;
+    gap: 14px;
+  }
+}

@@ -9,6 +9,7 @@ const UsersTable = lazy(() => import('./components/UsersTable'))
 const AdminsManager = lazy(() => import('./components/AdminsManager'))
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard'))
 const SupportTickets = lazy(() => import('./components/SupportTickets'))
+const DocsHub = lazy(() => import('./components/DocsHub'))
 const DevTasks = lazy(() => import('./components/DevTasks'))
 const HealthCheck = lazy(() => import('./components/HealthCheck'))
 const DataQuality = lazy(() => import('./components/DataQuality'))
@@ -21,6 +22,7 @@ const TABS: { key: AdminTab; label: string; icon: string }[] = [
   { key: 'users', label: 'משתמשים', icon: '👥' },
   { key: 'admins', label: 'מנהלי מערכת', icon: '🛡️' },
   { key: 'support', label: 'תמיכה', icon: '🛟' },
+  { key: 'docs', label: 'מסמכים', icon: '📄' },
   { key: 'dev', label: 'פיתוח', icon: '🔧' },
   { key: 'health', label: 'תקינות', icon: '❤️' },
   { key: 'data-quality', label: 'איכות נתונים', icon: '🔍' },
@@ -119,6 +121,7 @@ export default function AdminPanel() {
           />
         )}
         {activeTab === 'support' && <SupportTickets />}
+        {activeTab === 'docs' && <DocsHub />}
         {activeTab === 'dev' && <DevTasks />}
         {activeTab === 'health' && <HealthCheck />}
         {activeTab === 'data-quality' && <DataQuality />}
