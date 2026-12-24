@@ -78,7 +78,7 @@ export function EligibilityDashboard() {
         </div>
         <figure className={s.aiPlanPreview}>
           <img
-            src="/mockups/eligibility-ai/cv-ai-module.png"
+            src="/mockups/eligibility-ai/cv-ai-module-he.png"
             alt="תצוגה מקדימה — מנוע AI לסיווג קורות חיים"
             loading="lazy"
           />
