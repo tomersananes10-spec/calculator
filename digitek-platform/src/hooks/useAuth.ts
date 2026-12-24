@@ -4,12 +4,7 @@ import { supabase } from '../lib/supabase'
 
 const BYPASS_AUTH = import.meta.env.VITE_BYPASS_AUTH === 'true'
 
-// Auth redirects must use the production URL that is whitelisted in Supabase.
-// window.location.origin on preview deployments (calculator-git-develop-* / liba-git-develop-*)
-// is NOT in the Supabase allowed-redirect list → Supabase falls back to localhost:5173.
-const AUTH_REDIRECT_BASE =
-  import.meta.env.VITE_APP_URL ||
-  (window.location.origin.includes('localhost') ? window.location.origin : 'https://calculator-ashen-delta-32.vercel.app')
+const AUTH_REDIRECT_BASE = import.meta.env.VITE_APP_URL || window.location.origin
 
 const MOCK_USER = {
   id: '00000000-0000-0000-0000-000000000000',

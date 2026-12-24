@@ -39,9 +39,7 @@ export function Login() {
       else { setMode('login'); setSuccess('חשבון נוצר — אנא אמת את האימייל שלך') }
 
     } else {
-      const authBase = window.location.origin.includes('localhost')
-        ? window.location.origin
-        : (import.meta.env.VITE_APP_URL || 'https://calculator-ashen-delta-32.vercel.app')
+      const authBase = import.meta.env.VITE_APP_URL || window.location.origin
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${authBase}/login`,
       })
