@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפים — הצעת מודול גיוס קונטקסטואלית</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1e40af; --primary-light:#3b82f6; --primary-bg:#dbeafe;
+    --navy:#0f172a; --text:#0f172a; --text2:#475569; --text3:#94a3b8;
+    --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --green:#059669; --amber:#d97706;
+    --radius:12px;
+    --recruit:#ec4899; --recruit2:#d946ef; /* gradient for recruit module (matches 🎯 SmartItur accent) */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Heebo',sans-serif}
+  body{background:var(--bg);color:var(--text);padding:24px}
+  .galleryHead{max-width:1100px;margin:0 auto 20px;text-align:center}
+  .galleryHead h1{font-size:26px;font-weight:900}
+  .galleryHead p{color:var(--text2);font-size:14px;margin-top:6px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin:18px 0}
+  .tab{padding:9px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;
+       font-size:14px;font-weight:700;cursor:pointer;color:var(--text2)}
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .stage{max-width:1100px;margin:0 auto}
+  .variant{display:none}
+  .variant.show{display:block}
+  .vTitle{text-align:center;font-weight:800;font-size:16px;margin:4px 0 14px;color:var(--navy)}
+  .vTitle small{display:block;font-weight:500;color:var(--text3);font-size:12px;margin-top:3px}
+
+  /* ---- faux results screen (background) ---- */
+  .screen{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:16px;
+          padding:22px;overflow:hidden;min-height:560px}
+  .scrHead{font-size:12px;color:var(--primary);font-weight:700}
+  .scrTitle{font-size:22px;font-weight:800;margin:3px 0 2px}
+  .scrSub{font-size:13px;color:var(--text2);margin-bottom:18px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+  .kpi b{font-size:26px;font-weight:800;color:var(--primary)}
+  .kpi span{display:block;font-size:11px;color:var(--text3);margin-top:4px}
+  .tableCard{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--border);font-size:13px}
+  .row:last-child{border-bottom:none}
+  .row span:last-child{font-weight:700}
+  .dim{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:5}
+
+  /* ---- shared nudge pieces ---- */
+  .recIcon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex-shrink:0;
+           background:linear-gradient(135deg,var(--recruit),var(--recruit2))}
+  .nTitle{font-size:18px;font-weight:800;color:var(--navy)}
+  .nText{font-size:13.5px;color:var(--text2);line-height:1.6;margin-top:4px}
+  .feat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .feat span{font-size:12px;background:var(--primary-bg);color:var(--primary);border-radius:999px;padding:4px 10px;font-weight:600}
+  .btnPrimary{border:none;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;color:#fff;
+              background:linear-gradient(135deg,var(--recruit),var(--recruit2))}
+  .btnGhost{border:1px solid var(--border);background:#fff;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text2)}
+  .nActions{display:flex;gap:10px;margin-top:18px}
+  .closeX{position:absolute;top:12px;left:14px;border:none;background:transparent;font-size:20px;cursor:pointer;color:var(--text3)}
+
+  /* gentle link (after dismiss) */
+  .gentle{display:none;align-items:center;justify-content:center;gap:8px;margin-top:16px;
+          background:#fff;border:1px dashed var(--recruit);border-radius:var(--radius);padding:12px 16px;
+          font-size:13px;color:var(--text2);cursor:pointer}
+  .gentle b{color:var(--recruit);font-weight:700}
+  .shown .gentle{display:flex}
+
+  /* ===== Variant A: centered modal ===== */
+  .modalA{position:absolute;z-index:10;top:50%;right:50%;transform:translate(50%,-50%);
+          width:440px;max-width:90%;background:#fff;border-radius:16px;padding:26px;
+          box-shadow:0 24px 60px rgba(15,23,42,.3);text-align:center}
+  .modalA .recIcon{margin:0 auto 12px}
+  .modalA .nActions{justify-content:center}
+  .shown .modalA,.shown .dimA{display:none}
+
+  /* ===== Variant B: corner toast ===== */
+  .toastB{position:absolute;z-index:10;bottom:20px;left:20px;width:360px;max-width:88%;
+          background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;
+          box-shadow:0 18px 44px rgba(15,23,42,.22);animation:slideUp .4s ease}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .toastB .head{display:flex;gap:12px;align-items:flex-start}
+  .shown .toastB{display:none}
+
+  /* ===== Variant C: inline banner (no overlay) ===== */
+  .bannerC{z-index:1;background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(217,70,239,.08));
+           border:1px solid var(--recruit);border-radius:14px;padding:18px 20px;margin-bottom:16px;
+           display:flex;gap:14px;align-items:center}
+  .bannerC .txt{flex:1}
+  .shown .bannerC{display:none}
+
+  @media(max-width:560px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .modalA{width:94%;padding:20px}
+    .toastB{left:3%;right:3%;width:auto}
+    .nActions{flex-direction:column}
+    .btnPrimary,.btnGhost{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="galleryHead">
+  <h1>הצעת מודול גיוס — קונטקסטואלית</h1>
+  <p>מופיע במסך התוצאות של מחשבון/בריף · לחץ "אולי מאוחר יותר" כדי לראות את הלינק העדין שנשאר אחריו</p>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="pick('A',this)">A · מודאל ממורכז</button>
+  <button class="tab" onclick="pick('B',this)">B · טוסט בפינה</button>
+  <button class="tab" onclick="pick('C',this)">C · באנר משולב</button>
+</div>
+
+<div class="stage">
+
+  <!-- ===================== A ===================== -->
+  <section class="variant show" id="A">
+    <div class="vTitle">וריאציה A — מודאל ממורכז<small>הכי "נוכח". קוטע את המסך עם overlay כהה. סטנדרטי וברור.</small></div>
+    <div class="screen" id="screenA">
+      <div class="dim dimA"></div>
+      <div class="scrHead">תוצאות החישוב</div>
+      <div class="scrTitle">מחשבון תכ"ם — סיכום</div>
+      <div class="scrSub">פרויקט: מערכת ניהול דאטה · משרד הכלכלה</div>
+      <div class="kpis"><div class="kpi"><b>₪412,540</b><span>סה"כ כולל מע"מ</span></div>
+        <div class="kpi"><b>5</b><span>תפקידים</span></div><div class="kpi"><b>12</b><span>חודשים</span></div>
+        <div class="kpi"><b>3</b><span>דרגות</span></div></div>
+      <div class="tableCard"><div class="row"><span>מנהל פרויקט · דרגה ג'</span><span>₪124,800</span></div>
+        <div class="row"><span>ארכיטקט פתרונות · דרגה ד'</span><span>₪98,200</span></div>
+        <div class="row"><span>מפתח תוכנה · דרגה א'</span><span>₪63,100</span></div></div>
+
+      <div class="modalA">
+        <button class="closeX" onclick="dismiss('A')">×</button>
+        <div class="recIcon">🎯</div>
+        <div class="nTitle">סיימת להגדיר — נמשיך לגיוס?</div>
+        <div class="nText">הגדרת את התפקידים שאתה צריך. מודול הגיוס <b>SmartItur</b> יעזור לך למצוא ולסנן את האנשים המתאימים — אוטומטית.</div>
+        <div class="feat"><span>סינון מועמדים חכם</span><span>השוואה</span><span>ניהול תהליך</span></div>
+        <div class="nActions"><button class="btnPrimary">מעבר למודול הגיוס →</button><button class="btnGhost" onclick="dismiss('A')">אולי מאוחר יותר</button></div>
+      </div>
+
+      <div class="gentle" title="/recruit"><span>💡</span><div>עדיין אפשר להיעזר ב<b>מודול הגיוס שלנו</b> ולחסוך זמן ←</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="variant" id="B">
+    <div class="vTitle">וריאציה B — טוסט בפינה<small>עדין ולא קוטע. נכנס מלמטה, המשתמש ממשיך לראות את התוצאות.</small></div>
+    <div class="screen" id="screenB">
+      <div class="scrHead">תוצאות החישוב</div>
+      <div class="scrTitle">מחשבון AI/ML — סיכום</div>
+      <div class="scrSub">פרויקט: מנוע המלצות · משרד הבריאות</div>
+      <div class="kpis"><div class="kpi"><b>₪620,000</b><span>סה"כ כולל מע"מ</span></div>
+        <div class="kpi"><b>4</b><span>תוצרים</span></div><div class="kpi"><b>2</b><span>גדלים</span></div>
+        <div class="kpi"><b>6</b><span>יחידות</span></div></div>
+      <div class="tableCard"><div class="row"><span>מודל שפה (LLM) · גדול</span><span>₪270,000</span></div>
+        <div class="row"><span>מסמך אפיון · בינוני</span><span>₪70,000</span></div>
+        <div class="row"><span>POC · גדול</span><span>₪90,000</span></div></div>
+
+      <div class="toastB">
+        <button class="closeX" onclick="dismiss('B')">×</button>
+        <div class="head"><div class="recIcon">🎯</div>
+          <div><div class="nTitle" style="font-size:16px">נמשיך לגיוס?</div>
+          <div class="nText">מודול <b>SmartItur</b> יעזור לגייס את האנשים לפרויקט שהגדרת — סינון וניהול חכם.</div></div></div>
+        <div class="nActions"><button class="btnPrimary">למודול הגיוס →</button><button class="btnGhost" onclick="dismiss('B')">מאוחר יותר</button></div>
+      </div>
+
+      <div class="gentle" title="/recruit"><span>💡</span><div>עדיין אפשר להיעזר ב<b>מודול הגיוס שלנו</b> ולחסוך זמן ←</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="variant" id="C">
+    <div class="vTitle">וריאציה C — באנר משולב<small>לא overlay — כרטיס שמתווסף לראש מסך התוצאות עצמו. הכי "חלק", אבל פחות בולט.</small></div>
+    <div class="screen" id="screenC">
+      <div class="scrHead">תצוגה מקדימה</div>
+      <div class="scrTitle">מחולל בריפים — מסמך הדרישה</div>
+      <div class="scrSub">פרויקט: מערכת BI ארגונית · רשות המסים</div>
+
+      <div class="bannerC">
+        <div class="recIcon">🎯</div>
+        <div class="txt"><div class="nTitle" style="font-size:16px">סיימת את הבריף — נמשיך לגיוס?</div>
+          <div class="nText">הגדרת פרויקט שלם. <b>SmartItur</b> יעזור לך לגייס את הצוות שיבצע אותו — סינון מועמדים, השוואה וניהול.</div></div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+          <button class="btnPrimary">למודול הגיוס →</button>
+          <button class="btnGhost" onclick="dismiss('C')">לא עכשיו</button></div>
+      </div>
+
+      <div class="kpis"><div class="kpi"><b>12</b><span>סעיפים</span></div>
+        <div class="kpi"><b>5</b><span>חבילות עבודה</span></div><div class="kpi"><b>8</b><span>אבני דרך</span></div>
+        <div class="kpi"><b>4</b><span>שירותי ענן</span></div></div>
+      <div class="tableCard"><div class="row"><span>רקע ותיאור הפרויקט</span><span>✓ הושלם</span></div>
+        <div class="row"><span>יעדים ותוצרים</span><span>✓ הושלם</span></div>
+        <div class="row"><span>לוח זמנים</span><span>✓ הושלם</span></div></div>
+
+      <div class="gentle" title="/recruit" style="margin-top:16px"><span>💡</span><div>עדיין אפשר להיעזר ב<b>מודול הגיוס שלנו</b> ולחסוך זמן ←</div></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function pick(id,el){
+    document.querySelectorAll('.variant').forEach(v=>v.classList.remove('show'));
+    document.getElementById(id).classList.add('show');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function dismiss(id){ document.getElementById('screen'+id).classList.add('shown'); }
+</script>
+</body>
+</html>
