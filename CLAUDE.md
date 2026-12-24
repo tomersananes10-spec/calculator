@@ -366,21 +366,26 @@ CLAUDE_CODE_TOMER/
 ## 10. שיחה אחרונה
 
 > **תאריך**: 24.12.2026
-> **נושא**: fix(recruit): מסך לבן ב-/recruit — React Router v7 nested routes + icon.svg חסר
+> **נושא**: fix(recruit): 3 שורשים לתקיעות + כניסה כ-admin
 
-### מה קרה
-- `/recruit` הציג `div#root` ריק לחלוטין — אין תוכן React, אין שגיאות קונסול
-- **שורש 1**: catch-all בתוך ה-nested Routes היה `path="/recruit/*"` — React Router v7 לא תופס `/recruit` ללא trailing slash בנתיב מוחלט. תוקן ל-`path="*"` (יחסי). commit `1ec4a4b`
-- **שורש 2**: אחרי redirect ל-`/recruit/login`, כל 14 ה-routes בתוך `<Routes>` היו עם paths מוחלטים (`/recruit/login` וכו') — ב-nested Routes של React Router v7 זה לא עובד. תוקן: כל הנתיבים הפכו ליחסיים (`login`, `home`, `interviews` וכו'). commit `721e0fb`
-- **שורש 3**: `<img src="/icon.svg">` ב-Layout ו-LoginPage של SmartItur — LIBA אין `icon.svg` בתיקיית `public`, רק `favicon.svg`. הוסף `digitek-platform/public/icon.svg` (עותק של favicon.svg). commit `5514a64`
-- **GitHub Action** לעדכון branch alias אוטומטי (`vercel-branch-alias.yml`) — נוצר commit `2537de4`. **ממתין ל-`VERCEL_TOKEN` ב-GitHub secrets** כדי להפעיל אוטומטית
-- **אומת Playwright**: `/recruit` → redirect ל-`/recruit/login` ✅; `/recruit/login` → טופס SmartItur ✅; 0 שגיאות JS
+### מה קרה — 3 תיקונים ברצף
+
+**שורש 1 — מסך לבן** (`/recruit` = div#root ריק): catch-all `path="/recruit/*"` לא תפס `/recruit` ללא trailing slash ב-React Router v7. תוקן ל-`path="*"` (יחסי). commit `1ec4a4b`
+
+**שורש 2 — redirect לא עובד**: 14 routes עם paths מוחלטים (`/recruit/login` וכו') — ב-nested Routes של v7 זה לא עובד. תוקן לנתיבים יחסיים. commit `721e0fb`
+
+**שורש 3 — "טוען..." אינסופי**: שני `GoTrueClient` עם אותו digitek-dev URL תחרו על auth lock → `getSession()` של recruit נתקע. תוקן: `useAuth.ts` + `LoginPage.tsx` של recruit עברו ל-`supabase` הראשי של LIBA לכל פעולות auth; `supabaseRecruit` נשאר רק לשאילתות DB (schema `recruit`). commit `517d340`
+
+**שורש 4 — PendingPage אחרי auth**: `claim_profile` מחפש משתמש קיים ב-`recruit.users` — הטבלה הייתה ריקה. הוכנסה רשומה ידנית ל-`tomersananes10@gmail.com` עם `role='admin', status='active'` דרך Supabase MCP. עכשיו רענון → כניסה כ-admin ✅
+
+**לקח**: שתי אינסטנסיות `GoTrueClient` עם אותו URL → תמיד להשתמש במוין client לפעולות auth ורק לעבור schema בשאילתות DB.
+
+**גם**: הוסף `digitek-platform/public/icon.svg` (עותק favicon.svg) לתיקון 404 קוסמטי. commit `5514a64`
 
 ### נותר לתומר
-- [ ] **הוספת VERCEL_TOKEN ב-GitHub secrets**: `github.com/tomersananes10-spec/calculator/settings/secrets/actions` → "New repository secret" → שם: `VERCEL_TOKEN`, ערך: מ-`vercel.com/account/tokens`
-- [ ] **QA ידני**: כניסה עם Google + שכחתי סיסמה על `https://calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
-- [ ] QA ידני `/eligibility` + `/recruit` ב-preview (login → ניווט → בדיקת PDF)
-- [ ] מחיקת coe-hub ב-Supabase dashboard (לאחר QA)
+- [ ] **הוספת VERCEL_TOKEN ב-GitHub secrets** (אופציונלי — לעדכון אוטומטי של branch alias): `github.com/tomersananes10-spec/calculator/settings/secrets/actions`
+- [ ] QA ידני `/eligibility` ב-preview (בדיקה חדשה עם PDF)
+- [ ] מחיקת coe-hub ב-Supabase dashboard
 - [ ] deprecation של coe-recruit-sigma / eligibility-engine-sigma ב-Vercel
 
 ---
