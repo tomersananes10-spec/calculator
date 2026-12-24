@@ -366,18 +366,18 @@ CLAUDE_CODE_TOMER/
 ## 10. שיחה אחרונה
 
 > **תאריך**: 24.12.2026
-> **נושא**: fix(infra): שחזור URL — rename, Supabase auth, branch alias ידני
+> **נושא**: fix(recruit): מסך לבן ב-/recruit — React Router v7 nested routes + icon.svg חסר
 
 ### מה קרה
-- פרויקט Vercel שונה מ-`liba` בחזרה ל-`calculator` דרך `npx vercel project rename liba calculator`
-- קוד auth חזר ל-`window.location.origin` — commit `16cd6ff`
-- Supabase Site URL תוקן מ-`localhost:5173` ל-`https://calculator-ashen-delta-32.vercel.app`
-- `https://calculator-ashen-delta-32.vercel.app/**` + `https://calculator-git-develop-*/**` נוספו ל-Redirect URLs
-- **branch alias fix**: אחרי rename, Vercel לא עדכן אוטומטית את `calculator-git-develop-*`. תוקן ע"י `npx vercel alias set <new-deploy> calculator-git-develop-*` — commit `2b81399` (empty commit to trigger build). אם זה קורה שוב בעתיד: הרץ `npx vercel ls` → מצא ה-URL החדש → `npx vercel alias set <url> calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
-- אומת Playwright: bundle `DxGRTa4c` מוגש מ-branch URL עם eligibility+recruit ✅
-- לקח: שם פרויקט Vercel לא ניתן לשינוי דרך dashboard — משתמשים ב-`npx vercel project rename` בלבד
+- `/recruit` הציג `div#root` ריק לחלוטין — אין תוכן React, אין שגיאות קונסול
+- **שורש 1**: catch-all בתוך ה-nested Routes היה `path="/recruit/*"` — React Router v7 לא תופס `/recruit` ללא trailing slash בנתיב מוחלט. תוקן ל-`path="*"` (יחסי). commit `1ec4a4b`
+- **שורש 2**: אחרי redirect ל-`/recruit/login`, כל 14 ה-routes בתוך `<Routes>` היו עם paths מוחלטים (`/recruit/login` וכו') — ב-nested Routes של React Router v7 זה לא עובד. תוקן: כל הנתיבים הפכו ליחסיים (`login`, `home`, `interviews` וכו'). commit `721e0fb`
+- **שורש 3**: `<img src="/icon.svg">` ב-Layout ו-LoginPage של SmartItur — LIBA אין `icon.svg` בתיקיית `public`, רק `favicon.svg`. הוסף `digitek-platform/public/icon.svg` (עותק של favicon.svg). commit `5514a64`
+- **GitHub Action** לעדכון branch alias אוטומטי (`vercel-branch-alias.yml`) — נוצר commit `2537de4`. **ממתין ל-`VERCEL_TOKEN` ב-GitHub secrets** כדי להפעיל אוטומטית
+- **אומת Playwright**: `/recruit` → redirect ל-`/recruit/login` ✅; `/recruit/login` → טופס SmartItur ✅; 0 שגיאות JS
 
 ### נותר לתומר
+- [ ] **הוספת VERCEL_TOKEN ב-GitHub secrets**: `github.com/tomersananes10-spec/calculator/settings/secrets/actions` → "New repository secret" → שם: `VERCEL_TOKEN`, ערך: מ-`vercel.com/account/tokens`
 - [ ] **QA ידני**: כניסה עם Google + שכחתי סיסמה על `https://calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
 - [ ] QA ידני `/eligibility` + `/recruit` ב-preview (login → ניווט → בדיקת PDF)
 - [ ] מחיקת coe-hub ב-Supabase dashboard (לאחר QA)
