@@ -56,9 +56,25 @@ export function EligibilityDashboard() {
 
   return (
     <div className={s.page}>
+      <div className={s.devBanner}>
+        <span className={s.devBadge}>בפיתוח</span>
+        <span className={s.devText}>המודול בשלבי פיתוח ועדיין אינו מגובש במלואו — ייתכנו שינויים</span>
+      </div>
+
       <div className={s.headerLabel}>סקירה כללית</div>
       <h1 className={s.title}>מנוע בדיקת זכאות</h1>
       <p className={s.subtitle}>בדיקות תנאי סף לתפקידי ליבה טכנולוגיים</p>
+
+      <div className={s.aiPlanCard}>
+        <div className={s.aiPlanIcon}>🤖</div>
+        <div>
+          <div className={s.aiPlanTitle}>בקרוב — מנוע AI לסיווג קורות חיים</div>
+          <div className={s.aiPlanText}>
+            כאן ייבנה מנוע AI שיסווג קורות חיים אוטומטית לפי דרישות התפקיד —
+            חילוץ ניסיון, השכלה וכישורים, התאמה לתנאי הסף, וניקוד מועמדים חכם.
+          </div>
+        </div>
+      </div>
 
       <div className={s.statsGrid}>
         <div className={s.statCard}>
