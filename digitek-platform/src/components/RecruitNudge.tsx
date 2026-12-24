@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import styles from './RecruitNudge.module.css'
+
+type NudgeState = 'unset' | 'dismissed' | 'clicked'
+
+const STORAGE_KEY = 'liba:recruitNudge'
+const SHOW_DELAY_MS = 1500
+
+function readState(): NudgeState {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY)
+    if (v === 'dismissed' || v === 'clicked') return v
+  } catch { /* localStorage blocked — treat as unset */ }
+  return 'unset'
+}
+
+interface Props {
+  /** which module surfaced the nudge — reserved for future per-source copy/analytics */
+  source: 'takam' | 'aiml' | 'brief'
+}
+
+export function RecruitNudge(_props: Props) {
+  const navigate = useNavigate()
+  const [state, setState] = useState<NudgeState>(readState)
+  const [showToast, setShowToast] = useState(false)
+
+  useEffect(() => {
+    if (state !== 'unset') return
+    const t = setTimeout(() => setShowToast(true), SHOW_DELAY_MS)
+    return () => clearTimeout(t)
+  }, [state])
+
+  function persist(v: NudgeState) {
+    try { localStorage.setItem(STORAGE_KEY, v) } catch { /* ignore */ }
+    setState(v)
+  }
+
+  function goToRecruit() {
+    persist('clicked')
+    navigate('/recruit')
+  }
+
+  if (state === 'clicked') return null
+
+  if (state === 'dismissed') {
+    return (
+      <div className={styles.gentle} onClick={() => navigate('/recruit')} role="button" tabIndex={0}>
+        <span>💡</span>
+        <div>עדיין אפשר להיעזר ב<b>מודול הגיוס שלנו</b> ולחסוך זמן ←</div>
+      </div>
+    )
+  }
+
+  // state === 'unset'
+  if (!showToast) return null
+
+  return (
+    <div className={styles.toast}>
+      <button className={styles.closeX} onClick={() => persist('dismissed')} aria-label="סגור">×</button>
+      <div className={styles.head}>
+        <div className={styles.recIcon}>🎯</div>
+        <div>
+          <div className={styles.nTitle}>נמשיך לגיוס?</div>
+          <div className={styles.nText}>
+            מודול <b>SmartItur</b> יעזור לגייס את האנשים לפרויקט שהגדרת — סינון מועמדים חכם, השוואה וניהול תהליך.
+          </div>
+        </div>
+      </div>
+      <div className={styles.nActions}>
+        <button className={styles.btnPrimary} onClick={goToRecruit}>למודול הגיוס →</button>
+        <button className={styles.btnGhost} onClick={() => persist('dismissed')}>מאוחר יותר</button>
+      </div>
+    </div>
+  )
+}

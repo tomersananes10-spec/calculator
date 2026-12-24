@@ -1,0 +1,123 @@
+/* Recruit module accent (SmartItur) — local, not theme vars */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1200;
+  width: 360px;
+  max-width: 88vw;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+  animation: nudgeSlideUp 0.4s ease;
+}
+
+@keyframes nudgeSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.recIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+}
+
+.nTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.nText {
+  font-size: 13.5px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.nText b { color: var(--navy); }
+
+.nActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btnPrimary {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+  font-family: inherit;
+}
+
+.btnGhost {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text2);
+  font-family: inherit;
+}
+
+.closeX {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text3);
+}
+
+/* gentle inline link (after dismiss) */
+.gentle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px dashed #ec4899;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.gentle b { color: #ec4899; font-weight: 700; }
+
+@media (max-width: 560px) {
+  .toast {
+    left: 3vw;
+    right: 3vw;
+    width: auto;
+    max-width: none;
+  }
+  .nActions { flex-direction: column; }
+  .btnPrimary, .btnGhost { width: 100%; }
+}
