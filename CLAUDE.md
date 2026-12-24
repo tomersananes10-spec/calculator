@@ -366,18 +366,20 @@ CLAUDE_CODE_TOMER/
 ## 10. שיחה אחרונה
 
 > **תאריך**: 24.12.2026
-> **נושא**: fix(infra): שחזור URL יומי — Vercel rename חזרה ל-calculator + Supabase auth
+> **נושא**: fix(infra): שחזור URL — rename, Supabase auth, branch alias ידני
 
 ### מה קרה
-- פרויקט Vercel שונה מ-`liba` בחזרה ל-`calculator` דרך `npx vercel project rename liba calculator` — ה-URL `calculator-git-develop-tomersananes10-3173s-projects.vercel.app` חי מחדש
-- קוד auth (`useAuth.ts` + `Login.tsx`) חזר ל-`window.location.origin` — commit `16cd6ff`
+- פרויקט Vercel שונה מ-`liba` בחזרה ל-`calculator` דרך `npx vercel project rename liba calculator`
+- קוד auth חזר ל-`window.location.origin` — commit `16cd6ff`
 - Supabase Site URL תוקן מ-`localhost:5173` ל-`https://calculator-ashen-delta-32.vercel.app`
-- `https://calculator-ashen-delta-32.vercel.app/**` נוסף ל-Redirect URLs
-- לקח: שם פרויקט Vercel לא ניתן לשינוי דרך dashboard (נראה כאילו נשמר אבל לא עובד) — משתמשים ב-`npx vercel project rename` בלבד
+- `https://calculator-ashen-delta-32.vercel.app/**` + `https://calculator-git-develop-*/**` נוספו ל-Redirect URLs
+- **branch alias fix**: אחרי rename, Vercel לא עדכן אוטומטית את `calculator-git-develop-*`. תוקן ע"י `npx vercel alias set <new-deploy> calculator-git-develop-*` — commit `2b81399` (empty commit to trigger build). אם זה קורה שוב בעתיד: הרץ `npx vercel ls` → מצא ה-URL החדש → `npx vercel alias set <url> calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
+- אומת Playwright: bundle `DxGRTa4c` מוגש מ-branch URL עם eligibility+recruit ✅
+- לקח: שם פרויקט Vercel לא ניתן לשינוי דרך dashboard — משתמשים ב-`npx vercel project rename` בלבד
 
 ### נותר לתומר
-- [ ] **QA**: בדוק כניסה עם Google + שכחתי סיסמה על `https://calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
-- [ ] QA ידני `/eligibility` + `/recruit` ב-preview
+- [ ] **QA ידני**: כניסה עם Google + שכחתי סיסמה על `https://calculator-git-develop-tomersananes10-3173s-projects.vercel.app`
+- [ ] QA ידני `/eligibility` + `/recruit` ב-preview (login → ניווט → בדיקת PDF)
 - [ ] מחיקת coe-hub ב-Supabase dashboard (לאחר QA)
 - [ ] deprecation של coe-recruit-sigma / eligibility-engine-sigma ב-Vercel
 
