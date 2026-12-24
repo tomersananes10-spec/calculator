@@ -4,6 +4,7 @@ import type { useCalculationHistory } from './useCalculationHistory'
 import { LEVEL_LABELS, HOURS_PER_MONTH } from './data'
 import { calcTotalCost, fmtCurrency } from './calc'
 import { ShareDialog } from './ShareDialog'
+import { RecruitNudge } from '../../components/RecruitNudge'
 import s from './TakamCalculator.module.css'
 
 interface Props {
@@ -305,6 +306,8 @@ export function Step4Results({ state, dispatch, history, onSave, saving, saveMsg
         }}
         formatCurrency={fmtCurrency}
       />
+
+      <RecruitNudge source="takam" />
     </div>
   )
 }

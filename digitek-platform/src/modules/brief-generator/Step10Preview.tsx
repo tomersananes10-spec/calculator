@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { renderAsync } from 'docx-preview'
 import type { WizardState } from './types'
 import { generateBriefBlob, exportBriefToWord } from './wordExport'
+import { RecruitNudge } from '../../components/RecruitNudge'
 import styles from './BriefWizard.module.css'
 
 interface Props {
@@ -64,6 +65,8 @@ export default function Step10Preview({ state, onBack, onSubmit, saving }: Props
         {loading && <div className={styles.previewLoading}>טוען תצוגה מקדימה...</div>}
         <div ref={containerRef} />
       </div>
+
+      <RecruitNudge source="brief" />
     </div>
   )
 }

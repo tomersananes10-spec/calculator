@@ -5,6 +5,7 @@ import { AIML_ITEMS, AIML_SIZE_LABELS } from './data'
 import { AIML_SIZES, computeBreakdown, fmtCurrency, countSelected } from './calc'
 import s from '../takam-calculator/TakamCalculator.module.css'
 import aiml from './AimlCalculator.module.css'
+import { RecruitNudge } from '../../components/RecruitNudge'
 
 interface Props {
   state: AimlState
@@ -309,6 +310,8 @@ export function Step4AimlResults({ state, dispatch }: Props) {
         </div>
       </div>
     </div>
+
+    <RecruitNudge source="aiml" />
     </div>
   )
 }
