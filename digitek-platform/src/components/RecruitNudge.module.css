@@ -93,23 +93,58 @@
   color: var(--text3);
 }
 
-/* gentle inline link (after dismiss) */
-.gentle {
+/* "didn't choose" fallback — subtle WhatsApp-unread-style floating reminder */
+.waReminder {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1150;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 10px;
   background: var(--surface);
-  border: 1px dashed #ec4899;
-  border-radius: var(--radius);
-  padding: 12px 16px;
-  font-size: 13px;
-  color: var(--text2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 15px 8px 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
   cursor: pointer;
+  font-family: Heebo, sans-serif;
+  animation: nudgeSlideUp 0.4s ease;
+  transition: box-shadow 0.15s;
 }
+.waReminder:hover { box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28); }
 
-.gentle b { color: #ec4899; font-weight: 700; }
+.waIcon {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.waDot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+  animation: recPulseN 1.6s infinite;
+}
+@keyframes recPulseN {
+  0%   { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+.waTx { display: flex; flex-direction: column; line-height: 1.25; }
+.waTx b { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.waTx span { font-size: 11.5px; color: var(--text3); }
 
 @media (max-width: 560px) {
   .toast {
@@ -120,4 +155,5 @@
   }
   .nActions { flex-direction: column; }
   .btnPrimary, .btnGhost { width: 100%; }
+  .waReminder { bottom: 14px; left: 14px; }
 }

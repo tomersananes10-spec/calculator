@@ -44,10 +44,14 @@ export function RecruitNudge(_props: Props) {
   if (state === 'clicked') return null
 
   if (state === 'dismissed') {
+    // "didn't choose" → subtle, WhatsApp-unread-style floating reminder (persists)
     return (
-      <div className={styles.gentle} onClick={() => navigate('/recruit')} role="button" tabIndex={0}>
-        <span>💡</span>
-        <div>עדיין אפשר להיעזר ב<b>מודול הגיוס שלנו</b> ולחסוך זמן ←</div>
+      <div className={styles.waReminder} onClick={() => navigate('/recruit')} role="button" tabIndex={0} title="המשך למודול הגיוס">
+        <div className={styles.waIcon}>🎯<span className={styles.waDot} /></div>
+        <div className={styles.waTx}>
+          <b>מודול הגיוס מחכה</b>
+          <span>המשך לגייס לפרויקט שהגדרת ←</span>
+        </div>
       </div>
     )
   }
