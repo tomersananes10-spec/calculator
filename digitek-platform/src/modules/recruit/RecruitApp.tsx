@@ -34,21 +34,24 @@ function Layout({ children }: { children: React.ReactNode }) {
   // מסכים גלובליים (בית/ניהול/פרופיל) — לא שייכים לגיוס, ולכן ללא טאבי מודולים
   const globalScreens = ['/recruit/home', '/recruit/admin', '/recruit/profile'];
   const isGlobal = globalScreens.includes(loc.pathname);
-  const tabs = [
-    { path: '/recruit/home', label: '🏠 בית', roles: ['admin', 'viewer'] as RecruitRole[] },
-    ...(isGlobal ? [] : [
-      { path: '/recruit/candidates', label: '👤 מועמדים וקו"ח', roles: ['admin'] as RecruitRole[] },
-      ...pipeline.map(p => ({ path: p.path, label: p.label, roles: p.roles })),
-      { path: '/recruit/stages', label: '🧱 עורך שלבים', roles: ['admin'] as RecruitRole[] },
-    ]),
+  // "בית" הוסר — הלוגו הוא הבית (רשימת הגיוסים). טאבי השלבים רק בתוך גיוס.
+  const tabs = isGlobal ? [] : [
+    { path: '/recruit/candidates', label: '👤 מועמדים וקו"ח', roles: ['admin'] as RecruitRole[] },
+    ...pipeline.map(p => ({ path: p.path, label: p.label, roles: p.roles })),
+    { path: '/recruit/stages', label: '🧱 עורך שלבים', roles: ['admin'] as RecruitRole[] },
   ].filter(t => t.roles.includes(role));
+  const inTender = !isGlobal && !!tender;
   return (
     <div className="appShell">
       <header className="topbar">
-        <div className="brand">
-          <button className="backToLiba" onClick={() => nav('/')} title="חזרה לליבה">⬅ לליבה</button>
+        <button className="backToLiba" onClick={() => nav('/')} title="חזרה לליבה">⬅ לליבה</button>
+        <div className="brand" onClick={() => nav('/recruit/home')} title="בית — רשימת הגיוסים" role="button">
           <img src="/icon.svg" alt="" className="brandLogo" />
-          <div className="brandText"><span className="brandName">SmartItur</span><small>גיוס חכם</small></div>
+          {inTender ? (
+            <span className="tenderChip">📋 {tender!.role_title || tender!.title}</span>
+          ) : (
+            <div className="brandText"><span className="brandName">SmartItur</span><small>גיוס חכם</small></div>
+          )}
         </div>
         <nav className="navTabs">
           {tabs.map(t => (
