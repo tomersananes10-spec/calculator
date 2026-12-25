@@ -96,7 +96,7 @@
 /* "didn't choose" fallback — subtle WhatsApp-unread-style floating reminder */
 .waReminder {
   position: fixed;
-  bottom: 20px;
+  bottom: 132px; /* sits above the module FABs (autofill bottom:24, advisor bottom:80) */
   left: 20px;
   z-index: 1150;
   display: flex;
@@ -155,5 +155,5 @@
   }
   .nActions { flex-direction: column; }
   .btnPrimary, .btnGhost { width: 100%; }
-  .waReminder { bottom: 14px; left: 14px; }
+  .waReminder { bottom: 128px; left: 14px; }
 }

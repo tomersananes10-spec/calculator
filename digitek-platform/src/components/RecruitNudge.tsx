@@ -41,10 +41,10 @@ export function RecruitNudge(_props: Props) {
     navigate('/recruit')
   }
 
-  if (state === 'clicked') return null
-
-  if (state === 'dismissed') {
-    // "didn't choose" → subtle, WhatsApp-unread-style floating reminder (persists)
+  // After the one-time toast was seen (dismissed OR already visited recruit),
+  // keep a subtle WhatsApp-unread-style reminder on every results screen —
+  // fresh or saved — so the recruit entry is always one click away.
+  if (state === 'dismissed' || state === 'clicked') {
     return (
       <div className={styles.waReminder} onClick={() => navigate('/recruit')} role="button" tabIndex={0} title="המשך למודול הגיוס">
         <div className={styles.waIcon}>🎯<span className={styles.waDot} /></div>
