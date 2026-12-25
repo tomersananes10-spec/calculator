@@ -21,7 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans', beta: true },
   { href: '/tenders',    label: 'מורשי חתימה', icon: '✅', badgeKey: 'tenders' },
   { href: '/eligibility', label: 'בדיקת זכאות', icon: '🔍', beta: true },
-  { href: '/recruit', label: 'SmartItur — גיוס', icon: '🎯' },
+  // מודול הגיוס (SmartItur) הוסר מהתפריט — מגיעים אליו קונטקסטואלית אחרי בריף/מחשבון (RecruitNudge)
   { href: '/expertise',  label: 'אשכולות והתמחויות', icon: '🧩' },
   { href: '/layer5',     label: 'רובד 5',      icon: '⚖️' },
   { href: '/suppliers',  label: 'ספקים זוכים דיגיטק', icon: '🏢' },

@@ -46,6 +46,7 @@ function Layout({ children }: { children: React.ReactNode }) {
     <div className="appShell">
       <header className="topbar">
         <div className="brand">
+          <button className="backToLiba" onClick={() => nav('/')} title="חזרה לליבה">⬅ לליבה</button>
           <img src="/icon.svg" alt="" className="brandLogo" />
           <div className="brandText"><span className="brandName">SmartItur</span><small>גיוס חכם</small></div>
         </div>
