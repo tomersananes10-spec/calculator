@@ -66,7 +66,7 @@ export default function Step10Preview({ state, onBack, onSubmit, saving }: Props
         <div ref={containerRef} />
       </div>
 
-      <RecruitNudge source="brief" />
+      <RecruitNudge source="brief" prefill={{ title: state.identification.projectName, ministry: state.identification.ministry }} />
     </div>
   )
 }

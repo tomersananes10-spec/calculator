@@ -307,7 +307,15 @@ export function Step4Results({ state, dispatch, history, onSave, saving, saveMsg
         formatCurrency={fmtCurrency}
       />
 
-      <RecruitNudge source="takam" />
+      <RecruitNudge
+        source="takam"
+        prefill={{
+          title: state.mix.length === 1
+            ? (state.rolesData.find(r => r.id === state.mix[0].id)?.name || state.project.name)
+            : state.project.name,
+          ministry: state.project.ministry,
+        }}
+      />
     </div>
   )
 }

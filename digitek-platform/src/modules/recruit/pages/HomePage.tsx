@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
@@ -24,6 +24,21 @@ export default function HomePage() {
   const [counts, setCounts] = useState<Record<string, TenderCounts>>({});
   const [customByTender, setCustomByTender] = useState<Record<string, CustomStage[]>>({});
   const [wizOpen, setWizOpen] = useState(false);
+  const [prefill, setPrefill] = useState<{ role: string; ministry: string } | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Ecosystem deep-link: arriving from calc/brief with ?new=1 opens the "new tender"
+  // wizard pre-filled with what we already know (role title + ministry hint).
+  useEffect(() => {
+    if (searchParams.get('new') === '1' && isAdmin) {
+      setPrefill({ role: searchParams.get('title') ?? '', ministry: searchParams.get('ministry') ?? '' });
+      setWizOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('new'); next.delete('title'); next.delete('ministry');
+      setSearchParams(next, { replace: true }); // so a refresh doesn't re-open
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancel = false;
@@ -157,19 +172,19 @@ export default function HomePage() {
         </div>
       </div>
 
-      {wizOpen && <NewTenderWizard onClose={() => setWizOpen(false)} />}
+      {wizOpen && <NewTenderWizard onClose={() => { setWizOpen(false); setPrefill(null); }} initialRole={prefill?.role} initialMinistry={prefill?.ministry} />}
     </div>
   );
 }
 
-function NewTenderWizard({ onClose }: { onClose: () => void }) {
+function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: () => void; initialRole?: string; initialMinistry?: string }) {
   const data = useData();
   const { profile } = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
   const [number, setNumber] = useState('');
-  const [roleTitle, setRoleTitle] = useState('');
+  const [roleTitle, setRoleTitle] = useState(initialRole ?? '');
   const [openedAt, setOpenedAt] = useState(() => new Date().toISOString().slice(0, 10));
   const [managerId, setManagerId] = useState(() => data.users.find(u => u.user_id && u.email === profile?.email)?.id ?? data.users[0]?.id ?? '');
   const [hasCvs, setHasCvs] = useState(true);
@@ -256,6 +271,7 @@ function NewTenderWizard({ onClose }: { onClose: () => void }) {
             <input value={number} onChange={e => setNumber(e.target.value)} placeholder="לדוגמה: מכרז 52-2026" />
             <label>שם התפקיד</label>
             <input value={roleTitle} onChange={e => setRoleTitle(e.target.value)} placeholder="לדוגמה: מנהל/ת מוצר דאטה" />
+            {initialMinistry && <div className="hpSub" style={{ marginTop: 4 }}>↳ מתוך הפרויקט ב{initialMinistry} (מולא אוטומטית — ניתן לעריכה)</div>}
             <label>תאריך פתיחה</label>
             <input type="date" value={openedAt} onChange={e => setOpenedAt(e.target.value)} />
             <div className="hpBtns">

@@ -18,9 +18,21 @@ function readState(): NudgeState {
 interface Props {
   /** which module surfaced the nudge — reserved for future per-source copy/analytics */
   source: 'takam' | 'aiml' | 'brief'
+  /** context carried into the recruit "new tender" form (ecosystem deep-link pre-fill) */
+  prefill?: { title?: string; ministry?: string }
 }
 
-export function RecruitNudge(_props: Props) {
+/** Build the recruit destination — with deep-link pre-fill params when we have context. */
+function recruitUrl(prefill?: Props['prefill']) {
+  const title = prefill?.title?.trim()
+  if (!title) return '/recruit'
+  const p = new URLSearchParams({ new: '1', title })
+  const ministry = prefill?.ministry?.trim()
+  if (ministry) p.set('ministry', ministry)
+  return `/recruit/home?${p.toString()}`
+}
+
+export function RecruitNudge({ prefill }: Props) {
   const navigate = useNavigate()
   const [state, setState] = useState<NudgeState>(readState)
   const [showToast, setShowToast] = useState(false)
@@ -38,7 +50,7 @@ export function RecruitNudge(_props: Props) {
 
   function goToRecruit() {
     persist('clicked')
-    navigate('/recruit')
+    navigate(recruitUrl(prefill))
   }
 
   // After the one-time toast was seen (dismissed OR already visited recruit),
@@ -46,7 +58,7 @@ export function RecruitNudge(_props: Props) {
   // fresh or saved — so the recruit entry is always one click away.
   if (state === 'dismissed' || state === 'clicked') {
     return (
-      <div className={styles.waReminder} onClick={() => navigate('/recruit')} role="button" tabIndex={0} title="המשך למודול הגיוס">
+      <div className={styles.waReminder} onClick={() => navigate(recruitUrl(prefill))} role="button" tabIndex={0} title="המשך למודול הגיוס">
         <div className={styles.waIcon}>🎯<span className={styles.waDot} /></div>
         <div className={styles.waTx}>
           <b>מודול הגיוס מחכה</b>
