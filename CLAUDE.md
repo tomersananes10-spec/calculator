@@ -377,6 +377,31 @@ CLAUDE_CODE_TOMER/
 
 ## 10. שיחה אחרונה
 
+> **תאריך**: 26.12.2026
+> **נושא**: טאב "מסמכים" בפאנל הניהול + 2 תיקוני אבטחה (RLS admin-only + הסלמת הרשאות)
+
+### מה קרה (הכל חי על develop + DB)
+1. **טאב "מסמכים" 📄 חדש ב-`/admin`** (ליד "תמיכה", בחירת המשתמש: טאב נפרד) — המרה של `public/docs-hub.html` (מרכז מסמכים, 5 מסמכי מכירה/תכנון) לרכיב React תקני [DocsHub.tsx](digitek-platform/src/modules/admin/components/DocsHub.tsx) + CSS מודול. אומת Playwright דסקטופ+מובייל. `a3d0257`.
+2. **fix(security) #1 — קישורים → DB עם RLS admin-only**: הקישורים היו קשיחים ב-bundle (גייט isAdmin מסתיר UI בלבד) + `docs-hub.html` חשוף ציבורית. [migration 055](digitek-platform/supabase/migrations/055_admin_documents.sql) — טבלה `admin_documents` + RLS `SELECT` ל-`is_admin` בלבד, hook [useAdminDocuments](digitek-platform/src/modules/admin/hooks/useAdminDocuments.ts) שולף ב-runtime; הקובץ הציבורי נמחק. `fd44f32`.
+3. **fix(security) #2 — הסלמת הרשאות (HIGH)**: התגלה ש-`profiles` נתן GRANT כללי ברמת-טבלה ל-anon+authenticated על **כל** העמודות כולל `is_admin`, ו-policy "update own" ללא WITH CHECK → כל משתמש מחובר יכל `SET is_admin=true` ולהפוך לאדמין-על. [migration 056](digitek-platform/supabase/migrations/056_profiles_lock_is_admin.sql) — REVOKE טבלתי + GRANT עמודתי בטוח (ללא `is_admin`). Audit: רק הבעלים היה admin. `a469db6`.
+
+### אימות
+- ✅ המשתמש ראה חי ב-preview את הטאב טוען 5 כרטיסים מה-DB (ה-RLS עבר כי הוא admin).
+- ✅ SQL: אפס grant כתיבה על `is_admin`; העמודות הבטוחות נשמרו; GRANT טבלתי הוסר. החלפת אדמין עדיין דרך `admin_update_profile()` (SECURITY DEFINER).
+
+### לקח מרכזי
+- **RLS שנשען על `profiles.is_admin` בטוח רק אם העמודה בלתי-כתיבה ללקוח**. לבדוק תמיד `role_table_grants` (grant טבלתי) **וגם** `column_privileges` — REVOKE עמודתי הוא no-op מול grant טבלתי.
+
+### נותר / follow-up
+- [ ] **ל-claude.ai**: unshare/פרסום מחדש של 4 ה-artifacts (ERD/מיגרציה/אבטחה/GCP) — היו ציבוריים — + עדכון ה-URLs בטבלה `admin_documents` (אני אכין UPDATE).
+- [ ] QA ידני preview לשאר המודולים (מהסשן הקודם).
+- [ ] **merge develop→main** — פרודקשן עדיין מאחור.
+- [ ] מחיקת coe-hub ב-Supabase · deprecation של coe-recruit-sigma / eligibility-engine-sigma.
+
+---
+
+## (היסטוריית שיחה קודמת — 25.12.2026)
+
 > **תאריך**: 25.12.2026
 > **נושא**: סשן ארוך — eligibility BETA, עיצוב, גיוס קונטקסטואלי מלא, תיקון perf, pre-fill אקו-סיסטם
 
@@ -394,13 +419,6 @@ CLAUDE_CODE_TOMER/
 - **לפני אישור פיצ'ר UI — תמיד מוקאפים**.
 - **אל תשאל שאלה שכבר הוחלטה** — לבדוק ב-CLAUDE.md/spec קודם.
 - **GoTrueClient יחיד**: מודולי-סכמה (recruit/eligibility) = Proxy מעל ה-client הראשי, לא `createClient` חדש.
-
-### נותר / follow-up
-- [ ] **QA ידני ב-preview** (דורש login): (א) flow ה-pre-fill — חישוב → "למודול הגיוס" → אשף ממולא; (ב) טופבר הגיוס + "לליבה" + chip; (ג) בועת התזכורת בחישוב שמור; (ד) מעברים מהירים (perf).
-- [ ] **הרחבת ecosystem**: מילוי אוטומטי של דרישות הסף (keywords) מהתפקיד בטופס הגיוס.
-- [ ] VERCEL_TOKEN ב-GitHub secrets (עדכון אוטומטי של ה-alias).
-- [ ] מחיקת coe-hub ב-Supabase · deprecation של coe-recruit-sigma / eligibility-engine-sigma.
-- [ ] **merge develop→main** — פרודקשן עדיין מאחור.
 
 ---
 
