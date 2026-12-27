@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפ — שלבים מוצעים + עריכת שם (ויזרד גיוס)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2563eb; --primary-dark:#1e40af; --primary-bg:#eff6ff;
+    --navy:#0f2547; --text:#1e293b; --text2:#64748b; --bg:#f4f6fa;
+    --surface:#fff; --border:#e2e8f0; --border2:#cbd5e1;
+    --green:#16a34a; --green-bg:#f0fdf4; --red:#dc2626; --red-bg:#fef2f2;
+    --amber:#d97706; --amber-bg:#fffbeb; --purple:#7c3aed; --purple-bg:#f5f3ff;
+    --pink:#db2777; --pink-bg:#fdf2f8;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px}
+  .galleryHead{max-width:1200px;margin:0 auto 20px;text-align:center}
+  .galleryHead h1{font-size:26px;margin:0 0 6px}
+  .galleryHead p{color:var(--text2);margin:0;font-size:15px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin:18px 0 26px;flex-wrap:wrap}
+  .tab{padding:9px 20px;border-radius:999px;border:1.5px solid var(--border2);background:#fff;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--text2)}
+  .tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .stage{display:none;max-width:560px;margin:0 auto}
+  .stage.on{display:block}
+  .vTitle{text-align:center;font-weight:700;color:var(--primary);margin:0 0 4px}
+  .vSub{text-align:center;color:var(--text2);font-size:13px;margin:0 0 18px}
+  /* wizard card shell */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(15,37,71,.06)}
+  .card h2{margin:0 0 4px;font-size:21px;text-align:right}
+  .cardSub{color:var(--text2);font-size:13px;margin:0 0 18px;text-align:right}
+  .steps{display:flex;align-items:center;gap:6px;justify-content:center;margin-bottom:22px;font-size:12px;color:var(--text2)}
+  .dot{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:12px}
+  .dot.cur{background:var(--primary)} .dot.pend{background:var(--border2)}
+  .seg{width:26px;height:2px;background:var(--border2)}
+  .btnrow{display:flex;gap:10px;margin-top:20px}
+  .btn{flex:1;padding:12px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.ghost{flex:0 0 auto;background:#fff;border:1px solid var(--border2);color:var(--text)}
+  .addBtn{width:100%;padding:11px;border-radius:10px;border:1.5px dashed var(--border2);background:#fff;color:var(--primary);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:10px}
+  .addBtn:hover{background:var(--primary-bg)}
+  .hint{font-size:12px;color:var(--text2);margin:14px 0 0;display:flex;gap:6px;align-items:flex-start}
+  .err{color:var(--red);font-size:12.5px;margin-top:8px}
+
+  /* ---------- A: רשימה שקטה ---------- */
+  .aRow{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:9px;background:#fff}
+  .aRow .ic{font-size:17px}
+  .aName{flex:1;font-weight:600;font-size:15px;display:flex;align-items:center;gap:7px}
+  .aName .pencil{opacity:0;cursor:pointer;color:var(--text2);font-size:13px;transition:.15s}
+  .aRow:hover .pencil{opacity:1}
+  .aName input{font-family:inherit;font-size:15px;font-weight:600;border:1.5px solid var(--primary);border-radius:7px;padding:4px 8px;width:100%}
+  .wInput{width:62px;text-align:center;font-family:inherit;font-weight:700;font-size:15px;border:1px solid var(--border2);border-radius:8px;padding:7px 4px}
+  .wUnit{color:var(--text2);font-size:12px}
+  .trash{cursor:pointer;color:var(--text2);font-size:14px;opacity:.6}
+  .trash:hover{color:var(--red);opacity:1}
+  .sumline{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+  .sumline b{color:var(--text)}
+  .sumline.bad b{color:var(--red)}
+
+  /* ---------- B: כרטיסים ---------- */
+  .bGrid{display:flex;flex-direction:column;gap:11px}
+  .bCard{border:1px solid var(--border);border-radius:13px;padding:14px;background:#fff;position:relative}
+  .bCard .top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .bCard .bic{width:34px;height:34px;border-radius:9px;background:var(--primary-bg);display:grid;place-items:center;font-size:17px}
+  .bCard .bname{flex:1;font-weight:700;font-size:16px;cursor:text;border-bottom:1.5px dashed transparent;padding-bottom:1px}
+  .bCard .bname:hover{border-bottom-color:var(--border2)}
+  .bCard .bname input{font-family:inherit;font-size:16px;font-weight:700;border:none;border-bottom:1.5px solid var(--primary);outline:none;width:100%;background:transparent}
+  .bCard .x{cursor:pointer;color:var(--text2);font-size:15px}
+  .bCard .x:hover{color:var(--red)}
+  .bWeight{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+  .bWeight input[type=range]{flex:1;accent-color:var(--primary)}
+  .bWeight .val{font-weight:700;color:var(--text);min-width:40px;text-align:left}
+  .bAdd{border:1.5px dashed var(--border2);border-radius:13px;padding:14px;text-align:center;color:var(--primary);font-weight:600;cursor:pointer;background:#fff}
+  .bAdd:hover{background:var(--primary-bg)}
+
+  /* ---------- C: הצעה מודגשת ---------- */
+  .cBanner{background:var(--primary-bg);border:1px solid #bfdbfe;border-radius:12px;padding:13px 15px;font-size:13.5px;color:var(--primary-dark);margin-bottom:16px;line-height:1.6}
+  .cBanner b{color:var(--navy)}
+  .cRow{display:flex;align-items:center;gap:11px;padding:12px;border-radius:11px;margin-bottom:8px;border:1px solid var(--border);transition:.15s}
+  .cRow.off{opacity:.5;background:#f8fafc}
+  .cRow.off .cRight{visibility:hidden}
+  .toggle{width:40px;height:23px;border-radius:999px;background:var(--border2);position:relative;cursor:pointer;flex:0 0 auto;transition:.2s}
+  .toggle.on{background:var(--green)}
+  .toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2.5px;right:2.5px;transition:.2s}
+  .toggle.on::after{right:19px}
+  .cName{flex:1;font-weight:600;font-size:15px;display:flex;align-items:center;gap:7px}
+  .cName .pencil{cursor:pointer;color:var(--text2);font-size:12px;opacity:.6}
+  .cName .pencil:hover{opacity:1;color:var(--primary)}
+  .cName input{font-family:inherit;font-size:15px;font-weight:600;border:1.5px solid var(--primary);border-radius:7px;padding:4px 8px;width:100%}
+  .cRight{display:flex;align-items:center;gap:6px}
+  .cProposed{font-size:11px;color:var(--purple);background:var(--purple-bg);padding:2px 8px;border-radius:999px;font-weight:600}
+  .note{font-size:12px;color:var(--text2);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="galleryHead">
+  <h1>שלבים מוצעים + עריכת שם — שלב 4 בוויזרד הגיוס</h1>
+  <p>3 וריאציות של גישה 1 (עריכה inline במסך המשקולות). עברו ביניהן ובחרו סגנון · הכל פונקציונלי — נסו לערוך שם ✎ ולהוסיף/להסיר</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="show('A',this)">A · רשימה שקטה</button>
+  <button class="tab" onclick="show('B',this)">B · כרטיסים</button>
+  <button class="tab" onclick="show('C',this)">C · הצעה מודגשת</button>
+</div>
+
+<!-- ============ A ============ -->
+<div class="stage on" id="A">
+  <div class="vTitle">וריאציה A — רשימה שקטה</div>
+  <div class="vSub">הכי קרוב למסך הקיים. עפרון מופיע ב-hover על השם, משקל ליד, הוספה/הסרה מינימלית.</div>
+  <div class="card">
+    <div class="steps"><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot cur">4</span></div>
+    <h2>שלבי הגיוס והמשקולות</h2>
+    <div class="cardSub">אלה השלבים המוצעים — שנו שם, הוסיפו או הסירו, וקבעו משקל בציון הסופי</div>
+    <div id="aList"></div>
+    <button class="addBtn" onclick="aAdd()">＋ הוסף שלב</button>
+    <div class="sumline" id="aSum"><span>סכום משקולות</span><b>100%</b></div>
+    <div class="hint">💡 העריכה זמינה גם אחר כך, ב"עורך השלבים", אם תרצו להוסיף או לשנות.</div>
+    <div class="btnrow"><button class="btn">🚀 פתח את הגיוס</button><button class="btn ghost">→ חזרה</button></div>
+  </div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="stage" id="B">
+  <div class="vTitle">וריאציה B — כרטיסים</div>
+  <div class="vSub">כל שלב כרטיס. שם גדול (לחיצה = עריכה), משקל בסרגל נגרר. ויזואלי ונדיב יותר.</div>
+  <div class="card">
+    <div class="steps"><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot cur">4</span></div>
+    <h2>שלבי הגיוס והמשקולות</h2>
+    <div class="cardSub">לחצו על שם שלב כדי לשנותו · גררו את המשקל</div>
+    <div class="bGrid" id="bList"></div>
+    <div class="bAdd" onclick="bAdd()" style="margin-top:11px">＋ הוסף שלב</div>
+    <div class="sumline" id="bSum"><span>סכום משקולות</span><b>100%</b></div>
+    <div class="btnrow"><button class="btn">🚀 פתח את הגיוס</button><button class="btn ghost">→ חזרה</button></div>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="stage" id="C">
+  <div class="vTitle">וריאציה C — הצעה מודגשת</div>
+  <div class="vSub">מדגיש ש"אלה רק הצעה". כל שלב עם מתג הדלקה/כיבוי + עפרון. הכי ברור שהכותב מחליט.</div>
+  <div class="card">
+    <div class="steps"><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot">✓</span><span class="seg"></span><span class="dot cur">4</span></div>
+    <h2>אילו שלבים בגיוס?</h2>
+    <div class="cardSub">בחרו, שנו שם, או הוסיפו — חייב להישאר לפחות שלב אחד</div>
+    <div class="cBanner">👇 <b>אלה השלבים שאנחנו מציעים</b> לפי תהליך גיוס טיפוסי. כבו מה שלא רלוונטי, שנו שם למונחים שמתאימים לארגון שלכם (למשל "מפ"ל" → "סינון ראשוני"), או הוסיפו שלב משלכם.</div>
+    <div id="cList"></div>
+    <button class="addBtn" onclick="cAdd()">＋ הוסף שלב משלכם</button>
+    <div class="note" id="cNote"></div>
+    <div class="hint">💡 אפשר לחזור ולערוך בכל רגע ב"עורך השלבים" — גם אחרי שהגיוס נפתח.</div>
+    <div class="btnrow"><button class="btn">המשך למשקולות ←</button><button class="btn ghost">→ חזרה</button></div>
+  </div>
+</div>
+
+<script>
+function show(id,el){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+const PROPOSED=[
+  {ic:'🗂️',name:'תנאי סף',w:0,on:true,proposed:true},
+  {ic:'📊',name:'מפ"ל',w:40,on:true,proposed:true},
+  {ic:'📝',name:'מבחנים',w:30,on:true,proposed:true},
+  {ic:'🎤',name:'ראיונות',w:30,on:true,proposed:true},
+];
+
+/* ---------- A ---------- */
+let aData=JSON.parse(JSON.stringify(PROPOSED));
+function aRender(){
+  const el=document.getElementById('aList');el.innerHTML='';
+  aData.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='aRow';
+    row.innerHTML=`<span class="ic">${s.ic}</span>
+      <span class="aName"><span class="lbl">${s.name}</span><span class="pencil" title="שנה שם">✎</span></span>
+      <input class="wInput" type="number" value="${s.w}" min="0" max="100"><span class="wUnit">%</span>
+      <span class="trash" title="הסר">🗑</span>`;
+    row.querySelector('.pencil').onclick=()=>{
+      const sp=row.querySelector('.aName');const cur=s.name;
+      sp.innerHTML=`<input value="${cur}">`;const inp=sp.querySelector('input');inp.focus();inp.select();
+      const done=()=>{s.name=inp.value.trim()||cur;aRender();};
+      inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape'){s.name=cur;aRender();}};
+    };
+    row.querySelector('.wInput').oninput=e=>{s.w=+e.target.value||0;aSum();};
+    row.querySelector('.trash').onclick=()=>{if(aData.length>1){aData.splice(i,1);aRender();}else alert('חייב להישאר לפחות שלב אחד');};
+    el.appendChild(row);
+  });
+  aSum();
+}
+function aSum(){const t=aData.reduce((a,b)=>a+(+b.w||0),0);const el=document.getElementById('aSum');
+  el.className='sumline'+(t!==100?' bad':'');el.innerHTML=`<span>סכום משקולות</span><b>${t}%${t!==100?' ⚠ צריך 100%':''}</b>`;}
+function aAdd(){aData.push({ic:'🧩',name:'שלב חדש',w:0,on:true});aRender();}
+
+/* ---------- B ---------- */
+let bData=JSON.parse(JSON.stringify(PROPOSED));
+function bRender(){
+  const el=document.getElementById('bList');el.innerHTML='';
+  bData.forEach((s,i)=>{
+    const c=document.createElement('div');c.className='bCard';
+    c.innerHTML=`<div class="top"><span class="bic">${s.ic}</span>
+      <span class="bname">${s.name}</span><span class="x" title="הסר">✕</span></div>
+      <div class="bWeight">משקל בציון: <input type="range" min="0" max="100" value="${s.w}"><span class="val">${s.w}%</span></div>`;
+    const bn=c.querySelector('.bname');
+    bn.onclick=()=>{const cur=s.name;bn.innerHTML=`<input value="${cur}">`;const inp=bn.querySelector('input');inp.focus();inp.select();
+      const done=()=>{s.name=inp.value.trim()||cur;bRender();};
+      inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape'){s.name=cur;bRender();}};};
+    const rng=c.querySelector('input[type=range]');rng.oninput=e=>{s.w=+e.target.value;c.querySelector('.val').textContent=s.w+'%';bSum();};
+    c.querySelector('.x').onclick=()=>{if(bData.length>1){bData.splice(i,1);bRender();}else alert('חייב להישאר לפחות שלב אחד');};
+    el.appendChild(c);
+  });
+  bSum();
+}
+function bSum(){const t=bData.reduce((a,b)=>a+(+b.w||0),0);const el=document.getElementById('bSum');
+  el.className='sumline'+(t!==100?' bad':'');el.innerHTML=`<span>סכום משקולות</span><b>${t}%${t!==100?' ⚠ צריך 100%':''}</b>`;}
+function bAdd(){bData.push({ic:'🧩',name:'שלב חדש',w:0,on:true});bRender();}
+
+/* ---------- C ---------- */
+let cData=JSON.parse(JSON.stringify(PROPOSED));
+function cRender(){
+  const el=document.getElementById('cList');el.innerHTML='';
+  cData.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='cRow'+(s.on?'':' off');
+    row.innerHTML=`<span class="toggle ${s.on?'on':''}" title="הדלק/כבה"></span>
+      <span class="cName"><span class="lbl">${s.name}</span><span class="pencil" title="שנה שם">✎</span></span>
+      <span class="cRight">${s.proposed?'<span class="cProposed">מוצע</span>':''}<span class="trash" title="הסר">🗑</span></span>`;
+    row.querySelector('.toggle').onclick=()=>{s.on=!s.on;cRender();};
+    row.querySelector('.pencil').onclick=(ev)=>{ev.stopPropagation();const sp=row.querySelector('.cName');const cur=s.name;
+      sp.innerHTML=`<input value="${cur}">`;const inp=sp.querySelector('input');inp.focus();inp.select();
+      const done=()=>{s.name=inp.value.trim()||cur;cRender();};
+      inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape'){s.name=cur;cRender();}};};
+    row.querySelector('.trash').onclick=()=>{if(cData.filter(x=>x.on).length>1||!s.on){cData.splice(i,1);cRender();}else alert('חייב להישאר לפחות שלב אחד פעיל');};
+    el.appendChild(row);
+  });
+  const active=cData.filter(x=>x.on).length;
+  document.getElementById('cNote').textContent=`${active} שלבים פעילים בגיוס`;
+}
+function cAdd(){cData.push({ic:'🧩',name:'שלב חדש',w:0,on:true,proposed:false});cRender();}
+
+aRender();bRender();cRender();
+</script>
+</body>
+</html>
