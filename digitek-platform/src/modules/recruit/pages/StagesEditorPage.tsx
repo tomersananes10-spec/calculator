@@ -33,6 +33,18 @@ export default function StagesEditorPage() {
   const [step, setStep] = useState(1);
   const [iconOpen, setIconOpen] = useState(false);
   const [warnStage, setWarnStage] = useState<{ builtin: boolean; key: string; name: string; nextName?: string } | null>(null);
+  const [renameKey, setRenameKey] = useState<string | null>(null);
+  const [renameVal, setRenameVal] = useState('');
+
+  const saveRename = async (key: string) => {
+    if (!tender) { setRenameKey(null); return; }
+    const v = renameVal.trim();
+    const labels = { ...(tender.stage_labels ?? {}) };
+    if (v && v !== stageLabel(key)) labels[key] = v; else delete labels[key];
+    const { error } = await supabase.from('tenders').update({ stage_labels: labels }).eq('id', tender.id);
+    if (error) alert('שינוי השם נכשל: ' + error.message); else await data.reload();
+    setRenameKey(null);
+  };
 
   const pipeline = useMemo(() => buildPipeline(data.customStages, disabled, tender?.stage_labels), [data.customStages, disabled, tender?.stage_labels]);
 
@@ -106,7 +118,15 @@ export default function StagesEditorPage() {
                 <span className="seDel" title={it.type === 'builtin' ? 'הסתר שלב' : 'מחק שלב'}
                   onClick={() => setWarnStage({ builtin: it.type === 'builtin', key: it.key, name: it.type === 'custom' ? it.stage.name : stageLabel(it.key, tender?.stage_labels), nextName: pipeline[i + 1]?.label })}>🗑</span>
                 {it.type === 'custom' && <span className="seEdit" title="ערוך" onClick={() => openEdit(it.stage)}>✎</span>}
-                <div className="seNodeName">{it.label}</div>
+                {it.type === 'builtin' && renameKey !== it.key && <span className="seEdit" title="שנה שם" onClick={() => { setRenameKey(it.key); setRenameVal(stageLabel(it.key, tender?.stage_labels)); }}>✎</span>}
+                {renameKey === it.key ? (
+                  <input className="seRenameInput" autoFocus value={renameVal}
+                    onChange={e => setRenameVal(e.target.value)}
+                    onBlur={() => void saveRename(it.key)}
+                    onKeyDown={e => { if (e.key === 'Enter') void saveRename(it.key); if (e.key === 'Escape') setRenameKey(null); }} />
+                ) : (
+                  <div className="seNodeName">{it.label}</div>
+                )}
                 <small className="dim">{it.type === 'builtin' ? 'שלב מובנה' : customMeta(it.stage)}</small>
               </div>
             </div>
