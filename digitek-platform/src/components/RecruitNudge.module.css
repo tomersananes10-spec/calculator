@@ -1,0 +1,159 @@
+/* Recruit module accent (SmartItur) — local, not theme vars */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1200;
+  width: 360px;
+  max-width: 88vw;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+  animation: nudgeSlideUp 0.4s ease;
+}
+
+@keyframes nudgeSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.recIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+}
+
+.nTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.nText {
+  font-size: 13.5px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.nText b { color: var(--navy); }
+
+.nActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btnPrimary {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+  font-family: inherit;
+}
+
+.btnGhost {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text2);
+  font-family: inherit;
+}
+
+.closeX {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text3);
+}
+
+/* "didn't choose" fallback — subtle WhatsApp-unread-style floating reminder */
+.waReminder {
+  position: fixed;
+  bottom: 132px; /* sits above the module FABs (autofill bottom:24, advisor bottom:80) */
+  left: 20px;
+  z-index: 1150;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 15px 8px 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  font-family: Heebo, sans-serif;
+  animation: nudgeSlideUp 0.4s ease;
+  transition: box-shadow 0.15s;
+}
+.waReminder:hover { box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28); }
+
+.waIcon {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.waDot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+  animation: recPulseN 1.6s infinite;
+}
+@keyframes recPulseN {
+  0%   { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+.waTx { display: flex; flex-direction: column; line-height: 1.25; }
+.waTx b { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.waTx span { font-size: 11.5px; color: var(--text3); }
+
+@media (max-width: 560px) {
+  .toast {
+    left: 3vw;
+    right: 3vw;
+    width: auto;
+    max-width: none;
+  }
+  .nActions { flex-direction: column; }
+  .btnPrimary, .btnGhost { width: 100%; }
+  .waReminder { bottom: 128px; left: 14px; }
+}

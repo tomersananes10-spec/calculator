@@ -4,6 +4,7 @@ import type { useCalculationHistory } from './useCalculationHistory'
 import { LEVEL_LABELS, HOURS_PER_MONTH } from './data'
 import { calcTotalCost, fmtCurrency } from './calc'
 import { ShareDialog } from './ShareDialog'
+import { RecruitNudge } from '../../components/RecruitNudge'
 import s from './TakamCalculator.module.css'
 
 interface Props {
@@ -304,6 +305,16 @@ export function Step4Results({ state, dispatch, history, onSave, saving, saveMsg
           return history.createShare(state.calculationId, permission)
         }}
         formatCurrency={fmtCurrency}
+      />
+
+      <RecruitNudge
+        source="takam"
+        prefill={{
+          title: state.mix.length === 1
+            ? (state.rolesData.find(r => r.id === state.mix[0].id)?.name || state.project.name)
+            : state.project.name,
+          ministry: state.project.ministry,
+        }}
       />
     </div>
   )

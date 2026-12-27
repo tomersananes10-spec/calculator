@@ -3,6 +3,7 @@ export type AdminTab =
   | 'users'
   | 'admins'
   | 'support'
+  | 'docs'
   | 'dev'
   | 'health'
   | 'data-quality'

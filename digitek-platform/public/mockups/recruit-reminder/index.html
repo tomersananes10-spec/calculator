@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפים — תזכורת "באמצע גיוס"</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1e40af; --primary-light:#3b82f6; --primary-bg:#dbeafe;
+    --navy:#0f172a; --text:#0f172a; --text2:#475569; --text3:#94a3b8;
+    --bg:#f8fafc; --surface:#fff; --border:#e2e8f0;
+    --recruit:#ec4899; --recruit2:#d946ef;
+    --wa:#25d366; --unread:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Heebo',sans-serif}
+  body{background:#334155;color:var(--text);padding:22px}
+  h1{color:#fff;text-align:center;font-size:23px;font-weight:900}
+  .sub{color:#cbd5e1;text-align:center;font-size:13px;margin:6px 0 18px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+  .tab{padding:9px 18px;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-size:14px;font-weight:700;cursor:pointer}
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .variant{display:none}.variant.show{display:block}
+  .vtitle{color:#fff;text-align:center;font-weight:800;margin-bottom:10px;font-size:15px}
+  .vtitle small{display:block;color:#94a3b8;font-weight:500;font-size:12px;margin-top:3px}
+
+  /* ---- faux LIBA shell ---- */
+  .shell{max-width:1000px;margin:0 auto;display:flex;background:var(--bg);border-radius:14px;overflow:hidden;min-height:520px;position:relative}
+  .side{width:240px;background:var(--navy);color:#cbd5e1;padding:16px 0;flex-shrink:0}
+  .sbrand{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:0 16px 16px;color:#fff;font-weight:900;font-size:20px}
+  .sbrand .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);display:grid;place-items:center;font-size:15px}
+  .nav{display:flex;flex-direction:column}
+  .ni{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:11px 16px;font-size:14px;font-weight:600;position:relative}
+  .ni.active{background:rgba(59,130,246,.15);color:#fff;box-shadow:inset -3px 0 0 var(--primary-light)}
+  .ni .em{font-size:16px}
+  .content{flex:1;padding:26px;position:relative}
+  .ctitle{font-size:22px;font-weight:800}
+  .csub{font-size:13px;color:var(--text2);margin:4px 0 18px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;height:90px}
+  .card b{display:block;font-size:20px;color:var(--primary)}
+  .card span{font-size:12px;color:var(--text3)}
+
+  /* WhatsApp-style unread badge */
+  .uBadge{background:var(--unread);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+  .pulse{width:9px;height:9px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 0 0 8px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+  /* ===== A: floating pill ===== */
+  .floatA{position:absolute;bottom:20px;left:20px;display:flex;align-items:center;gap:10px;
+          background:#fff;border:1px solid var(--border);border-radius:999px;padding:9px 16px 9px 12px;
+          box-shadow:0 12px 30px rgba(15,23,42,.25);cursor:pointer;animation:rise .4s ease}
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .floatA .ic{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--recruit),var(--recruit2));display:grid;place-items:center;font-size:20px;position:relative}
+  .floatA .ic .dot{position:absolute;top:-2px;right:-2px}
+  .floatA .tx b{font-size:14px;font-weight:800;display:block}
+  .floatA .tx span{font-size:11.5px;color:var(--text3)}
+
+  /* ===== B: conditional sidebar item ===== */
+  .niRecruit{background:rgba(37,211,102,.12);color:#fff;box-shadow:inset -3px 0 0 var(--wa)}
+
+  /* ===== C: top banner ===== */
+  .bannerC{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(236,72,153,.1),rgba(217,70,239,.1));
+           border:1px solid var(--recruit);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+  .bannerC .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--recruit),var(--recruit2));display:grid;place-items:center;font-size:18px;position:relative;flex-shrink:0}
+  .bannerC .ic .dot{position:absolute;top:-3px;right:-3px}
+  .bannerC .tx{flex:1}
+  .bannerC .tx b{font-weight:800;font-size:14px}
+  .bannerC .tx span{display:block;font-size:12px;color:var(--text2)}
+  .bannerC .cta{background:linear-gradient(135deg,var(--recruit),var(--recruit2));color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+  <h1>תזכורת "באמצע תהליך גיוס" — בסגנון הודעה שלא נקראה</h1>
+  <div class="sub">מופיעה בליבה (הגיוס כבר לא בתפריט). 3 כיוונים · הנתון המדומה: גיוס 1 פעיל</div>
+  <div class="tabs">
+    <button class="tab active" onclick="pick('A',this)">A · בועה צפה</button>
+    <button class="tab" onclick="pick('B',this)">B · פריט שחוזר בסרגל</button>
+    <button class="tab" onclick="pick('C',this)">C · באנר עליון</button>
+  </div>
+
+  <!-- A -->
+  <section class="variant show" id="A">
+    <div class="vtitle">A · בועה צפה בפינה<small>כמו כפתור וואטסאפ צף — עיגול ורוד עם נקודה ירוקה פועמת (לא נקרא). קבוע בכל דפי הליבה.</small></div>
+    <div class="shell">
+      <aside class="side">
+        <div class="sbrand">LIBA <span class="logo">🏛️</span></div>
+        <div class="nav">
+          <div class="ni active"><span>מרכז ידע</span><span class="em">💡</span></div>
+          <div class="ni"><span>מחשבון</span><span class="em">🧮</span></div>
+          <div class="ni"><span>בריפים</span><span class="em">📋</span></div>
+          <div class="ni"><span>מורשי חתימה</span><span class="em">✅</span></div>
+          <div class="ni"><span>בדיקת זכאות</span><span class="em">🔍</span></div>
+          <div class="ni"><span>רובד 5</span><span class="em">⚖️</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="ctitle">מרכז הידע</div>
+        <div class="csub">מה תרצה לבנות היום?</div>
+        <div class="cards"><div class="card"><b>16</b><span>חישובים</span></div><div class="card"><b>39</b><span>בריפים</span></div><div class="card"><b>0</b><span>הליכים</span></div><div class="card"><b>327</b><span>רובד 5</span></div></div>
+        <div class="floatA">
+          <div class="ic">🎯<span class="dot pulse"></span></div>
+          <div class="tx"><b>תהליך גיוס פעיל</b><span>לחץ להמשיך מאיפה שהפסקת</span></div>
+          <div class="uBadge">1</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="variant" id="B">
+    <div class="vtitle">B · הפריט חוזר לסרגל — רק כשיש גיוס פעיל<small>הגיוס מוסתר כברירת מחדל; כשיש תהליך פתוח הוא מופיע עם תג "לא נקרא" ירוק/אדום — כמו צ'אט בוואטסאפ.</small></div>
+    <div class="shell">
+      <aside class="side">
+        <div class="sbrand">LIBA <span class="logo">🏛️</span></div>
+        <div class="nav">
+          <div class="ni active"><span>מרכז ידע</span><span class="em">💡</span></div>
+          <div class="ni"><span>מחשבון</span><span class="em">🧮</span></div>
+          <div class="ni"><span>בריפים</span><span class="em">📋</span></div>
+          <div class="ni"><span>מורשי חתימה</span><span class="em">✅</span></div>
+          <div class="ni niRecruit"><span class="uBadge" style="margin-left:auto"></span><span style="flex:1">גיוס — SmartItur</span><span class="em" style="position:relative">🎯<span class="dot pulse" style="position:absolute;top:-2px;right:-2px"></span></span></div>
+          <div class="ni"><span>בדיקת זכאות</span><span class="em">🔍</span></div>
+          <div class="ni"><span>רובד 5</span><span class="em">⚖️</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="ctitle">מרכז הידע</div>
+        <div class="csub">מה תרצה לבנות היום?</div>
+        <div class="cards"><div class="card"><b>16</b><span>חישובים</span></div><div class="card"><b>39</b><span>בריפים</span></div><div class="card"><b>0</b><span>הליכים</span></div><div class="card"><b>327</b><span>רובד 5</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="variant" id="C">
+    <div class="vtitle">C · באנר עליון<small>פס עדין בראש תוכן הליבה "יש לך תהליך גיוס פעיל — המשך". בולט אך לא חוסם.</small></div>
+    <div class="shell">
+      <aside class="side">
+        <div class="sbrand">LIBA <span class="logo">🏛️</span></div>
+        <div class="nav">
+          <div class="ni active"><span>מרכז ידע</span><span class="em">💡</span></div>
+          <div class="ni"><span>מחשבון</span><span class="em">🧮</span></div>
+          <div class="ni"><span>בריפים</span><span class="em">📋</span></div>
+          <div class="ni"><span>מורשי חתימה</span><span class="em">✅</span></div>
+          <div class="ni"><span>בדיקת זכאות</span><span class="em">🔍</span></div>
+          <div class="ni"><span>רובד 5</span><span class="em">⚖️</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="bannerC">
+          <div class="ic">🎯<span class="dot pulse"></span></div>
+          <div class="tx"><b>יש לך תהליך גיוס פעיל</b><span>המשך מאיפה שהפסקת — מועמדים ממתינים לך</span></div>
+          <div class="uBadge">1</div>
+          <button class="cta">המשך לגיוס →</button>
+        </div>
+        <div class="ctitle">מרכז הידע</div>
+        <div class="csub">מה תרצה לבנות היום?</div>
+        <div class="cards"><div class="card"><b>16</b><span>חישובים</span></div><div class="card"><b>39</b><span>בריפים</span></div><div class="card"><b>0</b><span>הליכים</span></div><div class="card"><b>327</b><span>רובד 5</span></div></div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  function pick(id,el){
+    document.querySelectorAll('.variant').forEach(v=>v.classList.remove('show'));
+    document.getElementById(id).classList.add('show');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

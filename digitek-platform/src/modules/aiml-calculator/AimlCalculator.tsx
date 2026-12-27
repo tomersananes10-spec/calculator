@@ -126,7 +126,7 @@ export function AimlCalculator() {
 
           <div className={s.wizardActions}>
             <button className={`${s.historyBtn} ${s.priceBtn}`} onClick={() => setPriceOpen(true)}>
-              📋 טבלת תעריפים מהוראת התכ"ם להורדה
+              📋 טבלת תעריפים
             </button>
             <button className={s.saveHeaderBtn} onClick={handleSave}>
               {saveMsg === 'נשמר!' ? '✓ נשמר!' : saveMsg ? `✕ ${saveMsg}` : '💾 שמור'}

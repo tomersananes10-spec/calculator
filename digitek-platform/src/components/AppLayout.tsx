@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
+import { RecruitReminder } from './RecruitReminder'
 import styles from './AppLayout.module.css'
 
 interface Props {
@@ -55,6 +56,8 @@ export function AppLayout({ children }: Props) {
           {children}
         </main>
       </div>
+
+      <RecruitReminder />
     </div>
   )
 }

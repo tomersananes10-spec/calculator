@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפים — כפתורי פעולה במחשבון</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1e40af; --primary-light:#3b82f6; --primary-bg:#dbeafe; --primary-dark:#1e3a8a;
+    --text:#0f172a; --text2:#475569; --text3:#94a3b8;
+    --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --border2:#cbd5e1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Heebo',sans-serif}
+  body{background:var(--bg);color:var(--text);padding:30px}
+  h1{font-size:24px;font-weight:900;text-align:center}
+  .sub{text-align:center;color:var(--text2);font-size:14px;margin:6px 0 24px}
+  .block{max-width:820px;margin:0 auto 18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .blockHead{padding:12px 18px;background:#f1f5f9;border-bottom:1px solid var(--border);font-weight:800;font-size:15px}
+  .blockHead small{display:block;font-weight:500;color:var(--text3);font-size:12px;margin-top:2px}
+  .stage{padding:22px 18px;display:flex;justify-content:flex-start}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+  /* ============ CURRENT ============ */
+  .cur-price,.cur-hist{display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer}
+  .cur-save{display:flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer}
+  .cur-badge{background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+
+  /* ============ A — Soft pills ============ */
+  .a-btn{display:flex;align-items:center;gap:7px;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+  .a-ghost{background:#f1f5f9;color:var(--text2)}
+  .a-ghost:hover{background:#e2e8f0}
+  .a-ghost .ico{opacity:.6}
+  .a-save{background:var(--primary);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(30,64,175,.25)}
+  .a-badge{background:#fff;color:var(--primary);font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px}
+
+  /* ============ B — Segmented group ============ */
+  .b-group{display:inline-flex;align-items:stretch;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+  .b-seg{display:flex;align-items:center;gap:7px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;background:none;border:none;border-left:1px solid var(--border);transition:background .15s}
+  .b-seg:last-child{border-left:none}
+  .b-seg:hover{background:#f8fafc}
+  .b-seg .ico{opacity:.55}
+  .b-save{background:var(--primary);color:#fff;font-weight:700}
+  .b-save:hover{background:var(--primary-dark)}
+  .b-save .ico{opacity:1}
+  .b-badge{background:var(--primary-bg);color:var(--primary);font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px}
+
+  /* ============ C — Minimal / icon-forward ============ */
+  .c-save{display:flex;align-items:center;gap:7px;background:var(--primary);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(30,64,175,.3)}
+  .c-ghost{display:flex;align-items:center;gap:7px;background:none;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:background .15s}
+  .c-ghost:hover{background:#f1f5f9}
+  .c-ghost .ico{color:var(--primary-light)}
+  .c-badge{background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px}
+  .c-divider{width:1px;height:22px;background:var(--border);margin:0 4px}
+</style>
+</head>
+<body>
+  <h1>כפתורי פעולה במחשבון — 3 כיוונים נקיים</h1>
+  <div class="sub">הכפתורים: טבלת תעריפים · שמור · החישובים שלי</div>
+
+  <!-- CURRENT -->
+  <div class="block">
+    <div class="blockHead">עכשיו (למה להשוות)<small>לבן + border, "שמור" כחול, תווית מחירון ארוכה</small></div>
+    <div class="stage"><div class="row">
+      <button class="cur-price">📋 טבלת תעריפים מהוראת התכ"ם להורדה</button>
+      <button class="cur-save">💾 שמור</button>
+      <button class="cur-hist">📋 החישובים שלי <span class="cur-badge">16</span></button>
+    </div></div>
+  </div>
+
+  <!-- A -->
+  <div class="block">
+    <div class="blockHead">A · כפתורי Pill רכים<small>עגול, רקע אפור-רך ללא border, "שמור" כחול מלא עם צל עדין. תווית מחירון מקוצרת.</small></div>
+    <div class="stage"><div class="row">
+      <button class="a-btn a-ghost"><span class="ico">📋</span> טבלת תעריפים</button>
+      <button class="a-btn a-save"><span class="ico">💾</span> שמור</button>
+      <button class="a-btn a-ghost"><span class="ico">🗂️</span> החישובים שלי <span class="a-badge">16</span></button>
+    </div></div>
+  </div>
+
+  <!-- B -->
+  <div class="block">
+    <div class="blockHead">B · קבוצה מחוברת (Segmented)<small>שלושתם בתוך מיכל אחד עם מחיצות דקות — טולבר מסודר. "שמור" הוא הסגמנט הצבוע.</small></div>
+    <div class="stage"><div class="b-group">
+      <button class="b-seg"><span class="ico">📋</span> טבלת תעריפים</button>
+      <button class="b-seg b-save"><span class="ico">💾</span> שמור</button>
+      <button class="b-seg"><span class="ico">🗂️</span> החישובים שלי <span class="b-badge">16</span></button>
+    </div></div>
+  </div>
+
+  <!-- C -->
+  <div class="block">
+    <div class="blockHead">C · מינימלי — "שמור" בולט, השאר רפאים<small>רק "שמור" כפתור מלא; האחרים טקסט+אייקון ללא border (hover עדין). הכי אוורירי ונקי.</small></div>
+    <div class="stage"><div class="row">
+      <button class="c-save"><span class="ico">💾</span> שמור</button>
+      <div class="c-divider"></div>
+      <button class="c-ghost"><span class="ico">📋</span> טבלת תעריפים</button>
+      <button class="c-ghost"><span class="ico">🗂️</span> החישובים שלי <span class="c-badge">16</span></button>
+    </div></div>
+  </div>
+</body>
+</html>

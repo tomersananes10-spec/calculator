@@ -39,8 +39,9 @@ export function Login() {
       else { setMode('login'); setSuccess('חשבון נוצר — אנא אמת את האימייל שלך') }
 
     } else {
+      const authBase = import.meta.env.VITE_APP_URL || window.location.origin
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${authBase}/login`,
       })
       if (error) setError('לא ניתן לשלוח קישור — בדוק את האימייל')
       else setSuccess('קישור לאיפוס סיסמה נשלח לאימייל שלך')

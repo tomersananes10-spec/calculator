@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIBA — מערכת ניהול רכש ממשלתי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#0F172A;--navy:#1E3A5F;--blue:#2563EB;--teal:#0EA5E9;
+  --light:#F8FAFC;--gray:#94A3B8;--accent:#F59E0B;--green:#10B981;
+  --text:#1E293B;--border:#E2E8F0;
+}
+body{font-family:'Heebo',sans-serif;background:#0F172A;color:#fff;overflow:hidden;height:100vh}
+.deck{width:100vw;height:100vh;position:relative}
+.slide{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  justify-content:center;align-items:center;padding:60px;
+  transition:opacity .3s;
+}
+.slide.active{display:flex}
+
+/* DARK slides */
+.slide-dark{background:var(--dark)}
+.slide-dark h1{font-size:3.5rem;font-weight:900;line-height:1.1;text-align:center}
+.slide-dark h2{font-size:2rem;font-weight:300;color:var(--teal);margin-top:16px;text-align:center}
+.slide-dark p{color:var(--gray);font-size:1.1rem;margin-top:24px;text-align:center;max-width:700px}
+
+/* BLUE gradient slides */
+.slide-blue{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%)}
+.slide-blue h1{font-size:2.8rem;font-weight:900;text-align:center}
+.slide-blue .sub{font-size:1.2rem;color:rgba(255,255,255,0.75);text-align:center;margin-top:12px}
+
+/* WHITE slides */
+.slide-white{background:#fff;color:var(--text)}
+.slide-white h1{font-size:2rem;font-weight:900;color:var(--navy);margin-bottom:32px;width:100%;text-align:right}
+.slide-white h2{font-size:1.4rem;font-weight:700;color:var(--blue);margin-bottom:16px}
+.slide-white p{color:#475569;font-size:1rem;line-height:1.7}
+
+/* SPLIT slides */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;width:100%;max-width:1200px;align-items:center}
+.split-content{text-align:right}
+.split-img{display:flex;align-items:center;justify-content:center}
+.split-img img{max-width:100%;max-height:460px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+
+/* Full-bleed screenshot */
+.slide-screen{background:#0F172A;padding:20px}
+.slide-screen img{max-width:100%;max-height:85vh;border-radius:8px;box-shadow:0 4px 40px rgba(0,0,0,0.6)}
+.slide-screen .caption{color:var(--gray);font-size:0.95rem;margin-top:16px;text-align:center}
+
+/* Grid cards */
+.cards{display:grid;gap:20px;width:100%;max-width:1100px}
+.cards-2{grid-template-columns:1fr 1fr}
+.cards-3{grid-template-columns:1fr 1fr 1fr}
+.cards-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.card{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:28px 24px}
+.card-white{background:#F8FAFC;border:1px solid var(--border);border-radius:16px;padding:24px;color:var(--text)}
+.card h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.card p,.card-white p{font-size:0.9rem;color:var(--gray);line-height:1.6}
+.card-white p{color:#64748B}
+.card-white h3{color:var(--navy);font-size:1rem}
+.icon{font-size:2rem;margin-bottom:12px}
+
+/* Tags */
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;margin:4px}
+.tag-blue{background:rgba(37,99,235,0.2);color:#60A5FA}
+.tag-teal{background:rgba(14,165,233,0.2);color:#38BDF8}
+.tag-green{background:rgba(16,185,129,0.2);color:#34D399}
+.tag-amber{background:rgba(245,158,11,0.2);color:#FCD34D}
+
+/* Stage pills */
+.stages{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.stage-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:8px 20px;font-size:0.9rem;font-weight:600}
+.stage-pill.active{background:var(--blue);border-color:var(--blue)}
+
+/* Flow diagram */
+.flow{display:flex;align-items:center;gap:0;width:100%;max-width:1000px;overflow-x:auto;padding:8px 0}
+.flow-box{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px 20px;font-size:0.9rem;text-align:center;min-width:120px;flex-shrink:0}
+.flow-arrow{color:var(--teal);font-size:1.4rem;padding:0 8px;flex-shrink:0}
+
+/* Stats */
+.stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.stat{text-align:center}
+.stat-num{font-size:3rem;font-weight:900;color:var(--teal);line-height:1}
+.stat-label{font-size:0.85rem;color:var(--gray);margin-top:6px}
+
+/* Bullet list */
+.bullets{list-style:none;text-align:right;width:100%;max-width:700px}
+.bullets li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:1rem;color:rgba(255,255,255,0.85)}
+.bullets li::before{content:"◆ ";color:var(--teal);margin-left:8px}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:0.9rem;text-align:right}
+.tbl th{background:var(--navy);color:#fff;padding:12px 16px;font-weight:600}
+.tbl td{padding:10px 16px;border-bottom:1px solid var(--border);color:var(--text)}
+.tbl tr:hover td{background:#F1F5F9}
+
+/* Nav */
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);z-index:100}
+.nav-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:8px 24px;border-radius:8px;cursor:pointer;font-family:Heebo;font-size:0.95rem;transition:.2s}
+.nav-btn:hover{background:rgba(255,255,255,0.2)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+#counter{color:var(--gray);font-size:0.9rem}
+#progress{position:fixed;bottom:60px;left:0;height:2px;background:var(--blue);transition:width .3s;z-index:100}
+
+/* Module number badge */
+.mod-badge{font-size:0.8rem;font-weight:700;background:rgba(14,165,233,0.2);color:var(--teal);padding:4px 12px;border-radius:999px;margin-bottom:16px;display:inline-block}
+
+/* Logo */
+.liba-logo{font-size:4rem;font-weight:900;letter-spacing:-2px}
+.liba-logo span{color:var(--teal)}
+
+/* Section divider line */
+.divider{width:60px;height:4px;background:var(--teal);border-radius:2px;margin:20px auto}
+
+/* Two-col text */
+.two-col-text{display:grid;grid-template-columns:1fr 1fr;gap:32px;width:100%;max-width:1000px;text-align:right}
+.col-block h3{font-size:1rem;font-weight:700;color:var(--teal);margin-bottom:12px}
+.col-block p{font-size:0.9rem;color:rgba(255,255,255,0.75);line-height:1.7}
+
+/* Timeline */
+.timeline{width:100%;max-width:900px}
+.tl-item{display:flex;gap:24px;margin-bottom:24px;align-items:flex-start}
+.tl-num{min-width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;flex-shrink:0}
+.tl-content h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+.tl-content p{font-size:0.85rem;color:var(--gray);line-height:1.5}
+
+@media(max-width:768px){
+  .split{grid-template-columns:1fr}
+  .cards-3,.cards-4{grid-template-columns:1fr 1fr}
+  .slide{padding:32px 24px}
+  .slide-dark h1{font-size:2.2rem}
+  .flow{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 1 — OPENER
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 1 — Title -->
+<div class="slide slide-dark active">
+  <div class="liba-logo">LI<span>B</span>A</div>
+  <div class="divider"></div>
+  <h2 style="font-size:1.8rem;font-weight:300;color:#fff;text-align:center;margin-top:0">מערכת ניהול רכש ממשלתי</h2>
+  <p>כל תהליך הרכש הממשלתי — מאפיון הצורך ועד חתימת ההסכם<br>במקום אחד, עם AI, בעברית</p>
+  <div style="margin-top:48px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
+    <span class="tag tag-blue">10 מודולים</span>
+    <span class="tag tag-teal">AI מובנה</span>
+    <span class="tag tag-green">ממשלתי-first</span>
+    <span class="tag tag-amber">תכ"ם 16.2.19</span>
+  </div>
+</div>
+
+<!-- SLIDE 2 — The Problem -->
+<div class="slide slide-dark">
+  <h1>רכש ממשלתי דיגיטלי —<br><span style="color:var(--teal)">עדיין מנוהל בספרדשיט</span></h1>
+  <div class="divider"></div>
+  <div class="cards cards-3" style="margin-top:32px;max-width:900px">
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>בריפים נכתבים ב-Word</h3>
+      <p>תבניות ידניות, שגיאות, חוסר עקביות, 40+ שעות עבודה לכל מכרז</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔢</div>
+      <h3>תכ"ם מחושב ב-Excel</h3>
+      <p>37 תפקידים × 4 דרגות — טעויות חישוב, גרסאות מרובות, ללא ולידציה</p>
+    </div>
+    <div class="card">
+      <div class="icon">📧</div>
+      <h3>מכרזים מנוהלים במייל</h3>
+      <p>אין מעקב, אין SLA, החלטות הולכות לאיבוד, ביקורת בלתי אפשרית</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 — The Gap -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2.5rem">הפער<br><span style="color:var(--accent)">בין הכוונה לביצוע</span></h1>
+  <div style="margin-top:40px;width:100%;max-width:800px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+      <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:16px;padding:28px">
+        <div style="color:#F87171;font-weight:700;font-size:1.1rem;margin-bottom:16px">❌ היום</div>
+        <ul class="bullets" style="border:none">
+          <li style="border:none">ידע מפוזר בין אנשים</li>
+          <li style="border:none">תהליכים לא עקביים</li>
+          <li style="border:none">ביקורת בלתי אפשרית</li>
+          <li style="border:none">אין מדדי ביצוע</li>
+          <li style="border:none">ידע יוצא עם אנשים</li>
+        </ul>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:16px;padding:28px">
+        <div style="color:#34D399;font-weight:700;font-size:1.1rem;margin-bottom:16px">✅ עם LIBA</div>
+        <ul class="bullets" style="border:none">
+          <li style="border:none">ידע מוסדי מרכזי</li>
+          <li style="border:none">תהליך אחיד וסטנדרטי</li>
+          <li style="border:none">מסלול audit מלא</li>
+          <li style="border:none">KPIs חיים</li>
+          <li style="border:none">AI ממלא את הפערים</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 2 — LIBA OVERVIEW
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 4 — What is LIBA -->
+<div class="slide slide-blue">
+  <h1>LIBA</h1>
+  <p class="sub" style="font-size:1.3rem;max-width:700px;margin:16px auto 0">הפלטפורמה המלאה לניהול רכש טכנולוגי ממשלתי<br>מאפיון הצורך, דרך תמחור ובריף, עד חתימת הסכם וביצוע</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">מודולים פעילים</div></div>
+    <div class="stat"><div class="stat-num">327</div><div class="stat-label">שירותי ענן מאושרים</div></div>
+    <div class="stat"><div class="stat-num">350</div><div class="stat-label">ספקים זוכים</div></div>
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">שלבי מכרז מלאים</div></div>
+  </div>
+</div>
+
+<!-- SLIDE 5 — 10 Modules Overview -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">10 מודולים — מקצה לקצה</h1>
+  <div class="cards cards-4" style="max-width:1100px">
+    <div class="card"><div class="icon">🧮</div><h3>מחשבון תכ"ם</h3><p>תמחור 37 תפקידים × 4 דרגות</p></div>
+    <div class="card"><div class="icon">🤖</div><h3>מחשבון AI/ML</h3><p>16 תוצרים לפי סעיף 3.16</p></div>
+    <div class="card"><div class="icon">📄</div><h3>מחולל בריפים</h3><p>wizard 10 שלבים לאפיון מלא</p></div>
+    <div class="card"><div class="icon">🏛️</div><h3>מורשי חתימה</h3><p>FSM 9 שלבים לניהול מכרז</p></div>
+    <div class="card"><div class="icon">☁️</div><h3>רובד 5</h3><p>327 שירותי ענן מאושרים</p></div>
+    <div class="card"><div class="icon">🏆</div><h3>ספקים זוכים</h3><p>350 ספקים — טק ודיגיטל</p></div>
+    <div class="card"><div class="icon">🧩</div><h3>אשכולות</h3><p>12 אשכולות, 63 התמחויות</p></div>
+    <div class="card"><div class="icon">🗺️</div><h3>תכנית יישום</h3><p>גאנט, תקנים, תקציב, שכבות</p></div>
+    <div class="card"><div class="icon">💡</div><h3>מרכז ידע</h3><p>AI מנחה את המסע הנכון</p></div>
+    <div class="card"><div class="icon">⚙️</div><h3>מינהל מערכת</h3><p>KPIs, משתמשים, קטלוגים</p></div>
+  </div>
+</div>
+
+<!-- SLIDE 6 — The Flow (how modules connect) -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">חיבור המודולים — המסע המלא</h1>
+  <div style="display:flex;flex-direction:column;gap:16px;align-items:center;width:100%;max-width:900px">
+    <div class="flow">
+      <div class="flow-box">💡<br><small>מרכז ידע</small><br><small style="color:var(--teal);font-size:0.75rem">מה צריך?</small></div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-box">🧩<br><small>אשכולות</small><br><small style="color:var(--teal);font-size:0.75rem">מי עושה?</small></div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-box">🧮<br><small>תכ"ם / AI</small><br><small style="color:var(--teal);font-size:0.75rem">כמה עולה?</small></div>
+      <div class="flow-arrow">←</div>
+      <div class="flow-box">📄<br><small>בריף</small><br><small style="color:var(--teal);font-size:0.75rem">מסמך דרישה</small></div>
+    </div>
+    <div class="flow-arrow" style="transform:rotate(90deg);font-size:1.8rem">←</div>
+    <div class="flow">
+      <div class="flow-box">🗺️<br><small>תכנית יישום</small><br><small style="color:var(--teal);font-size:0.75rem">גאנט + תקנים</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">🏆<br><small>ספקים</small><br><small style="color:var(--teal);font-size:0.75rem">מי זוכה?</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">☁️<br><small>רובד 5</small><br><small style="color:var(--teal);font-size:0.75rem">מה מאושר?</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">🏛️<br><small>מכרז</small><br><small style="color:var(--teal);font-size:0.75rem">חתימה</small></div>
+    </div>
+  </div>
+  <p style="margin-top:24px;color:var(--gray);font-size:0.95rem">כל מודול מזין את הבא — נתונים עוברים אוטומטית, ללא העתקה ידנית</p>
+</div>
+
+<!-- SLIDE 7 — AI Everywhere -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2.2rem;text-align:center">AI בכל מקום — לא ״תוסף״, <span style="color:var(--teal)">ליבה</span></h1>
+  <div class="cards cards-3" style="margin-top:32px;max-width:900px">
+    <div class="card"><div class="icon">✨</div><h3>מילוי טפסים אוטומטי</h3><p>הזנת תיאור קצר → AI ממלא את כל שדות הבריף, התכ"ם, ומחשבון AI/ML</p></div>
+    <div class="card"><div class="icon">🔍</div><h3>חיפוש סמנטי</h3><p>רובד 5 וספקים — חיפוש לפי מה שאתם צריכים, לא לפי מק"ט</p></div>
+    <div class="card"><div class="icon">🗺️</div><h3>ניווט חכם</h3><p>מרכז הידע מזהה את הצורך ומוביל למודולים הנכונים עם הקשר מועבר</p></div>
+  </div>
+  <p style="margin-top:24px;color:var(--gray)">מופעל על Gemini 2.5 Flash — תגובות ב-2–5 שניות, בעברית</p>
+</div>
+
+<!-- SLIDE 8 — Dashboard Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/liba-dashboard-with-aiml.png" alt="LIBA Dashboard">
+  <div class="caption">דשבורד ראשי — "תיק העבודה שלי" עם כל המודולים בהישג יד</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 3 — KNOWLEDGE HUB (מרכז ידע)
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 9 — Knowledge Hub Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 1</div>
+  <h1>💡 מרכז הידע</h1>
+  <p class="sub">שאלת שאלה → AI מנחה אותך למסע הנכון<br>עם הקשר מועבר אוטומטית בין המודולים</p>
+</div>
+
+<!-- SLIDE 10 — Knowledge Hub Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">מרכז הידע — איך זה עובד</h1>
+  <div class="two-col-text">
+    <div class="col-block">
+      <h3>🔎 חיפוש חופשי בעברית</h3>
+      <p>המשתמש מתאר את הצורך שלו ("אני צריך לגייס 3 מפתחים לפרויקט BI לשנה") — ה-AI מזהה מה נדרש ומתכנן מסע</p>
+    </div>
+    <div class="col-block">
+      <h3>🗺️ מסע מודרך</h3>
+      <p>תוצאה: רשימת שלבים ממוספרת עם קישור לכל מודול. לחיצה מנווטת למודול עם הנתונים כבר מוזנים</p>
+    </div>
+    <div class="col-block">
+      <h3>📚 שאלות ותשובות</h3>
+      <p>לא כל שאלה היא מסע — "מה עולה מתכנן מערכות בדרגה ב?" מקבל תשובה טקסטואלית ישירה</p>
+    </div>
+    <div class="col-block">
+      <h3>📥 הורדת מחירונים</h3>
+      <p>בקשה מהצ'אט להוריד טבלת תעריפים מייצרת PDF/תמונה באופן מיידי</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 4 — TAKAM CALCULATOR
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 11 — Takam Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 2</div>
+  <h1>🧮 מחשבון תכ"ם</h1>
+  <p class="sub">תמחור כוח אדם לפי תכ"ם 16.2.19 — 37 תפקידים × 4 דרגות<br>wizard 4 שלבים, חישוב מדויק, ייצוא Word + Excel</p>
+</div>
+
+<!-- SLIDE 12 — Takam Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">מחשבון תכ"ם — מה כלול</h1>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>37 תפקידים מלאים</h3>
+      <p>לפי נספח יג הרשמי — PMO, מנהל פרויקט, מפתח, בודק, אדריכל, DevOps, BI ועוד. תעריפי גג מאושרים.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>תמהיל אוטומטי</h3>
+      <p>בחירת תפקידים + שעות + תקופה → חישוב סה"כ עם ריזרב, מע"מ ומאצ'ינג. matching level per role.</p>
+    </div>
+    <div class="card">
+      <div class="icon">✨</div>
+      <h3>AI ממלא הכל</h3>
+      <p>תיאור קצר של הפרויקט → Gemini מציע תמהיל תפקידים מלא. תצוגה מקדימה לפני אישור.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>מחירון מלא להורדה</h3>
+      <p>כפתור "טבלת תעריפים" — PDF/PNG של כל 37 התפקידים × 4 דרגות, מוכן לצירוף למסמכים.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13 — Takam Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/calc-v2-full.png" alt="מחשבון תכ״ם">
+  <div class="caption">מחשבון תכ"ם — שלב 4: תוצאות מלאות עם פירוט תפקידים, שעות ועלויות</div>
+</div>
+
+<!-- SLIDE 14 — Takam Expert View -->
+<div class="slide slide-screen">
+  <img src="ss/calc-v2-expert.png" alt="מחשבון תכ״ם תצוגת מומחה">
+  <div class="caption">תצוגת מומחה — ניהול מדויק של matching level ו-override פר תפקיד</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 5 — AIML CALCULATOR
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 15 — AIML Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 3</div>
+  <h1>🤖 מחשבון AI/ML</h1>
+  <p class="sub">תמחור תוצרי AI/ML לפי סעיף 3.16 — 16 תוצרים × 3 גדלים<br>wizard 4 שלבים, תקציב יעד חי, ייצוא Excel + PDF</p>
+</div>
+
+<!-- SLIDE 16 — AIML Flow -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">מחשבון AI/ML — 4 שלבים</h1>
+  <div class="cards cards-4" style="max-width:1100px">
+    <div class="card" style="border-color:var(--teal)">
+      <div style="color:var(--teal);font-weight:700;margin-bottom:8px">שלב 1</div>
+      <h3>הגדרות</h3>
+      <p>שם פרויקט, משרד, תקופת התקשרות</p>
+    </div>
+    <div class="card">
+      <div style="color:var(--teal);font-weight:700;margin-bottom:8px">שלב 2</div>
+      <h3>בחירת תוצרים</h3>
+      <p>16 כרטיסים — PoC, מודל, API, אפיון, LLM ועוד</p>
+    </div>
+    <div class="card">
+      <div style="color:var(--teal);font-weight:700;margin-bottom:8px">שלב 3</div>
+      <h3>גדלים וכמויות</h3>
+      <p>קטן/בינוני/גדול + כמות בסיס/נוספת + כרטיס סיכום צד</p>
+    </div>
+    <div class="card">
+      <div style="color:var(--teal);font-weight:700;margin-bottom:8px">שלב 4</div>
+      <h3>תוצאות</h3>
+      <p>סה"כ, מע"מ, תקציב יעד, ייצוא Excel/PDF</p>
+    </div>
+  </div>
+  <div style="margin-top:32px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.3);border-radius:12px;padding:20px 32px;max-width:700px;text-align:center">
+    <strong style="color:var(--teal)">תקציב יעד חי:</strong> הזן תקציב → progress bar מתעדכן בזמן אמת בזמן מילוי הטופס. חריגה = אדום, תוך טווח = ירוק.
+  </div>
+</div>
+
+<!-- SLIDE 17 — AIML Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/aiml-wizard-step2-cards.png" alt="בחירת תוצרים AI/ML">
+  <div class="caption">שלב 2 — בחירת תוצרי AI/ML: 16 כרטיסים עם תיאורי תכולה</div>
+</div>
+
+<!-- SLIDE 18 — AIML Filled -->
+<div class="slide slide-screen">
+  <img src="ss/liba-aiml-filled.png" alt="מחשבון AI/ML ממולא">
+  <div class="caption">שלב 4 — סיכום מלא עם פירוט עלויות, מע"מ וסה"כ כולל</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 6 — BRIEF GENERATOR
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 19 — Brief Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 4</div>
+  <h1>📄 מחולל בריפים</h1>
+  <p class="sub">מסמך דרישה ממשלתי מלא בפורמט רשמי<br>wizard 10 שלבים + AI autofill + ייצוא Word</p>
+</div>
+
+<!-- SLIDE 20 — Brief 10 Steps -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">10 שלבים — בריף ממשלתי מלא</h1>
+  <div class="cards cards-4" style="max-width:1200px">
+    <div class="card"><h3>1 — זיהוי הצורך</h3><p>רקע, בעיה עסקית, מטרה עסקית</p></div>
+    <div class="card"><h3>2 — מצב קיים</h3><p>מערכות, תהליכים, ממשקים קיימים</p></div>
+    <div class="card"><h3>3 — ארכיטקטורה</h3><p>סביבת ענן, אינטגרציות, אבטחה</p></div>
+    <div class="card"><h3>4 — תיאור</h3><p>תיאור מפורט של הפתרון הנדרש</p></div>
+    <div class="card"><h3>5 — יעדים</h3><p>KPIs, מדדי הצלחה, SLA</p></div>
+    <div class="card"><h3>6 — חבילות עבודה</h3><p>WBS, deliverables, תוצרים</p></div>
+    <div class="card"><h3>7 — לוח זמנים</h3><p>אבני דרך, תאריכים, Gantt</p></div>
+    <div class="card"><h3>8 — ניהול</h3><p>מנהל פרויקט, ועדת היגוי, דיווח</p></div>
+    <div class="card"><h3>9 — פרופיל קבלן</h3><p>תנאי סף, ניסיון, הסמכות</p></div>
+    <div class="card"><h3>10 — שירותי ענן</h3><p>רובד 5, מחירון, הצמדה</p></div>
+  </div>
+</div>
+
+<!-- SLIDE 21 — Brief AI Autofill -->
+<div class="slide slide-dark">
+  <div class="split" style="max-width:1100px">
+    <div class="split-content">
+      <div class="mod-badge">AI Autofill</div>
+      <h1 style="font-size:2rem;color:#fff;margin-bottom:16px">מתאר פרויקט ב-2 שורות —<br><span style="color:var(--teal)">AI ממלא 20 שדות</span></h1>
+      <p style="color:var(--gray);line-height:1.8;margin-bottom:24px">
+        לחיצה על "מלא לי" פותחת צ'אט AI.<br>
+        תיאור קצר → תצוגה מקדימה מקובצת לפי קטגוריה.<br>
+        אישור → 20 שדות מתמלאים בבת אחת.<br>
+        דילוג לשלב 1 לעריכה וכיוון עדין.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <span class="tag tag-teal">מחסן זיהוי</span>
+        <span class="tag tag-blue">ארכיטקטורה</span>
+        <span class="tag tag-green">מצב קיים</span>
+        <span class="tag tag-amber">יעדים ו-KPIs</span>
+      </div>
+    </div>
+    <div class="split-img">
+      <img src="ss/brief-wizard-preview.png" alt="תצוגת בריף AI">
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 22 — Brief Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/brief-wizard-step1.png" alt="wizard בריף שלב 1">
+  <div class="caption">מחולל בריפים — שלב 1: זיהוי הצורך עם תמיכת AI מובנית</div>
+</div>
+
+<!-- SLIDE 23 — Brief Management -->
+<div class="slide slide-screen">
+  <img src="ss/briefs-list.png" alt="רשימת בריפים">
+  <div class="caption">ניהול בריפים — היסטוריה, שמירת טיוטות, ייצוא Word לפי תבנית ממשלתית רשמית</div>
+</div>
+
+<!-- SLIDE 24 — Brief-to-Tender Connection -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">הבריף → <span style="color:var(--teal)">מזין ישירות למכרז</span></h1>
+  <div class="flow" style="justify-content:center">
+    <div class="flow-box" style="background:rgba(37,99,235,0.2);border-color:var(--blue)">📄 בריף<br><small>תיאור דרישה</small></div>
+    <div class="flow-arrow">←</div>
+    <div class="flow-box" style="background:rgba(37,99,235,0.2);border-color:var(--blue)">🧮 חישוב<br><small>תכ"ם / AI</small></div>
+    <div class="flow-arrow">←</div>
+    <div class="flow-box" style="background:rgba(16,185,129,0.2);border-color:var(--green)">🏛️ אשף יצירת<br><small>הליך מכרז</small></div>
+  </div>
+  <p style="margin-top:32px;color:var(--gray);text-align:center;max-width:700px">
+    בעת יצירת הליך מכרז — dropdown מציג את הבריפים והחישובים השמורים.<br>
+    בחירה מקשרת את המסמכים ומעביר context אוטומטית לאשף.
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 7 — TENDERS CRM
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 25 — Tenders Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 5</div>
+  <h1>🏛️ מורשי חתימה — ניהול הליכי מכרז</h1>
+  <p class="sub">9 שלבי FSM מקצה לקצה — מאפיון ועד התקשרות<br>מסלול אישורים, חתימות, ועדות, מסמכים ו-audit מלא</p>
+</div>
+
+<!-- SLIDE 26 — 9 Stages -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">9 שלבי המכרז</h1>
+  <div class="stages">
+    <div class="stage-pill active">T0<br><small>בריף + פרוטוקול</small></div>
+    <div class="stage-pill">T1<br><small>אישור תקציבי</small></div>
+    <div class="stage-pill">T2<br><small>ועדת יציאה</small></div>
+    <div class="stage-pill">T3<br><small>חתימות</small></div>
+    <div class="stage-pill">T4<br><small>מינהל הרכש</small></div>
+    <div class="stage-pill">T5<br><small>פרוטוקול זכייה</small></div>
+    <div class="stage-pill">T6<br><small>ועדת זכייה</small></div>
+    <div class="stage-pill">T7<br><small>חתימות</small></div>
+    <div class="stage-pill">T8<br><small>התקשרות</small></div>
+  </div>
+  <div style="margin-top:32px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;max-width:800px">
+    <div class="card"><h3>↺ Pingpong</h3><p>שלבים T1, T2, T6 תומכים בגרסאות — "החזר לתיקונים" עם tracking מלא</p></div>
+    <div class="card"><h3>🔒 גייטים</h3><p>לא ניתן לעבור שלב עד שכל הדרישות מסומנות ✓</p></div>
+    <div class="card"><h3>📊 Audit מלא</h3><p>כל פעולה נרשמת — מי, מה, מתי. לא ניתן לשנות היסטוריה.</p></div>
+  </div>
+</div>
+
+<!-- SLIDE 27 — Approval Flow -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">מסלול אישורים — ללא מייל</h1>
+  <div class="timeline" style="margin:0 auto">
+    <div class="tl-item">
+      <div class="tl-num">1</div>
+      <div class="tl-content">
+        <h3>בקשת אישור נשלחת</h3>
+        <p>כותב הבריף בוחר מאשר מרשימת מורשי החתימה → מייל HTML RTL נשלח דרך Resend</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">2</div>
+      <div class="tl-content">
+        <h3>המאשר פותח לינק</h3>
+        <p>CTA במייל → מסך אישור ציבורי — ללא login. רואה את הבקשה המלאה + מסמכים מצורפים</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">3</div>
+      <div class="tl-content">
+        <h3>החלטה: אשר / דחה / החזר</h3>
+        <p>חתימה אלקטרונית + הערות + העלאת קובץ → ההחלטה מופיעה בהליך אוטומטית</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-num">4</div>
+      <div class="tl-content">
+        <h3>Multi-signer AND logic</h3>
+        <p>ניתן לדרוש חתימות מרובות — כולם חייבים לאשר. כל חותם רואה את הבקשה באופן עצמאי</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 28 — Document Management -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">ניהול מסמכים מתקדם</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card">
+      <div class="icon">📚</div>
+      <h3>ארכיון מסמכי הליך</h3>
+      <p>18 סוגי מסמכים לפי סדר ההליך. כפתור "תיקיית מסמכים" בראש הדף.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔄</div>
+      <h3>Versioning גרסאות</h3>
+      <p>כל מסמך — גרסה v1, v2, v3... עם track "בוקש שינוי", "הועלה גרסה חדשה", "אושר"</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔐</div>
+      <h3>RLS פר-הליך</h3>
+      <p>כל משתמש רואה רק את ההליכים שהוא בעליהם. ספקים רואים רק את שלהם.</p>
+    </div>
+  </div>
+  <div style="margin-top:28px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:20px 32px;text-align:center;max-width:700px">
+    <strong style="color:var(--accent)">צוות מורשי חתימה:</strong> 5 תפקידים מוגדרים פר-הליך — תקציבן, משפטן, חשב, סמנכ"ל, מנהלת ועדה. pre-fill אוטומטי בבקשות.
+  </div>
+</div>
+
+<!-- SLIDE 29 — Tenders Dashboard -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">דשבורד מכרזים — KPIs חיים</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card"><h3>⏱️ Lead Time ממוצע</h3><p>ימים ממועד פתיחה עד חתימה, פר שלב</p></div>
+    <div class="card"><h3>✅ % הליכים בזמן</h3><p>עמידה ב-SLA הגורם המקצועי</p></div>
+    <div class="card"><h3>🔁 % החזרות מועדה</h3><p>כמה הליכים חזרו מהוועדה לתיקונים</p></div>
+    <div class="card"><h3>⚠️ הפרות SLA</h3><p>30 יום אחרונים — רשימה קליקבילית</p></div>
+    <div class="card"><h3>📊 עומס פעיל</h3><p>בר עומס לפי 9 שלבים — היכן הצוואר</p></div>
+    <div class="card"><h3>📋 10 הפרות אחרונות</h3><p>לחיצה מנווטת ישירות להליך</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 8 — ROVED5
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 30 — Roved5 Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 6</div>
+  <h1>☁️ רובד 5</h1>
+  <p class="sub">327 שירותי ענן מאושרים לרכישה ממשלתית<br>AWS + GCP, חיפוש AI, השוואה, מועדפים, ייצוא</p>
+</div>
+
+<!-- SLIDE 31 — Roved5 Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">רובד 5 — יותר מקטלוג</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h3>חיפוש AI ברירת מחדל</h3>
+      <p>הקלדה → AI מחפש סמנטית. "אבטחת מידע" מוצא WAF, DLP, Encryption — גם ללא מק"ט מדויק</p>
+    </div>
+    <div class="card">
+      <div class="icon">⇄</div>
+      <h3>השוואת שירותים</h3>
+      <p>עד 4 שירותים זה-מול-זה. טבלה מלאה: מחיר, הנחה, ענן, סוג, מועד אישור, PS</p>
+    </div>
+    <div class="card">
+      <div class="icon">💬</div>
+      <h3>AI Chat צף</h3>
+      <p>"אני צריך פתרון לגיבוי נתונים רגישים" → 5 המלצות עם הסבר מה מתאים ולמה</p>
+    </div>
+    <div class="card">
+      <div class="icon">★</div>
+      <h3>מועדפים</h3>
+      <p>שמירת שירותים מועדפים ב-localStorage. פילטר מהיר "מועדפים שלי"</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔗</div>
+      <h3>קישור ציבורי</h3>
+      <p>/share/layer5 — גישה ללא login. לשתף עם ספקים, מינהל הרכש, גורמים חיצוניים</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚙️</div>
+      <h3>ניהול אדמין</h3>
+      <p>עריכה, הוספה, מחיקה של שירותים. העלאת Excel לעדכון קבוצתי</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 32 — Roved5 Desktop Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/real-b-desktop.jpeg" alt="רובד 5 desktop">
+  <div class="caption">רובד 5 — לוח בקרה: 5 KPI tiles + חיפוש + כרטיסים עשירים</div>
+</div>
+
+<!-- SLIDE 33 — Roved5 Chat -->
+<div class="slide slide-screen">
+  <img src="ss/real-b-chat.jpeg" alt="AI chat רובד 5">
+  <div class="caption">AI Chat צף — המלצות סמנטיות עם לינק ישיר לשירות בקטלוג</div>
+</div>
+
+<!-- SLIDE 34 — Roved5 Compare -->
+<div class="slide slide-screen">
+  <img src="ss/real-b-compare.jpeg" alt="השוואת שירותים רובד 5">
+  <div class="caption">מצב השוואה — עד 4 שירותים זה-מול-זה, כל השדות בטבלה</div>
+</div>
+
+<!-- SLIDE 35 — Roved5 Mobile Public -->
+<div class="slide slide-screen">
+  <img src="ss/roved5-public-mobile-390.jpeg" alt="רובד 5 mobile">
+  <div class="caption">קישור ציבורי (/share/layer5) — ללא login, מותאם לנייד, חיפוש AI פעיל</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 9 — WINNING SUPPLIERS
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 36 — Suppliers Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 7</div>
+  <h1>🏆 ספקים זוכים</h1>
+  <p class="sub">350 ספקים ממכרז דיגיטק 07-2023<br>עולמות טק + דיגיטל, סינון לפי אשכול, התמחות וגודל</p>
+</div>
+
+<!-- SLIDE 37 — Suppliers Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">ספקים זוכים — פיצול טק / דיגיטל</h1>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card" style="border-color:var(--blue)">
+      <div class="icon">🖥️</div>
+      <h3>עולם הטק — 148 ספקים</h3>
+      <p>נספח ד2: תכנון, פיתוח, חדשנות, ענן, תשתיות, אבטחה, DB<br>7 אשכולות | 43 התמחויות</p>
+    </div>
+    <div class="card" style="border-color:#7C3AED">
+      <div class="icon">🎨</div>
+      <h3>עולם הדיגיטל — 202 ספקים</h3>
+      <p>נספח ד1: תוכן, חווית משתמש, דאטה, שינוי תהליכים, ניהול מוצר<br>5 אשכולות | 25 התמחויות</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔍</div>
+      <h3>סינון מלא</h3>
+      <p>לפי אשכול + התמחות + גודל (גדול/קטן/ל.ר) + חיפוש טקסט. פגינציה 24 פר עמוד</p>
+    </div>
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>מודאל פרטים מלא</h3>
+      <p>הסכם, תוקף, מספר מכרז, התמחויות מקובצות לפי אשכול, מק"ט, גודל</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 10 — EXPERTISE CLUSTERS
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 38 — Expertise Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 8</div>
+  <h1>🧩 אשכולות והתמחויות</h1>
+  <p class="sub">12 אשכולות, 63 התמחויות — נספח ב' של מכרז דיגיטק<br>חיפוש AI + מגירת ספקים + מיפוי למודול הספקים</p>
+</div>
+
+<!-- SLIDE 39 — Expertise Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">אשכולות — ה"מילון" של ה-know-how</h1>
+  <div class="two-col-text">
+    <div class="col-block">
+      <h3>🗺️ מפת-חום ראשית</h3>
+      <p>12 אשכולות ב-heat map לפי עוצמת שימוש. לחיצה → 63 ההתמחויות של האשכול עם תיאור, פעילויות ותוצרים</p>
+    </div>
+    <div class="col-block">
+      <h3>🤖 חיפוש AI</h3>
+      <p>"מה כוללת ההתמחות ב-Data Governance?" → Gemini מחזיר: אשכול מתאים + פעילויות + מה עוברים לשלב הבא</p>
+    </div>
+    <div class="col-block">
+      <h3>🏢 מגירת ספקים</h3>
+      <p>מכל התמחות — כפתור "צפה בספקים" פותח מגירה עם ספקי הדיגיטל/טק המתאימים לאשכול הספציפי</p>
+    </div>
+    <div class="col-block">
+      <h3>🔗 מיפוי מדויק</h3>
+      <p>מיפוי מלא לכל 63 ההתמחויות → שמות מקבילים בנספחי הספקים. סינון ברמת ההתמחות ממש</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 11 — IMPLEMENTATION PLAN
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 40 — ImplPlan Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 9</div>
+  <h1>🗺️ תכנית יישום</h1>
+  <p class="sub">6 טאבים: סופר-בריף · תקציב · גאנט · תקנים · סיכונים · שכבות<br>ייצוא HTML עצמאי מלא + PDF</p>
+</div>
+
+<!-- SLIDE 41 — ImplPlan 6 Tabs -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">תכנית יישום — 6 טאבים</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card">
+      <div class="icon">📑</div>
+      <h3>סופר-בריף</h3>
+      <p>עד 3 בריפים → שורות תוצר (תכ"ם / AI-ML / מותאם). תמחור אוטומטי מקטלוג המחירים</p>
+    </div>
+    <div class="card">
+      <div class="icon">💰</div>
+      <h3>תקציב</h3>
+      <p>ריזרב, מע"מ, FX, ענן, עלויות נוספות. תזרים חודשי בר-chart</p>
+    </div>
+    <div class="card">
+      <div class="icon">📅</div>
+      <h3>גאנט + תקנים</h3>
+      <p>עורך גאנט ויזואלי (שלב/משימה/אבן דרך) + heatmap FTE צבוע פר-תפקיד פר-חודש</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>אבני דרך + סיכונים</h3>
+      <p>מטריצת סיכונים עם pill חומרה דינמי + תלויות בין-בריפים</p>
+    </div>
+    <div class="card">
+      <div class="icon">🗄️</div>
+      <h3>שכבות נתונים</h3>
+      <p>ארכיטקטורת שכבות: אפליקציה / סמנטית / אגם / תשתית. עלות נגזרת פר-שכבה</p>
+    </div>
+    <div class="card">
+      <div class="icon">⬇️</div>
+      <h3>ייצוא מלא</h3>
+      <p>HTML עצמאי מלא (כל 6 הסקשנים, inline CSS) + PDF. לשיתוף עם מינהל הרכש</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 12 — ADMIN & PLATFORM
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 42 — Admin Intro -->
+<div class="slide slide-blue">
+  <div class="mod-badge">מודול 10</div>
+  <h1>⚙️ מינהל מערכת</h1>
+  <p class="sub">9 טאבים לניהול מלא: משתמשים, קטלוגים, בריאות, ביצועים<br>RLS מלא, audit trail, ניטור חי</p>
+</div>
+
+<!-- SLIDE 43 — Admin Features -->
+<div class="slide slide-dark">
+  <h1 style="font-size:1.8rem;text-align:center;margin-bottom:28px">9 טאבים — ניהול מלא</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card"><h3>👥 משתמשים</h3><p>רשימה, הרשאות, אדמין toggle, תמונת פרופיל</p></div>
+    <div class="card"><h3>📊 אנליטיקס</h3><p>שימוש פר-מודול, חישובים, בריפים, מכרזים — גרפים חיים</p></div>
+    <div class="card"><h3>☁️ קטלוג רובד 5</h3><p>עריכת שירות בודד, העלאת Excel לעדכון קבוצתי, ולידציה</p></div>
+    <div class="card"><h3>🏥 בריאות מערכת</h3><p>Supabase latency, API calls, errors, storage usage</p></div>
+    <div class="card"><h3>⚠️ שגיאות</h3><p>לוג שגיאות אחרונות עם stack trace ו-filter</p></div>
+    <div class="card"><h3>📋 Audit</h3><p>כל פעולה — מי, מה, מתי. לא ניתן לשנות.</p></div>
+  </div>
+</div>
+
+<!-- SLIDE 44 — Admin Screenshot -->
+<div class="slide slide-screen">
+  <img src="ss/admin-analytics-tab.png" alt="אדמין אנליטיקס">
+  <div class="caption">פאנל אדמין — טאב אנליטיקס: שימוש לפי מודול בגרף חי</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 13 — PLATFORM & TECH
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 45 — Tech Stack -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">מחסנית טכנולוגית</h1>
+  <div class="cards cards-3" style="max-width:950px">
+    <div class="card">
+      <div class="icon">⚛️</div>
+      <h3>Frontend</h3>
+      <p>React 19 + TypeScript + Vite 8<br>CSS Modules, Heebo, RTL מלא<br>Mobile-first, responsive</p>
+    </div>
+    <div class="card">
+      <div class="icon">🗄️</div>
+      <h3>Database</h3>
+      <p>Supabase PostgreSQL<br>RLS פר-משתמש על כל טבלה<br>Real-time, Storage, Auth</p>
+    </div>
+    <div class="card">
+      <div class="icon">🚀</div>
+      <h3>Infrastructure</h3>
+      <p>Vercel (Serverless Functions)<br>Google OAuth + Email Auth<br>GitHub Actions CI/CD</p>
+    </div>
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h3>AI</h3>
+      <p>Gemini 2.5 Flash<br>Structured output (JSON schema)<br>thinkingBudget:0 → ~2–5 שניות</p>
+    </div>
+    <div class="card">
+      <div class="icon">📧</div>
+      <h3>Notifications</h3>
+      <p>Resend SDK<br>HTML RTL, CTA button<br>Multi-recipient, token-based</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔒</div>
+      <h3>Auth & Security</h3>
+      <p>Supabase Auth (JWT)<br>RLS על 100% הטבלאות<br>SECURITY DEFINER RPCs</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 46 — Security -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">אבטחת מידע — ממשלתי-first</h1>
+  <div class="cards cards-2" style="max-width:900px">
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Row Level Security מלא</h3>
+      <p>כל משתמש רואה רק את הנתונים שלו. לא ניתן לעקוף — מוגדר ב-DB ברמת PostgreSQL, לא ב-API</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔑</div>
+      <h3>JWT + OAuth</h3>
+      <p>Google OAuth וכניסה עם מייל. כל בקשה API דורשת token תקף. אין סיסמאות plaintext</p>
+    </div>
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>Audit Trail</h3>
+      <p>כל שינוי נרשם — FSM, חתימות, מסמכים, שינויי סטטוס. לא ניתן לשנות היסטוריה</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔐</div>
+      <h3>Secrets Management</h3>
+      <p>כל ה-API keys ב-Vercel environment variables. לא ב-קוד, לא ב-git. GEMINI_KEY, RESEND_KEY בנפרד</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 47 — Multi-tenancy ready -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:28px">ארכיטקטורה — מוכן לסקייל ממשלתי</h1>
+  <div class="two-col-text">
+    <div class="col-block">
+      <h3>📐 מחיצות סכמה</h3>
+      <p>תבנית "schema-per-app" של Postgres: eligibility, recruit — כל אפליקציה בסכמה נפרדת, DB אחד. מוכן להוספת משרדים נוספים</p>
+    </div>
+    <div class="col-block">
+      <h3>🔄 Deploy אוטומטי</h3>
+      <p>push ל-develop → Vercel preview בדקות. push ל-main → production. ללא downtime, ללא התערבות ידנית</p>
+    </div>
+    <div class="col-block">
+      <h3>🌐 URL ציבורי מבודד</h3>
+      <p>/share/layer5 — גישה ציבורית לרובד 5 בלבד, ללא login, ללא חשיפת מודולים מוגנים</p>
+    </div>
+    <div class="col-block">
+      <h3>📊 Keep-Alive אוטומטי</h3>
+      <p>GitHub Actions מפנג את ה-DB כל יום — Supabase לא נכנס להשהיה. SLA של 99.9% זמינות</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ACT 14 — CLOSING
+     ═══════════════════════════════════════════════════ -->
+
+<!-- SLIDE 48 — Before/After Summary -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">מה משתנה עם LIBA</h1>
+  <div style="width:100%;max-width:900px">
+    <table class="tbl" style="color:var(--text);background:#fff;border-radius:12px;overflow:hidden">
+      <thead>
+        <tr><th>תהליך</th><th>לפני LIBA</th><th>עם LIBA</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>תמחור תכ"ם</td><td>Excel + 2–3 שעות</td><td>wizard 10 דקות + AI autofill</td></tr>
+        <tr><td>כתיבת בריף</td><td>Word + 40 שעות</td><td>10 שלבים + AI, 2–4 שעות</td></tr>
+        <tr><td>בחירת שירות ענן</td><td>חיפוש ידני ב-PDF</td><td>חיפוש AI ב-327 שירותים</td></tr>
+        <tr><td>מסלול אישורים</td><td>מייל + WhatsApp</td><td>token + חתימה, audit trail</td></tr>
+        <tr><td>מעקב מכרז</td><td>ספרדשיט</td><td>FSM 9 שלבים + KPI dashboard</td></tr>
+        <tr><td>מציאת ספק</td><td>Google + ניחוש</td><td>350 ספקים מסוננים + מגירה</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SLIDE 49 — Modules Summary -->
+<div class="slide slide-dark">
+  <h1 style="font-size:2rem;text-align:center;margin-bottom:32px">LIBA — 10 מודולים, מקצה לקצה</h1>
+  <div class="cards cards-4" style="max-width:1100px">
+    <div class="card" style="border-color:var(--teal)"><div class="icon">🧮</div><h3>תכ"ם</h3><p>37 תפקידים, AI autofill</p></div>
+    <div class="card" style="border-color:var(--teal)"><div class="icon">🤖</div><h3>AI/ML</h3><p>16 תוצרים, תקציב חי</p></div>
+    <div class="card" style="border-color:var(--teal)"><div class="icon">📄</div><h3>בריף</h3><p>10 שלבים, Word ממשלתי</p></div>
+    <div class="card" style="border-color:var(--teal)"><div class="icon">🏛️</div><h3>מכרז</h3><p>FSM 9 שלבים, חתימות</p></div>
+    <div class="card" style="border-color:var(--blue)"><div class="icon">☁️</div><h3>רובד 5</h3><p>327 שירותים, AI chat</p></div>
+    <div class="card" style="border-color:var(--blue)"><div class="icon">🏆</div><h3>ספקים</h3><p>350 ספקים, טק+דיגיטל</p></div>
+    <div class="card" style="border-color:var(--blue)"><div class="icon">🧩</div><h3>אשכולות</h3><p>63 התמחויות, AI + מגירה</p></div>
+    <div class="card" style="border-color:var(--blue)"><div class="icon">🗺️</div><h3>תכנית יישום</h3><p>גאנט, תקנים, ייצוא HTML</p></div>
+    <div class="card" style="border-color:var(--accent)"><div class="icon">💡</div><h3>מרכז ידע</h3><p>AI navigator, מסע מלא</p></div>
+    <div class="card" style="border-color:var(--accent)"><div class="icon">⚙️</div><h3>אדמין</h3><p>9 טאבים, audit, KPIs</p></div>
+  </div>
+</div>
+
+<!-- SLIDE 50 — Closing -->
+<div class="slide slide-dark">
+  <div class="liba-logo" style="font-size:5rem">LI<span>B</span>A</div>
+  <div class="divider"></div>
+  <h2 style="font-size:2rem;font-weight:300;color:#fff;text-align:center;margin:0">מערכת ניהול רכש ממשלתי</h2>
+  <p style="font-size:1.1rem;color:var(--gray);margin-top:16px;text-align:center">מאפיון הצורך ועד חתימת ההסכם — במקום אחד</p>
+  <div style="margin-top:48px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
+    <span class="tag tag-blue">React 19 + TypeScript</span>
+    <span class="tag tag-teal">Supabase + PostgreSQL</span>
+    <span class="tag tag-green">Vercel + Gemini AI</span>
+    <span class="tag tag-amber">ממשלתי-first, RTL, Heebo</span>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Progress & Nav -->
+<div id="progress"></div>
+<div id="nav">
+  <button class="nav-btn" id="prev">→ הקודם</button>
+  <span id="counter">1 / 50</span>
+  <button class="nav-btn" id="next">הבא ←</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+
+function go(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(total - 1, n));
+  slides[cur].classList.add('active');
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+  document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === total - 1;
+}
+
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') go(cur + 1);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') go(cur - 1);
+});
+
+// Touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+});
+
+go(0);
+</script>
+</body>
+</html>

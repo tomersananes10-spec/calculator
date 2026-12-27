@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפים — תפריט מערכת הגיוס</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f172a; --primary:#1e40af; --primary-light:#3b82f6;
+    --recruit:#ec4899; --recruit2:#d946ef;
+    --text:#0f172a; --text2:#475569; --text3:#94a3b8; --bg:#f8fafc; --surface:#fff; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Heebo',sans-serif}
+  body{background:#334155;color:#fff;padding:22px}
+  h1{text-align:center;font-size:22px;font-weight:900}
+  .sub{text-align:center;color:#cbd5e1;font-size:13px;margin:6px 0 18px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+  .tab{padding:9px 18px;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:700;font-size:14px;cursor:pointer}
+  .tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .variant{display:none}.variant.show{display:block}
+  .state{color:#cbd5e1;font-size:12.5px;font-weight:700;margin:14px 0 6px;text-align:center}
+  .vtitle{text-align:center;font-weight:800;margin-bottom:4px;font-size:16px}
+  .vdesc{text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px}
+
+  /* shared topbar pieces */
+  .bar{background:var(--navy);color:#fff;display:flex;align-items:center;height:56px;padding:0 16px;gap:14px;border-radius:10px}
+  .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--recruit),var(--recruit2));display:grid;place-items:center;font-size:15px;flex-shrink:0}
+  .brandName{font-weight:900;font-size:17px}
+  .brandSub{font-size:10.5px;opacity:.65}
+  .exit{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .exit:hover{background:rgba(255,255,255,.16)}
+  .tabsN{display:flex;gap:2px;flex:1;overflow:hidden}
+  .t{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;color:#cbd5e1;white-space:nowrap;cursor:pointer}
+  .t.on{background:rgba(59,130,246,.22);color:#fff}
+  .t:hover{background:rgba(255,255,255,.08)}
+  .user{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+  .uAv{width:24px;height:24px;border-radius:50%;background:var(--primary);display:grid;place-items:center;font-size:12px}
+  .chip{background:rgba(255,255,255,.14);border-radius:999px;padding:1px 7px;font-size:11px}
+  .spacer{flex:1}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:13px;color:#cbd5e1}
+  .crumb a{color:#93c5fd;cursor:pointer;font-weight:700}
+  .crumb .sep{opacity:.4}
+  .crumb .cur{color:#fff;font-weight:800}
+  .tname{background:rgba(236,72,153,.18);border:1px solid rgba(236,72,153,.4);border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#fbcfe8;white-space:nowrap}
+
+  .frame{max-width:1080px;margin:0 auto}
+  .page{background:var(--bg);border-radius:0 0 10px 10px;padding:18px;color:var(--text);min-height:90px;border:1px solid #1e293b;border-top:none}
+  .page b{color:var(--text)}
+  .page small{color:var(--text3)}
+</style>
+</head>
+<body>
+  <h1>תפריט מערכת הגיוס — 3 כיווני סדר</h1>
+  <div class="sub">כל כיוון מוצג בשני מצבים: דף הבית (רשימת גיוסים) · בתוך גיוס פעיל</div>
+  <div class="tabs">
+    <button class="tab active" onclick="pick('A',this)">A · פירורי לחם</button>
+    <button class="tab" onclick="pick('B',this)">B · יציאה מופרדת + הקשר גיוס</button>
+    <button class="tab" onclick="pick('C',this)">C · לוגו=בית, יציאה מינימלית</button>
+  </div>
+
+  <!-- ===================== A ===================== -->
+  <section class="variant show" id="A">
+    <div class="vtitle">A · פירורי לחם (Breadcrumb)</div>
+    <div class="vdesc">"ליבה / גיוס" כפירור קליק — מבטל את כפתור "בית" הכחול ואת "לליבה" הכפול. ההקשר ברור מהנתיב.</div>
+    <div class="frame">
+      <div class="state">מצב 1 · דף הבית</div>
+      <div class="bar">
+        <div class="logo">🎯</div>
+        <div class="crumb"><a>🏛️ ליבה</a><span class="sep">/</span><span class="cur">גיוס — SmartItur</span></div>
+        <div class="spacer"></div>
+        <div class="user"><span>Tomer</span><span class="chip">מנהל</span><span class="uAv">T</span></div>
+      </div>
+      <div class="page"><b>מה מגייסים היום?</b> · <small>רשימת הגיוסים + "פתיחת גיוס חדש"</small></div>
+    </div>
+    <div class="frame" style="margin-top:14px">
+      <div class="state">מצב 2 · בתוך גיוס</div>
+      <div class="bar">
+        <div class="logo">🎯</div>
+        <div class="crumb"><a>🏛️ ליבה</a><span class="sep">/</span><a>גיוס</a><span class="sep">/</span><span class="cur">מנהל/ת דאטה</span></div>
+        <div class="tabsN" style="margin-right:10px"><span class="t">מועמדים</span><span class="t">תנאי סף</span><span class="t on">מפ"ל</span><span class="t">מבחנים</span><span class="t">ראיונות</span><span class="t">ממליצים</span><span class="t">סיכום</span></div>
+        <div class="user"><span class="uAv">T</span></div>
+      </div>
+      <div class="page"><b>מפ"ל — מנהל/ת דאטה</b> · <small>הטאבים = שלבי התהליך; הפירור מראה איפה אתה</small></div>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="variant" id="B">
+    <div class="vtitle">B · יציאה מופרדת + "גלולת" הגיוס הנוכחי</div>
+    <div class="vdesc">"⬅ לליבה" קטן ומובדל בקצה (יציאה כלפי מעלה). שם הגיוס הנוכחי כ-chip ורוד בולט. "בית" נעלם — הלוגו הוא הבית.</div>
+    <div class="frame">
+      <div class="state">מצב 1 · דף הבית</div>
+      <div class="bar">
+        <button class="exit">⬅ לליבה</button>
+        <div class="logo">🎯</div>
+        <div><div class="brandName">SmartItur</div><div class="brandSub">גיוס חכם</div></div>
+        <div class="spacer"></div>
+        <div class="user"><span>Tomer</span><span class="chip">מנהל</span><span class="uAv">T</span></div>
+      </div>
+      <div class="page"><b>מה מגייסים היום?</b> · <small>אין טאבי שלבים בדף הבית — נקי</small></div>
+    </div>
+    <div class="frame" style="margin-top:14px">
+      <div class="state">מצב 2 · בתוך גיוס</div>
+      <div class="bar">
+        <button class="exit">⬅ לליבה</button>
+        <div class="logo" onclick="">🎯</div>
+        <span class="tname">📋 מנהל/ת דאטה</span>
+        <div class="tabsN"><span class="t">מועמדים</span><span class="t">תנאי סף</span><span class="t on">מפ"ל</span><span class="t">מבחנים</span><span class="t">ראיונות</span><span class="t">ממליצים</span><span class="t">סיכום</span></div>
+        <div class="user"><span class="uAv">T</span></div>
+      </div>
+      <div class="page"><b>מפ"ל — מנהל/ת דאטה</b> · <small>ה-chip הוורוד = הגיוס הפעיל; לחיצה על הלוגו = חזרה לרשימת הגיוסים</small></div>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="variant" id="C">
+    <div class="vtitle">C · לוגו = בית · יציאה מינימלית</div>
+    <div class="vdesc">הכי מצומצם. הלוגו+שם לחיצים (=בית/רשימת גיוסים). "לליבה" הוא חץ קטן בלבד בקצה. שורה אחת נקייה.</div>
+    <div class="frame">
+      <div class="state">מצב 1 · דף הבית</div>
+      <div class="bar">
+        <div class="logo">🎯</div>
+        <div><div class="brandName">SmartItur</div><div class="brandSub">גיוס חכם</div></div>
+        <div class="spacer"></div>
+        <div class="user"><span>Tomer</span><span class="chip">מנהל</span><span class="uAv">T</span></div>
+        <button class="exit" title="חזרה לליבה" style="padding:6px 10px">⬅</button>
+      </div>
+      <div class="page"><b>מה מגייסים היום?</b> · <small>הלוגו לחיץ = בית; החץ בקצה = יציאה לליבה</small></div>
+    </div>
+    <div class="frame" style="margin-top:14px">
+      <div class="state">מצב 2 · בתוך גיוס</div>
+      <div class="bar">
+        <div class="logo">🎯</div>
+        <div><div class="brandName" style="font-size:14px">מנהל/ת דאטה</div><div class="brandSub">SmartItur · גיוס</div></div>
+        <div class="tabsN" style="margin-right:8px"><span class="t">מועמדים</span><span class="t">תנאי סף</span><span class="t on">מפ"ל</span><span class="t">מבחנים</span><span class="t">ראיונות</span><span class="t">ממליצים</span><span class="t">סיכום</span></div>
+        <div class="user"><span class="uAv">T</span></div>
+        <button class="exit" title="חזרה לליבה" style="padding:6px 10px">⬅</button>
+      </div>
+      <div class="page"><b>מפ"ל — מנהל/ת דאטה</b> · <small>שם הגיוס מחליף את המיתוג בכותרת; החץ בקצה = יציאה</small></div>
+    </div>
+  </section>
+
+<script>
+  function pick(id,el){
+    document.querySelectorAll('.variant').forEach(v=>v.classList.remove('show'));
+    document.getElementById(id).classList.add('show');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

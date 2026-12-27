@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 
 const BYPASS_AUTH = import.meta.env.VITE_BYPASS_AUTH === 'true'
 
+const AUTH_REDIRECT_BASE = import.meta.env.VITE_APP_URL || window.location.origin
+
 const MOCK_USER = {
   id: '00000000-0000-0000-0000-000000000000',
   email: 'dev@localhost',
@@ -71,7 +73,7 @@ export function useAuth(): AuthState {
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login`,
+      redirectTo: `${AUTH_REDIRECT_BASE}/login`,
     })
     return { error }
   }
@@ -79,7 +81,7 @@ export function useAuth(): AuthState {
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${AUTH_REDIRECT_BASE}/auth/callback` },
     })
     return { error }
   }
