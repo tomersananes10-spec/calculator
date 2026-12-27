@@ -25,6 +25,8 @@ export interface Tender {
   manager_id: string | null;
   has_cvs: boolean;
   disabled_stages: string[];
+  /** שמות מותאמים לשלבים מובנים, פר-גיוס. key של שלב → שם לתצוגה. למשל {"mapal":"סינון ראשוני"} */
+  stage_labels: Record<string, string>;
 }
 
 /* ——— שלבים מותאמים אישית ——— */

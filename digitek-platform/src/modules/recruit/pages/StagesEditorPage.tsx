@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseRecruit';
 import { useData } from '../hooks/useData';
-import { BUILTIN_STAGES, BUILTIN_LABEL, buildPipeline } from '../lib/stages';
+import { BUILTIN_STAGES, stageLabel, buildPipeline } from '../lib/stages';
 import type { CustomScoring, CustomCriterion, CustomStage } from '../types';
 
 const ICONS = ['📁', '📎', '📊', '📝', '🎤', '⭐', '🏆', '💼', '🧩', '📋', '🎨', '💻', '🔍', '🗂️', '📈', '🧠', '🎯', '🛠️'];
@@ -34,7 +34,7 @@ export default function StagesEditorPage() {
   const [iconOpen, setIconOpen] = useState(false);
   const [warnStage, setWarnStage] = useState<{ builtin: boolean; key: string; name: string; nextName?: string } | null>(null);
 
-  const pipeline = useMemo(() => buildPipeline(data.customStages, disabled), [data.customStages, disabled]);
+  const pipeline = useMemo(() => buildPipeline(data.customStages, disabled, tender?.stage_labels), [data.customStages, disabled, tender?.stage_labels]);
 
   const openNew = (afterKey: string) => { setEditId(null); setDraft(emptyDraft(afterKey)); setStep(1); setIconOpen(false); };
   const openEdit = (s: CustomStage) => {
@@ -104,7 +104,7 @@ export default function StagesEditorPage() {
               {i > 0 && <button className="seAdd" title="הוסף שלב כאן" onClick={() => openNew(prevBuiltinKey(pipeline, i))}>＋</button>}
               <div className={`seNode ${it.type === 'custom' ? 'custom' : ''}`}>
                 <span className="seDel" title={it.type === 'builtin' ? 'הסתר שלב' : 'מחק שלב'}
-                  onClick={() => setWarnStage({ builtin: it.type === 'builtin', key: it.key, name: BUILTIN_LABEL[it.key] ?? (it.type === 'custom' ? it.stage.name : it.label), nextName: pipeline[i + 1]?.label })}>🗑</span>
+                  onClick={() => setWarnStage({ builtin: it.type === 'builtin', key: it.key, name: it.type === 'custom' ? it.stage.name : stageLabel(it.key, tender?.stage_labels), nextName: pipeline[i + 1]?.label })}>🗑</span>
                 {it.type === 'custom' && <span className="seEdit" title="ערוך" onClick={() => openEdit(it.stage)}>✎</span>}
                 <div className="seNodeName">{it.label}</div>
                 <small className="dim">{it.type === 'builtin' ? 'שלב מובנה' : customMeta(it.stage)}</small>
@@ -118,7 +118,7 @@ export default function StagesEditorPage() {
             <small className="dim">שלבים מובנים שהוסתרו:</small>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
               {hiddenBuiltins.map(b => (
-                <button key={b.key} className="fbtn" onClick={() => void enableBuiltin(b.key)}>↩ החזר: {BUILTIN_LABEL[b.key]}</button>
+                <button key={b.key} className="fbtn" onClick={() => void enableBuiltin(b.key)}>↩ החזר: {stageLabel(b.key, tender?.stage_labels)}</button>
               ))}
             </div>
           </div>
@@ -129,6 +129,7 @@ export default function StagesEditorPage() {
         <WizardModal
           draft={draft} setDraft={setDraft} step={step} setStep={setStep}
           iconOpen={iconOpen} setIconOpen={setIconOpen} editId={editId} canNext={canNext}
+          labels={tender?.stage_labels}
           onCancel={() => { setDraft(null); setEditId(null); }} onSave={() => void saveStage()}
         />
       )}
@@ -170,10 +171,10 @@ function customMeta(s: CustomStage): string {
   return parts.join(' · ') || 'שלב מותאם';
 }
 
-function WizardModal({ draft, setDraft, step, setStep, iconOpen, setIconOpen, editId, canNext, onCancel, onSave }: {
+function WizardModal({ draft, setDraft, step, setStep, iconOpen, setIconOpen, editId, canNext, labels, onCancel, onSave }: {
   draft: Draft; setDraft: (d: Draft) => void; step: number; setStep: (n: number) => void;
   iconOpen: boolean; setIconOpen: (b: boolean) => void; editId: string | null; canNext: boolean;
-  onCancel: () => void; onSave: () => void;
+  labels?: Record<string, string>; onCancel: () => void; onSave: () => void;
 }) {
   const LBL = ['שם השלב', 'מה עושים בשלב', 'מיקום והשפעה', 'סיכום'];
   const upd = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
@@ -240,7 +241,7 @@ function WizardModal({ draft, setDraft, step, setStep, iconOpen, setIconOpen, ed
           <div>
             <div className="field"><label>ייכנס אחרי השלב:</label>
               <select value={draft.after_key} onChange={e => upd({ after_key: e.target.value })}>
-                {BUILTIN_STAGES.map(b => <option key={b.key} value={b.key}>{BUILTIN_LABEL[b.key]}</option>)}
+                {BUILTIN_STAGES.map(b => <option key={b.key} value={b.key}>{stageLabel(b.key, labels)}</option>)}
               </select>
             </div>
             <label className="seCheck"><input type="checkbox" checked={draft.gate} onChange={e => upd({ gate: e.target.checked })} /> <span><b>שער מעבר</b> — רק מי שעובר את השלב ימשיך לשלב הבא</span></label>
@@ -260,7 +261,7 @@ function WizardModal({ draft, setDraft, step, setStep, iconOpen, setIconOpen, ed
               <ul style={{ margin: '0 20px', lineHeight: 1.9 }}>
                 <li>מצורף: <b>{attach}</b></li>
                 <li>שיטת הערכה: <b>{ty.t}</b></li>
-                <li>מיקום: אחרי <b>{BUILTIN_LABEL[draft.after_key]}</b></li>
+                <li>מיקום: אחרי <b>{stageLabel(draft.after_key, labels)}</b></li>
                 <li>{draft.gate ? '✅ שער מעבר' : '⬜ ללא שער'} · {draft.weighted ? 'נספר בציון (' + draft.weight + '%)' : 'לא נספר בציון'}</li>
               </ul>
             </div>

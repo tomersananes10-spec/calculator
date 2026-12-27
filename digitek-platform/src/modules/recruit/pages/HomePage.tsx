@@ -4,7 +4,7 @@ import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import type { Tender, CustomStage } from '../types';
-import { buildPipeline, BUILTIN_LABEL, type PipelineItem } from '../lib/stages';
+import { buildPipeline, stageLabel, type PipelineItem } from '../lib/stages';
 
 interface TenderCounts {
   candidates: number;
@@ -13,7 +13,8 @@ interface TenderCounts {
   interviewed: number;
 }
 
-const plainLabel = (p: PipelineItem) => p.type === 'builtin' ? (BUILTIN_LABEL[p.key] ?? p.label) : p.stage.name;
+const plainLabel = (p: PipelineItem, labels?: Record<string, string>) =>
+  p.type === 'builtin' ? stageLabel(p.key, labels) : p.stage.name;
 
 export default function HomePage() {
   const { profile } = useAuth();
@@ -84,7 +85,7 @@ export default function HomePage() {
   const managerName = (t: Tender) =>
     data.users.find(u => u.id === t.manager_id)?.full_name || '—';
 
-  const pipelineFor = (t: Tender) => buildPipeline(customByTender[t.id] ?? [], t.disabled_stages ?? []);
+  const pipelineFor = (t: Tender) => buildPipeline(customByTender[t.id] ?? [], t.disabled_stages ?? [], t.stage_labels);
 
   /** אינדקס השלב הנוכחי בצינור הגיוס לפי הנתונים בפועל */
   const currentIdx = (t: Tender, pipe: PipelineItem[]): number => {
@@ -130,7 +131,7 @@ export default function HomePage() {
             return (
               <div key={t.id} className={`hpCard ${closed ? 'closed' : ''}`} onClick={() => openTender(t)}>
                 <span className={`hpStatus ${closed ? 'closed' : waiting ? 'wait' : 'active'}`}>
-                  {closed ? '✓ הסתיים' : waiting ? '⏳ ממתין לקו"ח' : `● פעיל — שלב ${cur + 1} ${curItem ? plainLabel(curItem) : ''}`}
+                  {closed ? '✓ הסתיים' : waiting ? '⏳ ממתין לקו"ח' : `● פעיל — שלב ${cur + 1} ${curItem ? plainLabel(curItem, t.stage_labels) : ''}`}
                 </span>
                 <h3>{t.number}</h3>
                 <div className="hpRole">{t.role_title || t.title}</div>
@@ -150,7 +151,7 @@ export default function HomePage() {
                       className={`hpModChip ${closed || i < cur ? 'done' : i === cur && !waiting ? 'cur' : ''}`}
                       onClick={e => { e.stopPropagation(); data.setTenderId(t.id); nav(p.path); }}
                     >
-                      {plainLabel(p)}{(closed || i < cur) ? ' ✓' : ''}
+                      {plainLabel(p, t.stage_labels)}{(closed || i < cur) ? ' ✓' : ''}
                     </span>
                   ))}
                 </div>

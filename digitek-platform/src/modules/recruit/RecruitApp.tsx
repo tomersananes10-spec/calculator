@@ -30,7 +30,7 @@ function Layout({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
   const role = profile!.role;
   const [menuOpen, setMenuOpen] = useState(false);
-  const pipeline = buildPipeline(customStages, tender?.disabled_stages ?? []);
+  const pipeline = buildPipeline(customStages, tender?.disabled_stages ?? [], tender?.stage_labels);
   // מסכים גלובליים (בית/ניהול/פרופיל) — לא שייכים לגיוס, ולכן ללא טאבי מודולים
   const globalScreens = ['/recruit/home', '/recruit/admin', '/recruit/profile'];
   const isGlobal = globalScreens.includes(loc.pathname);

@@ -2,6 +2,7 @@ import type { CustomStage, CustomStageEntry, RecruitRole } from '../types';
 
 export interface BuiltinStage {
   key: string;
+  icon: string;
   label: string;
   path: string;
   disableable: boolean;
@@ -10,28 +11,35 @@ export interface BuiltinStage {
 
 /** השלבים המובנים של צינור הגיוס (לפי הסדר) */
 export const BUILTIN_STAGES: BuiltinStage[] = [
-  { key: 'hr', label: '🗂️ תנאי סף', path: '/recruit/hr', disableable: true, roles: ['admin', 'viewer'] },
-  { key: 'mapal', label: '📊 מפ"ל', path: '/recruit/mapal', disableable: true, roles: ['admin', 'viewer'] },
-  { key: 'tests', label: '📝 מבחנים', path: '/recruit/tests', disableable: true, roles: ['admin', 'viewer'] },
-  { key: 'interviews', label: '🎤 ראיונות', path: '/recruit/interviews', disableable: false, roles: ['admin', 'interviewer', 'viewer'] },
-  { key: 'references', label: '👥 ממליצים', path: '/recruit/references', disableable: true, roles: ['admin', 'viewer'] },
-  { key: 'summary', label: '🏁 סיכום', path: '/recruit/summary', disableable: false, roles: ['admin', 'viewer'] },
+  { key: 'hr', icon: '🗂️', label: '🗂️ תנאי סף', path: '/recruit/hr', disableable: true, roles: ['admin', 'viewer'] },
+  { key: 'mapal', icon: '📊', label: '📊 מפ"ל', path: '/recruit/mapal', disableable: true, roles: ['admin', 'viewer'] },
+  { key: 'tests', icon: '📝', label: '📝 מבחנים', path: '/recruit/tests', disableable: true, roles: ['admin', 'viewer'] },
+  { key: 'interviews', icon: '🎤', label: '🎤 ראיונות', path: '/recruit/interviews', disableable: false, roles: ['admin', 'interviewer', 'viewer'] },
+  { key: 'references', icon: '👥', label: '👥 ממליצים', path: '/recruit/references', disableable: true, roles: ['admin', 'viewer'] },
+  { key: 'summary', icon: '🏁', label: '🏁 סיכום', path: '/recruit/summary', disableable: false, roles: ['admin', 'viewer'] },
 ];
 
 export const BUILTIN_LABEL: Record<string, string> = {
   hr: 'תנאי סף', mapal: 'מפ"ל', tests: 'מבחנים', interviews: 'ראיונות', references: 'ממליצים', summary: 'סיכום',
 };
 
+/** שם התצוגה של שלב מובנה — override פר-גיוס (stage_labels) אם קיים, אחרת ברירת המחדל */
+export function stageLabel(key: string, labels?: Record<string, string>): string {
+  const override = labels?.[key]?.trim();
+  return override || BUILTIN_LABEL[key] || key;
+}
+
 export type PipelineItem =
   | { type: 'builtin'; key: string; label: string; path: string; roles: RecruitRole[] }
   | { type: 'custom'; key: string; label: string; path: string; roles: RecruitRole[]; stage: CustomStage };
 
-/** בונה את צינור הגיוס בפועל: שלבים מובנים (פרט למושבתים) + שלבים מותאמים במיקומם */
-export function buildPipeline(customStages: CustomStage[], disabled: string[]): PipelineItem[] {
+/** בונה את צינור הגיוס בפועל: שלבים מובנים (פרט למושבתים) + שלבים מותאמים במיקומם.
+ *  labels — override שמות פר-גיוס (tender.stage_labels); אם לא סופק, שמות ברירת המחדל. */
+export function buildPipeline(customStages: CustomStage[], disabled: string[], labels?: Record<string, string>): PipelineItem[] {
   const out: PipelineItem[] = [];
   for (const b of BUILTIN_STAGES) {
     if (!disabled.includes(b.key)) {
-      out.push({ type: 'builtin', key: b.key, label: b.label, path: b.path, roles: b.roles });
+      out.push({ type: 'builtin', key: b.key, label: `${b.icon} ${stageLabel(b.key, labels)}`, path: b.path, roles: b.roles });
     }
     customStages
       .filter(c => c.after_key === b.key)

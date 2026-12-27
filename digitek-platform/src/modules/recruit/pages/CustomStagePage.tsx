@@ -4,7 +4,7 @@ import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { avg, calcTotal, effScores, IV_CRITERIA } from '../lib/calc';
-import { BUILTIN_LABEL } from '../lib/stages';
+import { stageLabel } from '../lib/stages';
 import WithdrawToggle from '../components/WithdrawToggle';
 import type { CustomStageEntry } from '../types';
 
@@ -134,7 +134,7 @@ export default function CustomStagePage() {
       <div className="panel" style={{ marginBottom: 14 }}>
         <h3>{stage.icon} {stage.name}</h3>
         <small className="dim">
-          שלב מותאם · מוצגים מי שעברו את השלב הקודם ({BUILTIN_LABEL[stage.after_key] ?? stage.after_key}).
+          שלב מותאם · מוצגים מי שעברו את השלב הקודם ({stageLabel(stage.after_key, data.tender?.stage_labels)}).
           {stage.gate && ' · שער מעבר פעיל'}{stage.weighted && ` · ${stage.weight}% מהציון הסופי`}
         </small>
       </div>
