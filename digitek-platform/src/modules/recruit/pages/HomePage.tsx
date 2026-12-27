@@ -4,7 +4,10 @@ import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import type { Tender, CustomStage } from '../types';
-import { buildPipeline, stageLabel, type PipelineItem } from '../lib/stages';
+import { buildPipeline, stageLabel, BUILTIN_STAGES, type PipelineItem } from '../lib/stages';
+
+/** השלבים המובנים שמשוקללים בציון הסופי (יש להם שדה משקל). שאר השלבים = שער/ללא משקל. */
+const WEIGHTED_KEYS = ['mapal', 'tests', 'interviews'] as const;
 
 interface TenderCounts {
   candidates: number;
@@ -195,9 +198,27 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
   const [wIv, setWIv] = useState(30);
   const [threshold, setThreshold] = useState(70);
   const [reqDrafts, setReqDrafts] = useState<{ label: string; keywords: string; minYears: string }[]>([]);
+  // שלב 4 — עריכת שלבים: שמות מותאמים, שלבים שהוסרו, שלבים שנוספו
+  const [stageLabels, setStageLabels] = useState<Record<string, string>>({});
+  const [disabledKeys, setDisabledKeys] = useState<string[]>([]);
+  const [extraStages, setExtraStages] = useState<{ name: string; icon: string }[]>([]);
+  const [renameKey, setRenameKey] = useState<string | null>(null);
+  const [renameVal, setRenameVal] = useState('');
 
   const activeUsers = data.users.filter(u => u.status === 'active');
+  const activeBuiltins = BUILTIN_STAGES.filter(b => !disabledKeys.includes(b.key));
   const wSum = wMapal + wTests + wIv;
+  const weightOf = (key: string) => key === 'mapal' ? wMapal : key === 'tests' ? wTests : wIv;
+  const setWeightOf = (key: string, v: number) => key === 'mapal' ? setWMapal(v) : key === 'tests' ? setWTests(v) : setWIv(v);
+  const commitRename = (key: string) => {
+    const v = renameVal.trim();
+    setStageLabels(prev => {
+      const next = { ...prev };
+      if (v && v !== stageLabel(key)) next[key] = v; else delete next[key];
+      return next;
+    });
+    setRenameKey(null);
+  };
 
   // Pick a default manager once the users list actually arrives. The wizard can
   // open via the ?new=1 deep-link before useData's reload finishes, so the
@@ -220,6 +241,8 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
       has_cvs: hasCvs,
       pass_threshold: threshold,
       stage_weights: { mapal: wMapal, tests: wTests, interview: wIv },
+      stage_labels: stageLabels,
+      disabled_stages: disabledKeys,
       test_names: ['מבחן התאמה'],
       status: 'active',
     }).select('id').single();
@@ -227,6 +250,20 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
       alert('יצירת הגיוס נכשלה: ' + (error?.message ?? ''));
       setSaving(false);
       return;
+    }
+    // שלבים שנוספו בוויזרד — נוצרים כשלבים מותאמים בסיסיים (עבר/לא-עבר + שער).
+    // ההגדרה המלאה (ניקוד/נושאים) ניתנת לעריכה אחר כך ב"עורך השלבים".
+    const extraRows = extraStages
+      .filter(s => s.name.trim())
+      .map((s, i) => ({
+        tender_id: ins.id, name: s.name.trim(), icon: s.icon,
+        attach_file: true, has_notes: true, scoring: 'passfail',
+        criteria: [], gate: true, weighted: false, weight: 0, threshold: 70,
+        after_key: 'interviews', ord: i,
+      }));
+    if (extraRows.length) {
+      const { error: se } = await supabase.from('custom_stages').insert(extraRows);
+      if (se) alert('הגיוס נוצר אך הוספת השלבים שלך נכשלה: ' + se.message);
     }
     // העתקת קריטריוני המפ"ל מהגיוס הקיים כתבנית ברירת מחדל (ניתנים לעריכה ב-DB)
     if (data.criteria.length) {
@@ -353,20 +390,60 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
         )}
         {step === 4 && (
           <div className="hpPanel">
-            <h2>משקולות השלבים</h2>
-            <div className="hpSub">משקל כל שלב בציון הסופי + סף המעבר בין שלבים</div>
-            <div className="hpWRow"><span>📊 מפ"ל — סינון קו"ח</span><input type="number" min={0} max={100} value={wMapal} onChange={e => setWMapal(+e.target.value || 0)} /></div>
-            <div className="hpWRow"><span>📝 מבחנים</span><input type="number" min={0} max={100} value={wTests} onChange={e => setWTests(+e.target.value || 0)} /></div>
-            <div className="hpWRow"><span>🎤 ראיונות</span><input type="number" min={0} max={100} value={wIv} onChange={e => setWIv(+e.target.value || 0)} /></div>
+            <h2>שלבי הגיוס והמשקולות</h2>
+            <div className="hpSub">אלה השלבים המוצעים — שנו שם (✎), הסירו (🗑) או הוסיפו. המשקל נקבע לשלבי הדירוג.</div>
+            <div className="seEditList">
+              {activeBuiltins.map(b => {
+                const weighted = (WEIGHTED_KEYS as readonly string[]).includes(b.key);
+                return (
+                  <div className="seEditRow" key={b.key}>
+                    <span className="seIcon">{b.icon}</span>
+                    {renameKey === b.key ? (
+                      <input className="seNameInput" autoFocus value={renameVal}
+                        onChange={e => setRenameVal(e.target.value)}
+                        onBlur={() => commitRename(b.key)}
+                        onKeyDown={e => { if (e.key === 'Enter') commitRename(b.key); if (e.key === 'Escape') setRenameKey(null); }} />
+                    ) : (
+                      <span className="seName">
+                        {stageLabel(b.key, stageLabels)}
+                        <span className="sePencil" title="שנה שם" onClick={() => { setRenameKey(b.key); setRenameVal(stageLabel(b.key, stageLabels)); }}>✎</span>
+                      </span>
+                    )}
+                    {weighted
+                      ? <span className="seWeight"><input type="number" min={0} max={100} value={weightOf(b.key)} onChange={e => setWeightOf(b.key, +e.target.value || 0)} />%</span>
+                      : <span className="seGate">שער</span>}
+                    <span className="seTrash" title="הסר שלב" onClick={() => setDisabledKeys(d => [...d, b.key])}>🗑</span>
+                  </div>
+                );
+              })}
+              {extraStages.map((s, i) => (
+                <div className="seEditRow extra" key={'x' + i}>
+                  <span className="seIcon">{s.icon}</span>
+                  <input className="seNameInput" value={s.name} placeholder="שם השלב"
+                    onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                  <span className="seGate">שלב נוסף</span>
+                  <span className="seTrash" title="הסר" onClick={() => setExtraStages(a => a.filter((_, j) => j !== i))}>🗑</span>
+                </div>
+              ))}
+            </div>
+            <button className="seAddStage" onClick={() => setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩' }])}>＋ הוסף שלב</button>
+            {disabledKeys.length > 0 && (
+              <div className="seHidden">שלבים שהוסרו:&nbsp;
+                {disabledKeys.map(k => (
+                  <button key={k} className="seRestore" onClick={() => setDisabledKeys(d => d.filter(x => x !== k))}>↩ {stageLabel(k, stageLabels)}</button>
+                ))}
+              </div>
+            )}
             <div className="hpWRow"><span>סף מעבר בין שלבים</span><input type="number" min={0} max={100} value={threshold} onChange={e => setThreshold(+e.target.value || 0)} /></div>
             {wSum !== 100 && <div className="hpHint warn">⚠ סכום המשקולות הוא {wSum}% — צריך להיות 100%</div>}
+            {(activeBuiltins.length + extraStages.length) < 1 && <div className="hpHint warn">⚠ חייב להישאר לפחות שלב אחד</div>}
             <div className="hpSummary">
               <b>{number}</b> · {roleTitle}<br />
               👤 {activeUsers.find(u => u.id === managerId)?.full_name || '—'} · 📅 {new Date(openedAt + 'T00:00:00').toLocaleDateString('he-IL')} · 📎 {hasCvs ? 'קו"ח יטענו בניהול' : 'ללא קו"ח בשלב זה'}
               {reqDrafts.some(r => r.label.trim()) && <> · 🗂️ {reqDrafts.filter(r => r.label.trim()).length} תנאי סף</>}
             </div>
             <div className="hpBtns">
-              <button className="btn" disabled={saving || wSum !== 100} onClick={() => void create()}>{saving ? 'פותח...' : '🚀 פתח את הגיוס'}</button>
+              <button className="btn" disabled={saving || wSum !== 100 || (activeBuiltins.length + extraStages.length) < 1} onClick={() => void create()}>{saving ? 'פותח...' : '🚀 פתח את הגיוס'}</button>
               <button className="btn secondary" onClick={() => setStep(3)}>→ חזרה</button>
             </div>
           </div>
