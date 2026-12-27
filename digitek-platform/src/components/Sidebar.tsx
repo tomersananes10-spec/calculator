@@ -18,14 +18,15 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/',           label: 'מרכז ידע',   icon: '💡' },
   { href: '/calculator', label: 'מחשבון',     icon: '🧮', badgeKey: 'calculator' },
   { href: '/briefs',     label: 'בריפים',     icon: '📋', badgeKey: 'briefs' },
-  { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans', beta: true },
   { href: '/tenders',    label: 'מורשי חתימה', icon: '✅', badgeKey: 'tenders' },
-  { href: '/eligibility', label: 'בדיקת זכאות', icon: '🔍', beta: true },
   // מודול הגיוס (SmartItur) הוסר מהתפריט — מגיעים אליו קונטקסטואלית אחרי בריף/מחשבון (RecruitNudge)
   { href: '/expertise',  label: 'אשכולות והתמחויות', icon: '🧩' },
   { href: '/layer5',     label: 'רובד 5',      icon: '⚖️' },
   { href: '/suppliers',  label: 'ספקים זוכים דיגיטק', icon: '🏢' },
   // { href: '/projects',   label: 'פרויקטים',   icon: '📊' },
+  // פריטי BETA — מופרדים מתחת לתפריט הפרודקשן, מעל "ניהול מערכת"
+  { href: '/implementation-plan', label: 'תכנית יישום', icon: '🗺️', badgeKey: 'implPlans', beta: true },
+  { href: '/eligibility', label: 'בדיקת זכאות', icon: '🔍', beta: true },
 ]
 
 interface Props {
@@ -89,11 +90,13 @@ export function Sidebar({ isOpen, onClose }: Props) {
 
       {/* Navigation */}
       <nav className={styles.nav}>
-        {NAV_ITEMS.map(item => {
+        {NAV_ITEMS.map((item, i) => {
           const badge = item.badgeKey ? badges[item.badgeKey] : null
+          const isFirstBeta = item.beta && !NAV_ITEMS[i - 1]?.beta
           return (
+            <div key={item.href} style={{ display: 'contents' }}>
+              {isFirstBeta && <div className={styles.betaSep}>בפיתוח</div>}
             <NavLink
-              key={item.href}
               to={item.href}
               end={item.href === '/'}
               state={{ fromSidebar: true, ts: Date.now() }}
@@ -109,6 +112,7 @@ export function Sidebar({ isOpen, onClose }: Props) {
                 <span className={styles.navBadge}>{badge}</span>
               )}
             </NavLink>
+            </div>
           )
         })}
       </nav>
