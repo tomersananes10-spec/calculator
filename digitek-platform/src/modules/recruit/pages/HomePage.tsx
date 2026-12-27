@@ -207,9 +207,12 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
 
   const activeUsers = data.users.filter(u => u.status === 'active');
   const activeBuiltins = BUILTIN_STAGES.filter(b => !disabledKeys.includes(b.key));
-  const wSum = wMapal + wTests + wIv;
   const weightOf = (key: string) => key === 'mapal' ? wMapal : key === 'tests' ? wTests : wIv;
   const setWeightOf = (key: string, v: number) => key === 'mapal' ? setWMapal(v) : key === 'tests' ? setWTests(v) : setWIv(v);
+  // סכום המשקולות נספר רק מהשלבים המשוקללים ה*פעילים* — הסרת שלב משוקלל גורעת אותו.
+  const activeWeighted = activeBuiltins.filter(b => (WEIGHTED_KEYS as readonly string[]).includes(b.key));
+  const wSum = activeWeighted.reduce((s, b) => s + weightOf(b.key), 0);
+  const weightsOk = activeWeighted.length === 0 || wSum === 100;
   const commitRename = (key: string) => {
     const v = renameVal.trim();
     setStageLabels(prev => {
@@ -435,7 +438,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
               </div>
             )}
             <div className="hpWRow"><span>סף מעבר בין שלבים</span><input type="number" min={0} max={100} value={threshold} onChange={e => setThreshold(+e.target.value || 0)} /></div>
-            {wSum !== 100 && <div className="hpHint warn">⚠ סכום המשקולות הוא {wSum}% — צריך להיות 100%</div>}
+            {!weightsOk && <div className="hpHint warn">⚠ סכום המשקולות הוא {wSum}% — צריך להיות 100%</div>}
             {(activeBuiltins.length + extraStages.length) < 1 && <div className="hpHint warn">⚠ חייב להישאר לפחות שלב אחד</div>}
             <div className="hpSummary">
               <b>{number}</b> · {roleTitle}<br />
@@ -443,7 +446,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
               {reqDrafts.some(r => r.label.trim()) && <> · 🗂️ {reqDrafts.filter(r => r.label.trim()).length} תנאי סף</>}
             </div>
             <div className="hpBtns">
-              <button className="btn" disabled={saving || wSum !== 100 || (activeBuiltins.length + extraStages.length) < 1} onClick={() => void create()}>{saving ? 'פותח...' : '🚀 פתח את הגיוס'}</button>
+              <button className="btn" disabled={saving || !weightsOk || (activeBuiltins.length + extraStages.length) < 1} onClick={() => void create()}>{saving ? 'פותח...' : '🚀 פתח את הגיוס'}</button>
               <button className="btn secondary" onClick={() => setStep(3)}>→ חזרה</button>
             </div>
           </div>
