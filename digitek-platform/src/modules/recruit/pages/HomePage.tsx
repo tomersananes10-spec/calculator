@@ -183,6 +183,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
   const nav = useNavigate();
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [showErr1, setShowErr1] = useState(false);
   const [number, setNumber] = useState('');
   const [roleTitle, setRoleTitle] = useState(initialRole ?? '');
   const [openedAt, setOpenedAt] = useState(() => new Date().toISOString().slice(0, 10));
@@ -196,6 +197,16 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
 
   const activeUsers = data.users.filter(u => u.status === 'active');
   const wSum = wMapal + wTests + wIv;
+
+  // Pick a default manager once the users list actually arrives. The wizard can
+  // open via the ?new=1 deep-link before useData's reload finishes, so the
+  // useState initializer above may run while data.users is still empty.
+  useEffect(() => {
+    if (!managerId && activeUsers.length) {
+      setManagerId(data.users.find(u => u.user_id && u.email === profile?.email)?.id ?? activeUsers[0].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeUsers.length]);
 
   const create = async () => {
     setSaving(true);
@@ -268,14 +279,21 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
             <h2>פרטי המשרה</h2>
             <div className="hpSub">שם הגיוס כפי שיופיע בכל המסכים</div>
             <label>שם הגיוס (מספר מכרז)</label>
-            <input value={number} onChange={e => setNumber(e.target.value)} placeholder="לדוגמה: מכרז 52-2026" />
+            <input value={number} onChange={e => setNumber(e.target.value)} placeholder="לדוגמה: מכרז 52-2026"
+              style={showErr1 && !number.trim() ? { borderColor: 'var(--red)' } : undefined} />
+            {showErr1 && !number.trim() && <div className="hpHint warn">⚠ חובה למלא שם גיוס / מספר מכרז כדי להמשיך</div>}
             <label>שם התפקיד</label>
-            <input value={roleTitle} onChange={e => setRoleTitle(e.target.value)} placeholder="לדוגמה: מנהל/ת מוצר דאטה" />
+            <input value={roleTitle} onChange={e => setRoleTitle(e.target.value)} placeholder="לדוגמה: מנהל/ת מוצר דאטה"
+              style={showErr1 && !roleTitle.trim() ? { borderColor: 'var(--red)' } : undefined} />
+            {showErr1 && !roleTitle.trim() && <div className="hpHint warn">⚠ חובה למלא שם תפקיד כדי להמשיך</div>}
             {initialMinistry && <div className="hpSub" style={{ marginTop: 4 }}>↳ מתוך הפרויקט ב{initialMinistry} (מולא אוטומטית — ניתן לעריכה)</div>}
             <label>תאריך פתיחה</label>
             <input type="date" value={openedAt} onChange={e => setOpenedAt(e.target.value)} />
             <div className="hpBtns">
-              <button className="btn" disabled={!number.trim() || !roleTitle.trim()} onClick={() => setStep(2)}>המשך ←</button>
+              <button className="btn" onClick={() => {
+                if (!number.trim() || !roleTitle.trim()) { setShowErr1(true); return; }
+                setStep(2);
+              }}>המשך ←</button>
             </div>
           </div>
         )}

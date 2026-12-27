@@ -44,12 +44,17 @@ export function useAuthProvider(): AuthState {
       setLoading(false);
     }).catch(() => setLoading(false));
 
-    const { data: sub } = supabaseAuth.auth.onAuthStateChange(async (_event, s) => {
+    const { data: sub } = supabaseAuth.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       if (s) {
         const pendingName = localStorage.getItem('recruit:signupName') || '';
-        try { await claim(pendingName); } catch {}
         localStorage.removeItem('recruit:signupName');
+        // Defer the claim RPC OUTSIDE this callback. onAuthStateChange runs inside
+        // GoTrue's navigator.locks mutex; awaiting another Supabase call here
+        // deadlocks the lock → every later getSession()/query hangs ("טוען..."
+        // forever on BACK, empty dropdowns, stuck "פותח..."). setTimeout(0) lets
+        // the lock release first. See CLAUDE.md 25.12 (same class of bug).
+        setTimeout(() => { void claim(pendingName).catch(() => {}); }, 0);
       } else {
         setProfile(null);
       }
