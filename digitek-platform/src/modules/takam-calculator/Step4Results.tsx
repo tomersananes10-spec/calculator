@@ -314,6 +314,9 @@ export function Step4Results({ state, dispatch, history, onSave, saving, saveMsg
             ? (state.rolesData.find(r => r.id === state.mix[0].id)?.name || state.project.name)
             : state.project.name,
           ministry: state.project.ministry,
+          sourceKind: 'takam',
+          sourceId: state.calculationId,
+          sourceLabel: `חישוב תכ"ם: ${state.project.name || 'ללא שם'}`,
         }}
       />
     </div>

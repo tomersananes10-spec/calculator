@@ -311,7 +311,13 @@ export function Step4AimlResults({ state, dispatch }: Props) {
       </div>
     </div>
 
-    <RecruitNudge source="aiml" prefill={{ title: state.project.name, ministry: state.project.ministry }} />
+    <RecruitNudge source="aiml" prefill={{
+      title: state.project.name,
+      ministry: state.project.ministry,
+      sourceKind: 'aiml',
+      sourceId: state.calculationId,
+      sourceLabel: `חישוב AI/ML: ${state.project.name || 'ללא שם'}`,
+    }} />
     </div>
   )
 }

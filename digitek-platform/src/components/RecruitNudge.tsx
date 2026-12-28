@@ -19,7 +19,16 @@ interface Props {
   /** which module surfaced the nudge — reserved for future per-source copy/analytics */
   source: 'takam' | 'aiml' | 'brief'
   /** context carried into the recruit "new tender" form (ecosystem deep-link pre-fill) */
-  prefill?: { title?: string; ministry?: string }
+  prefill?: {
+    title?: string
+    ministry?: string
+    /** איזו ישות בליבה — נשמרת על הגיוס כדי לקשר אותו חזרה לתהליך */
+    sourceKind?: 'takam' | 'aiml' | 'brief' | 'journey'
+    /** מזהה הישות בליבה כשהיא שמורה (אופציונלי) */
+    sourceId?: string | null
+    /** תווית קריאה של המקור, למשל "חישוב תכ"ם: מנהל מוצר" */
+    sourceLabel?: string
+  }
 }
 
 /** Build the recruit destination — with deep-link pre-fill params when we have context. */
@@ -29,6 +38,10 @@ function recruitUrl(prefill?: Props['prefill']) {
   const p = new URLSearchParams({ new: '1', title })
   const ministry = prefill?.ministry?.trim()
   if (ministry) p.set('ministry', ministry)
+  if (prefill?.sourceKind) p.set('skind', prefill.sourceKind)
+  if (prefill?.sourceId) p.set('sid', prefill.sourceId)
+  const label = prefill?.sourceLabel?.trim()
+  if (label) p.set('slabel', label)
   return `/recruit/home?${p.toString()}`
 }
 

@@ -28,17 +28,30 @@ export default function HomePage() {
   const [counts, setCounts] = useState<Record<string, TenderCounts>>({});
   const [customByTender, setCustomByTender] = useState<Record<string, CustomStage[]>>({});
   const [wizOpen, setWizOpen] = useState(false);
-  const [prefill, setPrefill] = useState<{ role: string; ministry: string } | null>(null);
+  const [prefill, setPrefill] = useState<{
+    role: string; ministry: string;
+    sourceKind?: 'takam' | 'aiml' | 'brief' | 'journey'; sourceId?: string | null; sourceLabel?: string;
+  } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Ecosystem deep-link: arriving from calc/brief with ?new=1 opens the "new tender"
-  // wizard pre-filled with what we already know (role title + ministry hint).
+  // wizard pre-filled with what we already know (role title + ministry hint), and
+  // carrying the LIBA origin (skind/sid/slabel) so the new tender links back to it.
   useEffect(() => {
     if (searchParams.get('new') === '1' && isAdmin) {
-      setPrefill({ role: searchParams.get('title') ?? '', ministry: searchParams.get('ministry') ?? '' });
+      const rawKind = searchParams.get('skind');
+      const sourceKind = (['takam', 'aiml', 'brief', 'journey'] as const).find(k => k === rawKind);
+      setPrefill({
+        role: searchParams.get('title') ?? '',
+        ministry: searchParams.get('ministry') ?? '',
+        sourceKind,
+        sourceId: searchParams.get('sid') ?? null,
+        sourceLabel: searchParams.get('slabel') ?? '',
+      });
       setWizOpen(true);
       const next = new URLSearchParams(searchParams);
       next.delete('new'); next.delete('title'); next.delete('ministry');
+      next.delete('skind'); next.delete('sid'); next.delete('slabel');
       setSearchParams(next, { replace: true }); // so a refresh doesn't re-open
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,6 +151,7 @@ export default function HomePage() {
                 </span>
                 <h3>{t.number}</h3>
                 <div className="hpRole">{t.role_title || t.title}</div>
+                {t.source_label && <div className="hpSub" style={{ marginTop: 2 }}>↳ {t.source_label}</div>}
                 <div className="hpMeta">
                   <span>👤 מנהל התהליך: <b>{managerName(t)}</b></span>
                   <span>📅 נפתח: <b>{t.opened_at ? new Date(t.opened_at + 'T00:00:00').toLocaleDateString('he-IL') : '—'}</b></span>
@@ -176,12 +190,15 @@ export default function HomePage() {
         </div>
       </div>
 
-      {wizOpen && <NewTenderWizard onClose={() => { setWizOpen(false); setPrefill(null); }} initialRole={prefill?.role} initialMinistry={prefill?.ministry} />}
+      {wizOpen && <NewTenderWizard onClose={() => { setWizOpen(false); setPrefill(null); }} initialRole={prefill?.role} initialMinistry={prefill?.ministry} source={prefill ? { kind: prefill.sourceKind, id: prefill.sourceId, label: prefill.sourceLabel } : undefined} />}
     </div>
   );
 }
 
-function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: () => void; initialRole?: string; initialMinistry?: string }) {
+function NewTenderWizard({ onClose, initialRole, initialMinistry, source }: {
+  onClose: () => void; initialRole?: string; initialMinistry?: string;
+  source?: { kind?: 'takam' | 'aiml' | 'brief' | 'journey'; id?: string | null; label?: string };
+}) {
   const data = useData();
   const { profile } = useAuth();
   const nav = useNavigate();
@@ -251,6 +268,9 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
       disabled_stages: disabledKeys,
       test_names: ['מבחן התאמה'],
       status: 'active',
+      source_kind: source?.kind ?? null,
+      source_id: source?.id || null,
+      source_label: source?.label ?? '',
     }).select('id').single();
     if (error || !ins) {
       alert('יצירת הגיוס נכשלה: ' + (error?.message ?? ''));
