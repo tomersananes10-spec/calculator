@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מוקאפ — הוספת מועמדים (3 מסלולים)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2563eb; --primary-dark:#1e40af; --primary-bg:#eff6ff;
+    --navy:#0f2547; --text:#1e293b; --text2:#64748b; --text3:#94a3b8; --bg:#f4f6fa;
+    --surface:#fff; --border:#e2e8f0; --border2:#cbd5e1;
+    --green:#16a34a; --green-bg:#f0fdf4; --red:#dc2626; --red-bg:#fef2f2;
+    --amber:#d97706; --amber-bg:#fffbeb; --purple:#7c3aed; --purple-bg:#f5f3ff;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Heebo,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--text2);margin:0 0 22px;font-size:14px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(15,37,71,.04)}
+
+  /* בוחר מסלול */
+  .routes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .route{position:relative;border:1.5px solid var(--border2);border-radius:13px;padding:16px 14px;background:var(--surface);cursor:pointer;text-align:center;transition:.15s}
+  .route:hover{border-color:var(--primary)}
+  .route.on{border-color:var(--primary);background:var(--primary-bg);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .route .ic{font-size:26px}
+  .route .t{font-weight:700;font-size:15px;margin:6px 0 3px}
+  .route .d{font-size:11.5px;color:var(--text2);line-height:1.4}
+  .reco{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:10.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+
+  .routePane{display:none}
+  .routePane.on{display:block}
+  .paneHead{font-weight:700;font-size:16px;margin:0 0 4px}
+  .paneInfo{font-size:12.5px;color:var(--text2);background:var(--primary-bg);border-radius:9px;padding:9px 12px;margin-bottom:14px;line-height:1.6}
+
+  /* dropzone */
+  .dz{border:2px dashed var(--border2);border-radius:12px;padding:30px;text-align:center;color:var(--text2);cursor:pointer;transition:.15s}
+  .dz:hover{border-color:var(--primary);background:var(--primary-bg)}
+  .dz .big{font-size:34px}
+  .dz .main{font-weight:700;color:var(--text);margin:6px 0 2px;font-size:15px}
+  .dz .sm{font-size:12px}
+
+  /* פס התקדמות חילוץ */
+  .prog{display:flex;align-items:center;gap:10px;background:var(--amber-bg);border-radius:9px;padding:10px 14px;margin:14px 0;font-size:13px;color:var(--amber);font-weight:600}
+  .spin{width:16px;height:16px;border:2px solid var(--amber);border-top-color:transparent;border-radius:50%;animation:s .7s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+
+  /* טבלת preview */
+  .ptWrap{margin-top:14px}
+  .ptBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ptBar b{font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--bg);color:var(--text2);font-weight:600;padding:8px 10px;text-align:right;border-bottom:2px solid var(--border);font-size:12px;white-space:nowrap}
+  td{padding:6px 10px;border-bottom:1px solid var(--border)}
+  td input{width:100%;border:1px solid transparent;border-radius:6px;padding:5px 7px;font-family:inherit;font-size:13px;background:transparent}
+  td input:hover{border-color:var(--border)}
+  td input:focus{border-color:var(--primary);background:#fff;outline:none}
+  tr.warn td input.name{border-color:var(--amber);background:var(--amber-bg)}
+  .cvtag{font-size:11px;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .src{font-size:10.5px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .src.ai{color:var(--purple);background:var(--purple-bg)}
+  .src.scan{color:var(--amber);background:var(--amber-bg)}
+  .src.miss{color:var(--red);background:var(--red-bg)}
+  .rm{cursor:pointer;color:var(--text3);font-size:14px}
+  .rm:hover{color:var(--red)}
+  .ptActions{display:flex;gap:10px;margin-top:14px}
+  .btn{padding:11px 18px;border-radius:9px;border:none;background:var(--primary);color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .btn.ghost{background:#fff;border:1px solid var(--border2);color:var(--text)}
+
+  /* ידני */
+  .manualRow{display:grid;grid-template-columns:2fr 1.3fr 1fr 1.3fr auto;gap:8px;align-items:center}
+  .manualRow input{padding:9px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px}
+
+  /* מיפוי עמודות (אקסל) */
+  .map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+  .mapRow{display:flex;align-items:center;gap:8px;font-size:13px}
+  .mapRow select{flex:1;padding:7px;border:1px solid var(--border2);border-radius:8px;font-family:inherit}
+  .mapRow .lbl{min-width:90px;font-weight:600;color:var(--text2)}
+
+  @media(max-width:640px){
+    .routes{grid-template-columns:1fr}
+    .manualRow{grid-template-columns:1fr 1fr}
+    .map{grid-template-columns:1fr}
+    table{font-size:12px}
+    th,td{padding:5px 6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>➕ הוספת מועמדים — BI · 554</h1>
+  <p class="sub">בחר איך להכניס את המועמדים לגיוס · הכותב מחליט</p>
+
+  <div class="routes">
+    <div class="route" data-r="manual" onclick="pick('manual',this)">
+      <div class="ic">✍️</div><div class="t">שמי — אחד אחד</div>
+      <div class="d">מקלידים כל מועמד ידנית. למועמד בודד.</div>
+    </div>
+    <div class="route on" data-r="cv" onclick="pick('cv',this)">
+      <span class="reco">★ הכי מומלץ</span>
+      <div class="ic">📄</div><div class="t">קו"ח בכמות</div>
+      <div class="d">גוררים עד 150 קבצי PDF/Word. המערכת מחלצת ויוצרת מועמדים.</div>
+    </div>
+    <div class="route" data-r="excel" onclick="pick('excel',this)">
+      <div class="ic">📊</div><div class="t">אקסל</div>
+      <div class="d">טבלה עם שם/חברה/טלפון/אימייל.</div>
+    </div>
+  </div>
+
+  <!-- ====== מסלול: ידני ====== -->
+  <div class="panel routePane" id="pane-manual">
+    <div class="paneHead">✍️ הוספה שמית</div>
+    <div class="paneInfo"><b>מה צריך:</b> שם מלא (חובה). חברה מפנה / טלפון / אימייל — אופציונלי. את הקו"ח מצרפים אחר כך לכל מועמד ברשימה.</div>
+    <div class="manualRow">
+      <input placeholder="שם מלא *">
+      <input placeholder="חברה מפנה">
+      <input placeholder="טלפון">
+      <input placeholder="אימייל">
+      <button class="btn">הוסף</button>
+    </div>
+  </div>
+
+  <!-- ====== מסלול: קו"ח בכמות ====== -->
+  <div class="panel routePane on" id="pane-cv">
+    <div class="paneHead">📄 העלאת קורות חיים בכמות</div>
+    <div class="paneInfo"><b>מה צריך:</b> קבצי PDF או Word (עד 150, עד 10MB לקובץ). המערכת קוראת כל קו"ח ומחלצת <b>שם מלא · טלפון · אימייל · חברה</b>. קו"ח סרוק (תמונה) יחולץ דרך זיהוי טקסט. תראה טבלה לאישור לפני שמירה.</div>
+
+    <div class="dz" onclick="showExtract()">
+      <div class="big">📄⬆</div>
+      <div class="main">גרור לכאן את קבצי הקו"ח — או לחץ לבחירה</div>
+      <div class="sm">PDF · Word · עד 150 קבצים</div>
+    </div>
+
+    <div id="cvProg" style="display:none">
+      <div class="prog"><span class="spin"></span>מחלץ מידע מ-6 קבצים… (4/6)</div>
+    </div>
+
+    <div class="ptWrap" id="cvPreview" style="display:none">
+      <div class="ptBar"><b>תצוגה מקדימה — 6 מועמדים</b><span style="font-size:12px;color:var(--text2)">בדוק ותקן לפני יצירה</span></div>
+      <table>
+        <thead><tr><th>שם מלא *</th><th>חברה מפנה</th><th>טלפון</th><th>אימייל</th><th>קו"ח</th><th>מקור</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><input class="name" value="דרור ברדיצ'ב"></td><td><input value="מטריקס"></td><td><input value="050-1234567"></td><td><input value="dror@example.com"></td><td><span class="cvtag">📎 dror_cv.pdf</span></td><td><span class="src ai">AI מהתוכן</span></td><td><span class="rm">🗑</span></td></tr>
+          <tr><td><input class="name" value="הדס לוסטגרטן"></td><td><input value="אלעד מערכות"></td><td><input value="052-7654321"></td><td><input value="hadas.l@example.com"></td><td><span class="cvtag">📎 Hadas-CV.docx</span></td><td><span class="src ai">AI מהתוכן</span></td><td><span class="rm">🗑</span></td></tr>
+          <tr><td><input class="name" value="ברק קורנט"></td><td><input value=""></td><td><input value="054-9988776"></td><td><input value="barak@example.com"></td><td><span class="cvtag">📎 CV_final.pdf</span></td><td><span class="src ai">AI מהתוכן</span></td><td><span class="rm">🗑</span></td></tr>
+          <tr class="warn"><td><input class="name" value="" placeholder="חסר שם — השלם"></td><td><input value=""></td><td><input value=""></td><td><input value=""></td><td><span class="cvtag">📎 scan_002.pdf</span></td><td><span class="src scan">סרוק — לא זוהה</span></td><td><span class="rm">🗑</span></td></tr>
+          <tr><td><input class="name" value="נועם חלא"></td><td><input value="One1"></td><td><input value="050-5556677"></td><td><input value=""></td><td><span class="cvtag">📎 noam.pdf</span></td><td><span class="src ai">AI מהתוכן</span></td><td><span class="rm">🗑</span></td></tr>
+          <tr><td><input class="name" value="דניאל בלאווט"></td><td><input value="נס טכנולוגיות"></td><td><input value="058-1122334"></td><td><input value="daniel.b@example.com"></td><td><span class="cvtag">📎 daniel_resume.docx</span></td><td><span class="src ai">AI מהתוכן</span></td><td><span class="rm">🗑</span></td></tr>
+        </tbody>
+      </table>
+      <div class="ptActions">
+        <button class="btn">✓ צור 6 מועמדים + צרף קו"ח</button>
+        <button class="btn ghost" onclick="resetCv()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== מסלול: אקסל ====== -->
+  <div class="panel routePane" id="pane-excel">
+    <div class="paneHead">📊 ייבוא מאקסל</div>
+    <div class="paneInfo"><b>מה צריך:</b> קובץ Excel שבו כל שורה = מועמד. חייבת להיות עמודת <b>שם</b>. עמודות חברה / טלפון / אימייל — אם קיימות. המערכת תזהה את העמודות ותציג טבלה לאישור.</div>
+    <div class="dz" onclick="showExcel()">
+      <div class="big">📊⬆</div>
+      <div class="main">גרור קובץ אקסל — או לחץ לבחירה</div>
+      <div class="sm">.xlsx · .xls · .csv</div>
+    </div>
+    <div id="excelMap" style="display:none">
+      <div style="font-weight:700;margin:16px 0 8px;font-size:14px">זיהינו את העמודות — אשר את ההתאמה:</div>
+      <div class="map">
+        <div class="mapRow"><span class="lbl">שם מלא *</span><select><option>עמודה A — "שם מועמד" ✓</option><option>עמודה B</option></select></div>
+        <div class="mapRow"><span class="lbl">חברה מפנה</span><select><option>עמודה C — "חברה" ✓</option><option>— ללא —</option></select></div>
+        <div class="mapRow"><span class="lbl">טלפון</span><select><option>עמודה D — "נייד" ✓</option><option>— ללא —</option></select></div>
+        <div class="mapRow"><span class="lbl">אימייל</span><select><option>עמודה E — "מייל" ✓</option><option>— ללא —</option></select></div>
+      </div>
+      <div class="ptWrap">
+        <div class="ptBar"><b>תצוגה מקדימה — 3 מתוך 42 שורות</b></div>
+        <table>
+          <thead><tr><th>שם מלא *</th><th>חברה מפנה</th><th>טלפון</th><th>אימייל</th></tr></thead>
+          <tbody>
+            <tr><td><input class="name" value="יעל כהן"></td><td><input value="מטריקס"></td><td><input value="050-1111111"></td><td><input value="yael@x.com"></td></tr>
+            <tr><td><input class="name" value="אבי לוי"></td><td><input value="נס"></td><td><input value="052-2222222"></td><td><input value="avi@x.com"></td></tr>
+            <tr><td><input class="name" value="מור דוד"></td><td><input value="אלעד"></td><td><input value="054-3333333"></td><td><input value="mor@x.com"></td></tr>
+          </tbody>
+        </table>
+        <div class="ptActions"><button class="btn">✓ צור 42 מועמדים</button><button class="btn ghost" onclick="resetExcel()">ביטול</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function pick(r, el){
+  document.querySelectorAll('.route').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.routePane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pane-'+r).classList.add('on');
+}
+function showExtract(){
+  document.querySelector('#pane-cv .dz').style.display='none';
+  document.getElementById('cvProg').style.display='block';
+  setTimeout(()=>{ document.getElementById('cvProg').style.display='none'; document.getElementById('cvPreview').style.display='block'; }, 1400);
+}
+function resetCv(){
+  document.getElementById('cvPreview').style.display='none';
+  document.querySelector('#pane-cv .dz').style.display='block';
+}
+function showExcel(){ document.querySelector('#pane-excel .dz').style.display='none'; document.getElementById('excelMap').style.display='block'; }
+function resetExcel(){ document.getElementById('excelMap').style.display='none'; document.querySelector('#pane-excel .dz').style.display='block'; }
+</script>
+</body>
+</html>
