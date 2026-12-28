@@ -390,7 +390,8 @@ CLAUDE_CODE_TOMER/
 
 ### הנושאים (לפי סדר, פירוט מלא בשורות ההיסטוריה 28.12)
 1. **QA ויזרד הגיוס → פרודקשן**: 6 תיקונים אחרי בדיקת המשתמש (שלב ציון/עבר-לא-עבר, dropdown מנהל, ניסוח קו"ח, שדה אחוז תקוע, שם שלב). **מוזג develop→main → חי בפרודקשן** (`calculator-ashen-delta-32`).
-2. **ייבוא מועמדים ב-3 מסלולים** (SDD מלא: brainstorming→מוקאפ→spec→plan→execute): ידני / **קו"ח bulk עם חילוץ AI** (טקסט→Gemini, סרוק→vision) / אקסל. 2 lib חדשים (`cvExtract`/`excelImport`) + שכתוב `CandidatesPage` + טבלת תצוגה מקדימה. ללא שינוי DB. 8 unit tests. 3 תיקוני אבטחה מסקירה אוטו' (PII במוקאפ, decompression-bomb, mime allowlist על bucket). **עדיין ב-develop — QA ע"י המשתמש לפני merge** (ה-AI דורש בדיקה חיה).
+2. **ייבוא מועמדים ב-3 מסלולים** (SDD מלא: brainstorming→מוקאפ→spec→plan→execute): ידני / **קו"ח bulk עם חילוץ AI** (טקסט→Gemini, סרוק→vision) / אקסל. 2 lib חדשים (`cvExtract`/`excelImport`) + שכתוב `CandidatesPage` + טבלת תצוגה מקדימה. ללא שינוי DB. 8 unit tests. 3 תיקוני אבטחה מסקירה אוטו' (PII במוקאפ, decompression-bomb, mime allowlist על bucket). **עלה לפרודקשן**.
+3. **3 ליטושים אחרי QA חי (כולם עלו לפרודקשן)**: (א) **נרמול טלפון** — ה-AI העתיק פורמטים מגוונים; `normalizeIsraeliPhone` מנקה ומחזיר ריק אם לא תקין ("לא תקין → לא לרשום"). (ב) כפתור **"👁 הצג"** לקו"ח ברשימת המועמדים (signed URL, PDF inline / Word download). (ג) **בחירה מרובה בתנאי סף** — checkbox + סרגל דביק להעברה/פסילה/השלמה גורפת (upsert ל-hr_screenings, עובד גם על מועמדים מיובאים).
 
 ### Rulings (ייבוא מועמדים)
 - `xlsx@0.18.5` CVE — dependency קיים (roved5/suppliers); admin-only upload; mitigations: `string[][]` output, `sheetRows:2000`, size cap, mime allowlist. **שדרוג ל-CDN build = החלטה גלובלית — ממתין להחלטת תומר.**
