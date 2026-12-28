@@ -460,6 +460,10 @@ small.dim { color: var(--text2); display: block; font-weight: 400; }
 .seRestore { font-family: inherit; font-size: 12px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
 .seRestore:hover { background: var(--bg); }
 
+/* ===== בחירה מרובה — תנאי סף ===== */
+.bulkBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--primary-bg); border: 1px solid #bfdbfe; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; position: sticky; top: 8px; z-index: 5; }
+.bulkBar b { color: var(--primary-dark); margin-left: 4px; }
+
 /* ===== הוספת מועמדים — 3 מסלולים ===== */
 .impRoutes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 14px; }
 .impRoute { position: relative; border: 1.5px solid var(--border2); border-radius: 13px; padding: 15px 12px; background: var(--surface); cursor: pointer; text-align: center; transition: .15s; }

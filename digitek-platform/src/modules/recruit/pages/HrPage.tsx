@@ -31,6 +31,7 @@ export default function HrPage() {
   const reqs = data.requirements;
 
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | HrStatus>('all');
   const [uploads, setUploads] = useState<UploadProgress[]>([]);
@@ -62,6 +63,22 @@ export default function HrPage() {
     if (n.has(id)) n.delete(id); else n.add(id);
     return n;
   });
+
+  const toggleSel = (id: string) => setSelected(s => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
+
+  // סטטוס HR מרובה — upsert (יוצר רשומת screening אם חסרה, למשל למועמדים מיובאים)
+  const bulkStatus = async (status: HrStatus) => {
+    const now = new Date().toISOString();
+    const upserts = [...selected].map(candidate_id => ({ candidate_id, hr_status: status, updated_at: now }));
+    const { error } = await supabase.from('hr_screenings').upsert(upserts, { onConflict: 'candidate_id' });
+    if (error) { alert('עדכון מרובה נכשל: ' + error.message); return; }
+    setSelected(new Set());
+    await data.reload();
+  };
 
   const nameFromFile = (fileName: string) =>
     fileName.replace(/\.(pdf|docx?|PDF|DOCX?)$/, '').replace(/[_-]+/g, ' ').trim() || fileName;
@@ -152,6 +169,10 @@ export default function HrPage() {
     if (signed) window.open(signed.signedUrl, '_blank');
   };
 
+  const allSelected = rows.length > 0 && rows.every(r => selected.has(r.c.id));
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(rows.map(r => r.c.id)));
+  const colCount = (isAdmin ? 6 : 5) + reqs.length;
+
   if (data.loading) return <div className="loadingWrap">טוען נתונים...</div>;
 
   return (
@@ -210,10 +231,21 @@ export default function HrPage() {
 
       {showEditor && isAdmin && <RequirementsEditor onClose={() => setShowEditor(false)} />}
 
+      {isAdmin && selected.size > 0 && (
+        <div className="bulkBar">
+          <b>{selected.size} נבחרו</b>
+          <button className="dbtn go" onClick={() => void bulkStatus('approved')}>✔ אשר סף → מפ"ל</button>
+          <button className="dbtn think" onClick={() => void bulkStatus('needs_docs')}>📎 דורש השלמה</button>
+          <button className="dbtn no" onClick={() => void bulkStatus('rejected')}>✖ פסול בסף</button>
+          <button className="fbtn" onClick={() => setSelected(new Set())}>ביטול</button>
+        </div>
+      )}
+
       <div className="tblwrap">
         <table className="data" style={{ minWidth: 760 }}>
           <thead>
             <tr>
+              {isAdmin && <th style={{ width: 30, textAlign: 'center' }}><input type="checkbox" checked={allSelected} onChange={toggleAll} title="בחר הכל" /></th>}
               <th></th>
               <th>מועמד/ת</th>
               <th>חברה מפנה</th>
@@ -229,6 +261,7 @@ export default function HrPage() {
               return (
                 <Frag key={c.id}>
                   <tr className={`mainrow ${open ? 'open' : ''}`} onClick={() => toggleOpen(c.id)}>
+                    {isAdmin && <td style={{ width: 30, textAlign: 'center' }} onClick={e => e.stopPropagation()}><input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSel(c.id)} /></td>}
                     <td style={{ width: 24, textAlign: 'center' }}>{open ? '▾' : '◀'}</td>
                     <td style={{ minWidth: 140 }}><b>{c.name}</b>{c.exp && <small className="dim">{c.exp}</small>}</td>
                     <td>{c.vendor || '—'}</td>
@@ -249,7 +282,7 @@ export default function HrPage() {
                   </tr>
                   {open && (
                     <tr>
-                      <td colSpan={5 + reqs.length}>
+                      <td colSpan={colCount}>
                         <div className="dwrap" onClick={e => e.stopPropagation()}>
                           {s?.note && <div className="flagbox"><b>📝 הערה:</b> {s.note}</div>}
                           {reqs.length === 0 && <p className="dim">אין תנאי סף מוגדרים לגיוס.</p>}
@@ -332,7 +365,7 @@ export default function HrPage() {
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={5 + reqs.length} style={{ textAlign: 'center', padding: 24, color: 'var(--text2)' }}>
+              <tr><td colSpan={colCount} style={{ textAlign: 'center', padding: 24, color: 'var(--text2)' }}>
                 אין מועמדים ברשימה{isAdmin ? ' — גרור קו"ח למעלה כדי להתחיל' : ''}
               </td></tr>
             )}
