@@ -37,8 +37,15 @@ export interface ParsedXlsx {
   rows: string[][];
 }
 
-/** קורא את הגיליון הראשון: שורה 1 = כותרות, השאר = שורות נתונים (כמחרוזות). */
+/** גבול גודל לקובץ אקסל — הגנה מפני DoS/ReDoS בפרסור (SheetJS 0.18). */
+export const XLSX_MAX_MB = 8;
+
+/** קורא את הגיליון הראשון: שורה 1 = כותרות, השאר = שורות נתונים (כמחרוזות).
+ *  מחזיר מחרוזות בלבד (לא אובייקטים מה-workbook) — הגנה מפני prototype pollution. */
 export async function parseCandidatesXlsx(file: File): Promise<ParsedXlsx> {
+  if (file.size > XLSX_MAX_MB * 1024 * 1024) {
+    throw new Error(`הקובץ גדול מדי (מעל ${XLSX_MAX_MB}MB)`);
+  }
   const XLSX = await import('xlsx');
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: 'array' });
