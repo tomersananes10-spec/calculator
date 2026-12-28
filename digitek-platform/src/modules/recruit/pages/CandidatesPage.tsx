@@ -14,6 +14,14 @@ interface DraftCand {
 }
 
 const norm = (s: string) => s.replace(/["'׳״()]/g, '').replace(/\s+/g, ' ').trim();
+
+// סיומת → MIME מפורש. מונע הגשת תוכן פעיל (contentType מפורש בהעלאה, לא ניחוש).
+const cvExtMime = (name: string): { ext: string; mime: string } => {
+  const n = name.toLowerCase();
+  if (n.endsWith('.docx')) return { ext: 'docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  if (n.endsWith('.doc')) return { ext: 'doc', mime: 'application/msword' };
+  return { ext: 'pdf', mime: 'application/pdf' };
+};
 const SRC_LABEL: Record<string, string> = { text: 'AI מהתוכן', vision: 'מסריקה', failed: 'לא זוהה', excel: 'מאקסל' };
 const SRC_CLASS: Record<string, string> = { text: 'ai', vision: 'ai', failed: 'miss', excel: 'ai' };
 
@@ -49,9 +57,10 @@ export default function CandidatesPage() {
 
   const uploadCv = async (candId: string, file: File) => {
     if (!data.tender) return;
-    const ext = file.name.toLowerCase().endsWith('.docx') ? 'docx' : file.name.toLowerCase().endsWith('.doc') ? 'doc' : 'pdf';
+    if (!isCvFileSupported(file) || file.size > CV_MAX_MB * 1024 * 1024) { alert(`קובץ לא נתמך או גדול מ-${CV_MAX_MB}MB (PDF/Word בלבד)`); return; }
+    const { ext, mime } = cvExtMime(file.name);
     const path = `${data.tender.id}/${candId}.${ext}`;
-    const up = await supabase.storage.from('recruit-cvs').upload(path, file, { upsert: true });
+    const up = await supabase.storage.from('recruit-cvs').upload(path, file, { upsert: true, contentType: mime });
     if (up.error) { alert('העלאה נכשלה: ' + up.error.message); return; }
     await supabase.from('candidates').update({ cv_path: path }).eq('id', candId);
     flash('✓ קו"ח הועלה');
@@ -117,9 +126,9 @@ export default function CandidatesPage() {
       if (error || !ins) continue;
       await supabase.from('scores').insert({ candidate_id: ins.id, base_scores: {}, evidence: {} });
       if (p.file) {
-        const ext = p.file.name.toLowerCase().endsWith('.docx') ? 'docx' : p.file.name.toLowerCase().endsWith('.doc') ? 'doc' : 'pdf';
+        const { ext, mime } = cvExtMime(p.file.name);
         const path = `${data.tender.id}/${ins.id}.${ext}`;
-        const up = await supabase.storage.from('recruit-cvs').upload(path, p.file, { upsert: true });
+        const up = await supabase.storage.from('recruit-cvs').upload(path, p.file, { upsert: true, contentType: mime });
         if (!up.error) await supabase.from('candidates').update({ cv_path: path }).eq('id', ins.id);
       }
       created++;

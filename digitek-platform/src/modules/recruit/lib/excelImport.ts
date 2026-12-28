@@ -48,7 +48,9 @@ export async function parseCandidatesXlsx(file: File): Promise<ParsedXlsx> {
   }
   const XLSX = await import('xlsx');
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array' });
+  // sheetRows מגביל את מספר השורות המפורסרות — הגנה מפני "פצצת דחיסה"
+  // (קובץ ZIP קטן שמתנפח למיליוני תאים). גיוס לא יעלה על 2000 מועמדים.
+  const wb = XLSX.read(buf, { type: 'array', sheetRows: 2000 });
   const ws = wb.Sheets[wb.SheetNames[0]];
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, blankrows: false });
   const headers = (matrix[0] ?? []).map(c => String(c ?? '').trim());
