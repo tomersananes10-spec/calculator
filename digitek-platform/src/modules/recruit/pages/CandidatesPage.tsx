@@ -67,6 +67,12 @@ export default function CandidatesPage() {
     await data.reload();
   };
 
+  const viewCv = async (path: string) => {
+    const { data: signed, error } = await supabase.storage.from('recruit-cvs').createSignedUrl(path, 3600);
+    if (error || !signed) { alert('פתיחת הקו"ח נכשלה: ' + (error?.message ?? '')); return; }
+    window.open(signed.signedUrl, '_blank', 'noopener');
+  };
+
   // ===== מסלול קו"ח בכמות =====
   const handleCvFiles = async (files: File[]) => {
     const valid = files.filter(f => isCvFileSupported(f) && f.size <= CV_MAX_MB * 1024 * 1024).slice(0, 150);
@@ -318,10 +324,13 @@ export default function CandidatesPage() {
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 8 }}>
           {data.candidates.map(c => (
-            <div key={c.id} className="evbox" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.cv_path ? '📄' : '⬜'} {c.name}</span>
-              <button className="fbtn" style={{ fontSize: 11.5 }} onClick={() => cvRefs.current[c.id]?.click()}>{c.cv_path ? 'החלף' : 'העלה'}</button>
-              <input type="file" accept="application/pdf" style={{ display: 'none' }}
+            <div key={c.id} className="evbox" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{c.cv_path ? '📄' : '⬜'} {c.name}</span>
+              <span style={{ display: 'flex', gap: 4, flex: '0 0 auto' }}>
+                {c.cv_path && <button className="fbtn" style={{ fontSize: 11.5 }} onClick={() => void viewCv(c.cv_path)}>👁 הצג</button>}
+                <button className="fbtn" style={{ fontSize: 11.5 }} onClick={() => cvRefs.current[c.id]?.click()}>{c.cv_path ? 'החלף' : 'העלה'}</button>
+              </span>
+              <input type="file" accept=".pdf,.doc,.docx" style={{ display: 'none' }}
                 ref={el => { cvRefs.current[c.id] = el; }}
                 onChange={e => { const f = e.target.files?.[0]; if (f) void uploadCv(c.id, f); e.target.value = ''; }} />
             </div>
