@@ -416,7 +416,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
                       </span>
                     )}
                     {weighted
-                      ? <span className="seWeight"><input type="number" min={0} max={100} placeholder="0" value={weightOf(b.key) || ''} onChange={e => setWeightOf(b.key, +e.target.value || 0)} />%</span>
+                      ? <span className="seWeight"><input type="number" min={0} max={100} onFocus={e => e.currentTarget.select()} value={weightOf(b.key) || ''} onChange={e => setWeightOf(b.key, +e.target.value || 0)} />%</span>
                       : <span className="seGateDash" title="שלב עבר/לא-עבר — ללא משקל">—</span>}
                     <span className="seTrash" title="הסר שלב" onClick={() => setDisabledKeys(d => [...d, b.key])}>🗑</span>
                   </div>
@@ -428,7 +428,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
                   <input className="seNameInput" value={s.name} placeholder="שם השלב"
                     onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
                   {s.weighted
-                    ? <span className="seWeight"><input type="number" min={0} max={100} placeholder="0" value={s.weight || ''} onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, weight: +e.target.value || 0 } : x))} />%</span>
+                    ? <span className="seWeight"><input type="number" min={0} max={100} onFocus={e => e.currentTarget.select()} value={s.weight || ''} onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, weight: +e.target.value || 0 } : x))} />%</span>
                     : <span className="seGateDash" title="שלב עבר/לא-עבר — ללא משקל">—</span>}
                   <span className="seTrash" title="הסר" onClick={() => setExtraStages(a => a.filter((_, j) => j !== i))}>🗑</span>
                 </div>
@@ -451,7 +451,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
                 ))}
               </div>
             )}
-            <div className="hpWRow"><span>סף מעבר בין שלבים</span><input type="number" min={0} max={100} placeholder="0" value={threshold || ''} onChange={e => setThreshold(+e.target.value || 0)} /></div>
+            <div className="hpWRow"><span>סף מעבר בין שלבים</span><input type="number" min={0} max={100} onFocus={e => e.currentTarget.select()} value={threshold || ''} onChange={e => setThreshold(+e.target.value || 0)} /></div>
             {!weightsOk && <div className="hpHint warn">⚠ סכום המשקולות הוא {wSum}% — צריך להיות 100%</div>}
             {(activeBuiltins.length + extraStages.length) < 1 && <div className="hpHint warn">⚠ חייב להישאר לפחות שלב אחד</div>}
             <div className="hpSummary">
