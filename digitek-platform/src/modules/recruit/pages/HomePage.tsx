@@ -212,7 +212,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
   const setWeightOf = (key: string, v: number) => key === 'mapal' ? setWMapal(v) : key === 'tests' ? setWTests(v) : setWIv(v);
   // סכום המשקולות = שלבי הציון הפעילים (builtin משוקללים + שלבים שנוספו כ"ציון").
   const activeWeighted = activeBuiltins.filter(b => (WEIGHTED_KEYS as readonly string[]).includes(b.key));
-  const extraWeighted = extraStages.filter(s => s.weighted);
+  const extraWeighted = extraStages.filter(s => s.weighted && s.name.trim());
   const wSum = activeWeighted.reduce((s, b) => s + weightOf(b.key), 0) + extraWeighted.reduce((s, x) => s + (x.weight || 0), 0);
   const hasAnyWeighted = activeWeighted.length > 0 || extraWeighted.length > 0;
   const weightsOk = !hasAnyWeighted || wSum === 100;
@@ -437,8 +437,8 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
             {addMenuOpen ? (
               <div className="seAddChoice">
                 <div className="seAddQ">איזה שלב להוסיף?</div>
-                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩', weighted: true, weight: 0 }]); setAddMenuOpen(false); }}>📊 שלב ציון — נספר באחוזים</button>
-                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩', weighted: false, weight: 0 }]); setAddMenuOpen(false); }}>✅ שלב עבר / לא-עבר — מסנן בלבד</button>
+                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: '', icon: '🧩', weighted: true, weight: 0 }]); setAddMenuOpen(false); }}>📊 שלב ציון — נספר באחוזים</button>
+                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: '', icon: '🧩', weighted: false, weight: 0 }]); setAddMenuOpen(false); }}>✅ שלב עבר / לא-עבר — מסנן בלבד</button>
                 <button className="seAddCancel" onClick={() => setAddMenuOpen(false)}>ביטול</button>
               </div>
             ) : (
