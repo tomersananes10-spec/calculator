@@ -24,6 +24,23 @@ export async function parsePdf(file: File): Promise<string> {
   return pages.join('\n\n');
 }
 
+/** מרנדר את העמוד הראשון של PDF לתמונה ומחזיר base64 (PNG, בלי הקידומת data:).
+ *  משמש ל-fallback של קו"ח סרוק — נשלח ל-Gemini vision. */
+export async function renderPdfFirstPageImage(file: File): Promise<string> {
+  const pdfjsLib = await loadPdfjs();
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const page = await pdf.getPage(1);
+  const viewport = page.getViewport({ scale: 1.5 });
+  const canvas = document.createElement('canvas');
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas 2d context unavailable');
+  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+  return canvas.toDataURL('image/png').split(',')[1];
+}
+
 export async function parseDocx(file: File): Promise<string> {
   const mammoth = await import('mammoth');
   const arrayBuffer = await file.arrayBuffer();
