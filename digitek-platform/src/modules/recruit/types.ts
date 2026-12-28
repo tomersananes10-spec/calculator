@@ -27,6 +27,12 @@ export interface Tender {
   disabled_stages: string[];
   /** שמות מותאמים לשלבים מובנים, פר-גיוס. key של שלב → שם לתצוגה. למשל {"mapal":"סינון ראשוני"} */
   stage_labels: Record<string, string>;
+  /** התהליך בליבה שממנו נולד הגיוס (deep-link מהאקו-סיסטם). null = נוצר ישירות בגיוס. */
+  source_kind?: 'takam' | 'aiml' | 'brief' | 'journey' | null;
+  /** מזהה הישות בליבה (חישוב/בריף/שלב מסע) כשהיא כבר נשמרה — אופציונלי. */
+  source_id?: string | null;
+  /** תווית קריאה של המקור, למשל "חישוב תכ"ם: מנהל מוצר". */
+  source_label?: string;
 }
 
 /* ——— שלבים מותאמים אישית ——— */
