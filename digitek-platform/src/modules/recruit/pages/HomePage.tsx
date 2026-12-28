@@ -350,15 +350,15 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
             <select value={managerId} onChange={e => setManagerId(e.target.value)}>
               {activeUsers.map(u => <option key={u.id} value={u.id}>{u.full_name || u.email}</option>)}
             </select>
-            <label>קורות חיים</label>
+            <label>האם כבר אספת קורות חיים של מועמדים?</label>
             <div className="hpToggleRow">
-              <button className={`hpTbtn ${hasCvs ? 'sel' : ''}`} onClick={() => setHasCvs(true)}>📎 יש קו"ח לטעינה</button>
-              <button className={`hpTbtn ${!hasCvs ? 'sel' : ''}`} onClick={() => setHasCvs(false)}>עדיין אין</button>
+              <button className={`hpTbtn ${hasCvs ? 'sel' : ''}`} onClick={() => setHasCvs(true)}>✅ כן, יש לי קו"ח</button>
+              <button className={`hpTbtn ${!hasCvs ? 'sel' : ''}`} onClick={() => setHasCvs(false)}>עדיין לא</button>
             </div>
             <div className="hpHint">
               {hasCvs
-                ? 'אחרי הפתיחה תועבר ל-⚙️ ניהול להוספת המועמדים והקו"ח'
-                : 'הגיוס ייפתח כ"ממתין לקו"ח" — אפשר להוסיף מועמדים בכל שלב'}
+                ? '👈 העלאת הקו"ח עצמם מתבצעת אחרי פתיחת הגיוס — נעביר אותך ישר למסך הניהול להוספת המועמדים.'
+                : 'הגיוס ייפתח במצב "ממתין לקו"ח". תוכל להעלות מועמדים בכל שלב מאוחר יותר.'}
             </div>
             <div className="hpBtns">
               <button className="btn" onClick={() => setStep(3)}>המשך ←</button>
