@@ -87,7 +87,16 @@ export function useDataProvider(): DataState {
     setTenders(list);
     const tid = list.find(t => t.id === tenderId)?.id ?? list[0]?.id ?? '';
     if (tid !== tenderId) setTenderId(tid);
-    if (!tid) { setLoading(false); return; }
+    if (!tid) {
+      // אין גיוסים עדיין — אבל ויזרד "גיוס חדש" עדיין צריך את רשימת המשתמשים
+      // (ה-dropdown "מנהל התהליך"). בלי זה ה-dropdown ריק ונראה כאילו לא נפתח.
+      if (role === 'admin' || role === 'viewer') {
+        const { data: us } = await supabase.from('users').select('*').order('created_at');
+        setUsers((us ?? []) as RecruitUser[]);
+      }
+      setLoading(false);
+      return;
+    }
 
     const canSeeScores = role === 'admin' || role === 'viewer';
     const [crit, cands, sc, dec, ts, er, iv, us] = await Promise.all([
