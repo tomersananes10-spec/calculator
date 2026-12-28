@@ -3,7 +3,7 @@ import { supabase } from '../../../lib/supabaseRecruit';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import type { ScoreMap } from '../types';
-import { extractFromCv, type CvExtract } from '../lib/cvExtract';
+import { extractFromCv, normalizeIsraeliPhone, type CvExtract } from '../lib/cvExtract';
 import { guessColumns, parseCandidatesXlsx, type ColumnGuess, type ParsedXlsx } from '../lib/excelImport';
 import { isCvFileSupported, CV_ACCEPT, CV_MAX_MB } from '../lib/fileParser';
 
@@ -106,7 +106,7 @@ export default function CandidatesPage() {
     const result: DraftCand[] = rows
       .map(r => {
         const name = get(r, guess.name);
-        return { name, company: get(r, guess.company), phone: get(r, guess.phone), email: get(r, guess.email), source: 'excel' as const, exists: existsInTender(name) };
+        return { name, company: get(r, guess.company), phone: normalizeIsraeliPhone(get(r, guess.phone)), email: get(r, guess.email), source: 'excel' as const, exists: existsInTender(name) };
       })
       .filter(d => d.name || d.phone || d.email);
     setXlsx(null);
@@ -313,6 +313,9 @@ export default function CandidatesPage() {
 
       <div className="panel">
         <h3>📄 קורות חיים ({data.candidates.length})</h3>
+        {preview.length > 0 && (
+          <div className="impInfo">👆 יש {preview.length} מועמדים ב<b>תצוגה המקדימה למעלה</b> שעדיין לא נשמרו — לחץ "צור" כדי להוסיף אותם לרשימה כאן.</div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 8 }}>
           {data.candidates.map(c => (
             <div key={c.id} className="evbox" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

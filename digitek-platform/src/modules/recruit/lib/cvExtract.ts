@@ -34,6 +34,14 @@ const SCHEMA = {
   required: ['name', 'phone', 'email', 'company'],
 };
 
+/** מנרמל מספר טלפון ישראלי: מסיר רווחים/מקפים/נקודות, ממיר 972+ ל-0.
+ *  מחזיר מספר נקי (9–10 ספרות, מתחיל ב-0) או '' אם לא תקין — כדי לא לרשום מספר שבור. */
+export function normalizeIsraeliPhone(raw: string): string {
+  if (!raw) return '';
+  const d = raw.replace(/[^\d+]/g, '').replace(/^\+?972/, '0').replace(/\D/g, '');
+  return /^0\d{8,9}$/.test(d) ? d : '';
+}
+
 function extractJsonObject(text: string): string | null {
   const cleaned = text.replace(/```json?/gi, '').replace(/```/g, '');
   const start = cleaned.indexOf('{');
@@ -51,7 +59,7 @@ export function parseExtractResponse(raw: string): ExtractFields {
     const p = JSON.parse(jsonStr) as Partial<ExtractFields>;
     return {
       name: String(p.name ?? '').trim(),
-      phone: String(p.phone ?? '').trim(),
+      phone: normalizeIsraeliPhone(String(p.phone ?? '')),
       email: String(p.email ?? '').trim(),
       company: String(p.company ?? '').trim(),
     };
