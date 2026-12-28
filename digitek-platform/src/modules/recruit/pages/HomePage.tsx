@@ -201,7 +201,8 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
   // שלב 4 — עריכת שלבים: שמות מותאמים, שלבים שהוסרו, שלבים שנוספו
   const [stageLabels, setStageLabels] = useState<Record<string, string>>({});
   const [disabledKeys, setDisabledKeys] = useState<string[]>([]);
-  const [extraStages, setExtraStages] = useState<{ name: string; icon: string }[]>([]);
+  const [extraStages, setExtraStages] = useState<{ name: string; icon: string; weighted: boolean; weight: number }[]>([]);
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [renameKey, setRenameKey] = useState<string | null>(null);
   const [renameVal, setRenameVal] = useState('');
 
@@ -209,10 +210,12 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
   const activeBuiltins = BUILTIN_STAGES.filter(b => !disabledKeys.includes(b.key));
   const weightOf = (key: string) => key === 'mapal' ? wMapal : key === 'tests' ? wTests : wIv;
   const setWeightOf = (key: string, v: number) => key === 'mapal' ? setWMapal(v) : key === 'tests' ? setWTests(v) : setWIv(v);
-  // סכום המשקולות נספר רק מהשלבים המשוקללים ה*פעילים* — הסרת שלב משוקלל גורעת אותו.
+  // סכום המשקולות = שלבי הציון הפעילים (builtin משוקללים + שלבים שנוספו כ"ציון").
   const activeWeighted = activeBuiltins.filter(b => (WEIGHTED_KEYS as readonly string[]).includes(b.key));
-  const wSum = activeWeighted.reduce((s, b) => s + weightOf(b.key), 0);
-  const weightsOk = activeWeighted.length === 0 || wSum === 100;
+  const extraWeighted = extraStages.filter(s => s.weighted);
+  const wSum = activeWeighted.reduce((s, b) => s + weightOf(b.key), 0) + extraWeighted.reduce((s, x) => s + (x.weight || 0), 0);
+  const hasAnyWeighted = activeWeighted.length > 0 || extraWeighted.length > 0;
+  const weightsOk = !hasAnyWeighted || wSum === 100;
   const commitRename = (key: string) => {
     const v = renameVal.trim();
     setStageLabels(prev => {
@@ -260,8 +263,9 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
       .filter(s => s.name.trim())
       .map((s, i) => ({
         tender_id: ins.id, name: s.name.trim(), icon: s.icon,
-        attach_file: true, has_notes: true, scoring: 'passfail',
-        criteria: [], gate: true, weighted: false, weight: 0, threshold: 70,
+        attach_file: true, has_notes: true,
+        scoring: s.weighted ? 'score' : 'passfail',
+        criteria: [], gate: true, weighted: s.weighted, weight: s.weighted ? s.weight : 0, threshold: 70,
         after_key: 'interviews', ord: i,
       }));
     if (extraRows.length) {
@@ -394,7 +398,6 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
         {step === 4 && (
           <div className="hpPanel">
             <h2>שלבי הגיוס והמשקולות</h2>
-            <div className="hpSub">אלה השלבים המוצעים — שנו שם (✎), הסירו (🗑) או הוסיפו. המשקל נקבע לשלבי הדירוג.</div>
             <div className="seEditList">
               {activeBuiltins.map(b => {
                 const weighted = (WEIGHTED_KEYS as readonly string[]).includes(b.key);
@@ -414,7 +417,7 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
                     )}
                     {weighted
                       ? <span className="seWeight"><input type="number" min={0} max={100} value={weightOf(b.key)} onChange={e => setWeightOf(b.key, +e.target.value || 0)} />%</span>
-                      : <span className="seGate">שער</span>}
+                      : <span className="seGateDash" title="שלב עבר/לא-עבר — ללא משקל">—</span>}
                     <span className="seTrash" title="הסר שלב" onClick={() => setDisabledKeys(d => [...d, b.key])}>🗑</span>
                   </div>
                 );
@@ -424,12 +427,23 @@ function NewTenderWizard({ onClose, initialRole, initialMinistry }: { onClose: (
                   <span className="seIcon">{s.icon}</span>
                   <input className="seNameInput" value={s.name} placeholder="שם השלב"
                     onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
-                  <span className="seGate">שלב נוסף</span>
+                  {s.weighted
+                    ? <span className="seWeight"><input type="number" min={0} max={100} value={s.weight} onChange={e => setExtraStages(a => a.map((x, j) => j === i ? { ...x, weight: +e.target.value || 0 } : x))} />%</span>
+                    : <span className="seGateDash" title="שלב עבר/לא-עבר — ללא משקל">—</span>}
                   <span className="seTrash" title="הסר" onClick={() => setExtraStages(a => a.filter((_, j) => j !== i))}>🗑</span>
                 </div>
               ))}
             </div>
-            <button className="seAddStage" onClick={() => setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩' }])}>＋ הוסף שלב</button>
+            {addMenuOpen ? (
+              <div className="seAddChoice">
+                <div className="seAddQ">איזה שלב להוסיף?</div>
+                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩', weighted: true, weight: 0 }]); setAddMenuOpen(false); }}>📊 שלב ציון — נספר באחוזים</button>
+                <button className="seAddOpt" onClick={() => { setExtraStages(a => [...a, { name: 'שלב חדש', icon: '🧩', weighted: false, weight: 0 }]); setAddMenuOpen(false); }}>✅ שלב עבר / לא-עבר — מסנן בלבד</button>
+                <button className="seAddCancel" onClick={() => setAddMenuOpen(false)}>ביטול</button>
+              </div>
+            ) : (
+              <button className="seAddStage" onClick={() => setAddMenuOpen(true)}>＋ הוסף שלב</button>
+            )}
             {disabledKeys.length > 0 && (
               <div className="seHidden">שלבים שהוסרו:&nbsp;
                 {disabledKeys.map(k => (
