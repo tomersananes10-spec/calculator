@@ -33,7 +33,7 @@ export function Step3Architecture({ state, onChange, onNext, onBack, onSave }: P
             <select className={s.select} value={existingArchitecture.cloudProvider}
               onChange={e => onChange("existingArchitecture.cloudProvider", e.target.value)}>
               <option value="">בחר...</option>
-              <option value="GCP (Nimbus)">GCP (Nimbus)</option>
+              <option value="GCP">GCP</option>
               <option value="AWS">AWS</option>
               <option value="Azure">Azure</option>
               <option value="On-Prem">On-Premise</option>
