@@ -1,6 +1,8 @@
 // Module catalog sent to Gemini so it can pick which LIBA modules are
 // relevant for a user wish and build prefill_params correctly.
 
+import { clusters } from '../../../data/clusters'
+
 export const BRIEF_CLUSTERS = [
   { id: '1',  name: 'עיצוב שירות' },
   { id: '2',  name: 'תוכן' },
@@ -15,6 +17,12 @@ export const BRIEF_CLUSTERS = [
   { id: '11', name: 'אבטחת מידע' },
   { id: '12', name: 'אינטגרציה של פתרונות צד ג לענן (נימבוס)' },
 ] as const
+
+// רשימת ההתמחויות המדויקות בכל אשכול, כדי שה-AI יבחר specialization_id נכון
+// (ולא ייפול לברירת המחדל = ההתמחות הראשונה באשכול). פורמט קומפקטי פר אשכול.
+export const BRIEF_SPECIALIZATIONS = clusters
+  .map(c => `${c.id} ${c.name}: ` + c.specializations.map(sp => `${sp.id}=${sp.name}`).join(', '))
+  .join('\n')
 
 export const AIML_ITEMS = [
   'spec', 'ml', 'dl', 'speech', 'nlp', 'cv', 'expert', 'ipa',
@@ -66,8 +74,9 @@ export const MODULE_CATALOG: ModuleDescriptor[] = [
     he_name: 'מחולל בריפים',
     purpose: 'יצירת מסמך דרישה ממשלתי (בריף) בן 10 שלבים — אפיון פרויקט מקצה לקצה.',
     when_to_use: 'תמיד כאשר יש כוונה לצאת לפרויקט/מכרז. הבריף הוא מסמך הבסיס לכל הליך רכש.',
-    prefill_schema: 'params: { title, cluster_id (1-12), background, ministry }. cluster_id מהרשימה: ' +
-      BRIEF_CLUSTERS.map(c => `${c.id}=${c.name}`).join(', '),
+    prefill_schema: 'params: { title, cluster_id (1-12), specialization_id, background, ministry }. ' +
+      'cluster_id מהרשימה: ' + BRIEF_CLUSTERS.map(c => `${c.id}=${c.name}`).join(', ') +
+      '. specialization_id = ה-id המדויק של ההתמחות שהכי תואמת למהות הפרויקט (למשל 8.3=פיתוח אפליקציות WEB), לא רק האשכול. ראה בלוק "התמחויות הבריף" לרשימה המלאה.',
   },
   {
     key: 'takam',

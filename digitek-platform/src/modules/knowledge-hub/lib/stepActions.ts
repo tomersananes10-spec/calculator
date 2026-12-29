@@ -17,7 +17,7 @@ function appendParams(base: string, step: JourneyStep, allowed: string[]): strin
 }
 
 const MODULE_ROUTES: Record<ModuleKey, { base: string; allowed: string[] }> = {
-  brief:     { base: '/briefs',        allowed: ['title', 'cluster_id', 'background', 'ministry'] },
+  brief:     { base: '/briefs',        allowed: ['title', 'cluster_id', 'specialization_id', 'background', 'ministry'] },
   takam:     { base: '/calculator',    allowed: ['name', 'ministry'] },
   aiml:      { base: '/calculator',    allowed: ['name', 'ministry'] },
   tenders:   { base: '/tenders/new',   allowed: ['name', 'brief_id', 'calculation_id'] },
