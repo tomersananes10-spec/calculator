@@ -1,5 +1,5 @@
-/* Floating "active recruitment" reminder — collapsed circle + hover/intro panel */
-.wrap {
+/* Floating "active recruitment" reminder — circle that STRETCHES into a capsule */
+.wa {
   position: fixed;
   bottom: 20px;
   left: 20px;
@@ -8,30 +8,44 @@
   direction: rtl;
 }
 
-/* --- Collapsed state: small pink notification circle --- */
-.fab {
-  position: relative;
-  width: 52px;
+/* The capsule IS the button: collapsed = 52px circle, open = stretched pill. */
+.cap {
+  display: flex;
+  align-items: center;
   height: 52px;
-  border-radius: 50%;
-  border: none;
+  width: 52px;
   padding: 0;
-  background: linear-gradient(135deg, #ec4899, #d946ef);
-  display: grid;
-  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(217, 70, 239, 0.4);
+  overflow: hidden;
+  white-space: nowrap;
+  will-change: width;
   animation: recRise 0.4s ease;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s;
 }
-.fab:hover { transform: scale(1.06); box-shadow: 0 14px 32px rgba(217, 70, 239, 0.5); }
-
-.icon { font-size: 24px; line-height: 1; }
+.on .cap { width: 230px; }
+.cap:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, 0.3); }
 
 @keyframes recRise {
   from { transform: translateY(14px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
+
+/* Pink icon disc — the fixed anchor the capsule stretches away from. */
+.ic {
+  position: relative;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+}
+.icon { font-size: 23px; line-height: 1; }
 
 .dot {
   position: absolute;
@@ -69,69 +83,29 @@
   border: 2px solid var(--surface);
 }
 
-/* --- Expanded panel: list of open recruitment processes --- */
-.panel {
-  position: absolute;
-  bottom: 62px;
-  left: 0;
-  min-width: 230px;
-  max-width: 290px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
-  padding: 10px;
-  transform-origin: bottom left;
-  animation: panelIn 0.22s ease;
+/* Revealed label — fades/slides in as the capsule widens. */
+.pad {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 14px 0 10px;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.3s 0.12s, transform 0.3s 0.12s;
 }
-
-@keyframes panelIn {
-  from { transform: translateY(8px) scale(0.96); opacity: 0; }
-  to   { transform: translateY(0) scale(1);      opacity: 1; }
-}
-
-.head {
-  font-size: 12px;
+.on .pad { opacity: 1; transform: none; }
+.pad b {
+  display: block;
+  font-size: 13.5px;
   font-weight: 800;
-  color: var(--text3);
-  padding: 2px 6px 8px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-.items { list-style: none; margin: 0; padding: 0 2px; display: flex; flex-direction: column; gap: 6px; }
-
-/* Variation C — status/stage card: coloured edge + candidate pill + progress bar */
-.item {
-  padding: 8px 10px;
-  border-radius: 11px;
-  background: #f8fafc;
-  border-inline-start: 3px solid #ec4899;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-.item:hover { background: #f1f5f9; }
-
-.itemTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.itemTop b { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.pill {
-  flex-shrink: 0;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #ecfdf5;
-  color: #15803d;
-}
-.pillAmber { background: #fffbeb; color: #b45309; }
-
-.src { font-size: 11px; color: var(--text3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.bar { height: 4px; border-radius: 999px; background: #e2e8f0; margin-top: 7px; overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ec4899, #d946ef); transition: width 0.3s; }
 
 @media (max-width: 560px) {
-  .wrap { bottom: 14px; left: 14px; }
-  .fab { width: 48px; height: 48px; }
-  .icon { font-size: 22px; }
-  .panel { min-width: 200px; max-width: calc(100vw - 28px); }
+  .wa { bottom: 14px; left: 14px; }
+  .cap { height: 48px; width: 48px; }
+  .on .cap { width: min(230px, calc(100vw - 28px)); }
+  .ic { flex-basis: 48px; width: 48px; height: 48px; }
+  .icon { font-size: 21px; }
 }
