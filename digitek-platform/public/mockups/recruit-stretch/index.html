@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>בועת גיוס — מתיחה (3 מוקאפים)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --primary:#2563eb; --surface:#fff; --bg:#f1f5f9; --text:#0f172a; --text3:#64748b;
+    --border:#e2e8f0; --border2:#cbd5e1; --pink1:#ec4899; --pink2:#d946ef; --green:#22c55e;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Heebo,sans-serif;margin:0;background:var(--bg);color:var(--text);padding:26px 16px 60px}
+  h1{text-align:center;font-size:26px;margin:0 0 4px}
+  .sub{text-align:center;color:var(--text3);font-size:14px;margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1120px;margin:0 auto}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .cHead{padding:14px 16px;border-bottom:1px solid var(--border)}
+  .cHead h2{margin:0;font-size:16px}
+  .cHead p{margin:4px 0 0;font-size:12.5px;color:var(--text3);line-height:1.5}
+  /* mini page frame where the bubble lives (bottom-left) */
+  .stage{position:relative;height:300px;background:
+     radial-gradient(1200px 300px at 80% -40%, #eef4ff, transparent),
+     repeating-linear-gradient(0deg,#f8fafc,#f8fafc 22px,#f3f6fb 22px,#f3f6fb 44px);
+     overflow:hidden}
+  .ghost{position:absolute;inset:16px;opacity:.5}
+  .ghost .b{height:11px;border-radius:6px;background:#e4ebf4;margin:0 0 12px}
+  .ghost .b.s{width:40%}.ghost .b.m{width:68%}.ghost .b.l{width:86%}
+  .replay{display:block;width:calc(100% - 32px);margin:12px 16px 16px;padding:9px;border:1px solid var(--border2);
+     background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--text)}
+  .replay:hover{background:#f8fafc}
+
+  /* ========== shared capsule base ========== */
+  .wa{position:absolute;bottom:16px;left:16px;z-index:5}
+  .cap{display:flex;align-items:center;gap:0;height:52px;border-radius:999px;cursor:pointer;
+     background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 30px rgba(15,23,42,.22);
+     overflow:hidden;will-change:width}
+  .ic{width:50px;height:50px;flex:0 0 50px;border-radius:50%;display:grid;place-items:center;font-size:21px;
+     background:linear-gradient(135deg,var(--pink1),var(--pink2));position:relative}
+  .dot{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--green);
+     border:2px solid #fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .badge{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;
+     background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+  .tx{display:flex;flex-direction:column;justify-content:center;white-space:nowrap;overflow:hidden;line-height:1.2}
+  .tx b{font-size:13.5px;font-weight:800}
+  .tx span{font-size:11px;color:var(--text3)}
+
+  /* ========== A — מתיחה לשם בלבד (קו אחד) ========== */
+  .A .cap{width:52px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .A.on .cap{width:210px}
+  .A .pad{padding:0 14px 0 10px;opacity:0;transform:translateX(8px);transition:opacity .3s .12s,transform .3s .12s}
+  .A.on .pad{opacity:1;transform:none}
+
+  /* ========== B — מתיחה עם שורת מקור (רוחב+גובה) ========== */
+  .B .cap{width:52px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .B.on .cap{width:244px}
+  .B .pad{padding:0 14px 0 10px;opacity:0;transform:translateX(8px);transition:opacity .3s .14s,transform .3s .14s}
+  .B.on .pad{opacity:1;transform:none}
+  .B .src{font-size:10.5px;color:var(--pink1);font-weight:600}
+
+  /* ========== C — מתיחה ואז רשימה נשלפת ========== */
+  .C .cap{width:52px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .C.on .cap{width:230px}
+  .C .pad{padding:0 12px 0 10px;opacity:0;transform:translateX(8px);transition:opacity .3s .12s,transform .3s .12s}
+  .C.on .pad{opacity:1;transform:none}
+  .C .list{position:absolute;bottom:60px;left:0;width:230px;background:var(--surface);border:1px solid var(--border);
+     border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);overflow:hidden;
+     max-height:0;opacity:0;transform:translateY(8px);transition:max-height .45s ease,opacity .3s,transform .3s;pointer-events:none}
+  .C.on .list{max-height:200px;opacity:1;transform:none;pointer-events:auto}
+  .C .li{padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+  .C .li:last-child{border-bottom:0}.C .li:hover{background:#f8fafc}
+  .C .li b{font-size:12.5px}.C .li small{display:block;color:var(--pink1);font-size:10px}
+
+  .note{max-width:1120px;margin:22px auto 0;font-size:12.5px;color:var(--text3);text-align:center}
+</style>
+</head>
+<body>
+  <h1>בועת גיוס — אנימציית מתיחה 🎯</h1>
+  <p class="sub">העיגול נמתח ימינה לכמוסה וחוזר להתכווץ לעיגול — בלי פאנל שקופץ. ריחוף או לחיצה על "הדגם מתיחה".</p>
+
+  <div class="grid">
+    <!-- A -->
+    <div class="card">
+      <div class="cHead">
+        <h2>A · מתיחה לשם (קו אחד)</h2>
+        <p>המינימלי. העיגול נמתח לכמוסה ומגלה "גיוס: {שם}" בשורה אחת. הכי שקט ו-"מתיחה טהורה".</p>
+      </div>
+      <div class="stage">
+        <div class="ghost"><div class="b l"></div><div class="b m"></div><div class="b s"></div><div class="b m"></div></div>
+        <div class="wa A on" id="A">
+          <div class="cap">
+            <div class="ic">🎯<span class="dot"></span><span class="badge">2</span></div>
+            <div class="pad tx"><b>גיוס: מנהל מוצר דאטה</b></div>
+          </div>
+        </div>
+      </div>
+      <button class="replay" onclick="demo('A')">▶ הדגם מתיחה</button>
+    </div>
+
+    <!-- B -->
+    <div class="card">
+      <div class="cHead">
+        <h2>B · מתיחה + מקור</h2>
+        <p>נמתח לכמוסה מעט גבוהה יותר: שם הגיוס + "↳ מקור" (מאיזה תהליך בליבה נולד). הכי אינפורמטיבי.</p>
+      </div>
+      <div class="stage">
+        <div class="ghost"><div class="b l"></div><div class="b m"></div><div class="b s"></div><div class="b m"></div></div>
+        <div class="wa B on" id="B">
+          <div class="cap">
+            <div class="ic">🎯<span class="dot"></span><span class="badge">2</span></div>
+            <div class="pad tx">
+              <b>גיוס: מנהל מוצר דאטה</b>
+              <span class="src">↳ חישוב תכ"ם: מנהל מוצר</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="replay" onclick="demo('B')">▶ הדגם מתיחה</button>
+    </div>
+
+    <!-- C -->
+    <div class="card">
+      <div class="cHead">
+        <h2>C · מתיחה ואז רשימה</h2>
+        <p>המתיחה היא הכותרת, ואם יש כמה גיוסים — רשימה קומפקטית נשלפת מעל. היברידי (מתיחה + רשימה).</p>
+      </div>
+      <div class="stage">
+        <div class="ghost"><div class="b l"></div><div class="b m"></div><div class="b s"></div><div class="b m"></div></div>
+        <div class="wa C on" id="C">
+          <div class="list">
+            <div class="li"><b>מנהל מוצר דאטה</b><small>↳ חישוב תכ"ם: מנהל מוצר</small></div>
+            <div class="li"><b>BI — ראש צוות</b><small>↳ בריף: מערכת BI</small></div>
+          </div>
+          <div class="cap">
+            <div class="ic">🎯<span class="dot"></span><span class="badge">2</span></div>
+            <div class="pad tx"><b>2 גיוסים פעילים</b></div>
+          </div>
+        </div>
+      </div>
+      <button class="replay" onclick="demo('C')">▶ הדגם מתיחה</button>
+    </div>
+  </div>
+
+  <p class="note">מובייל: ההתנהגות זהה — העיגול יושב בפינה התחתונה-שמאלית ונמתח פנימה. במובייל "ריחוף" = נגיעה ראשונה פותחת, ואחריה ניווט.</p>
+
+<script>
+  // hover expands; auto-collapse intro after a beat; replay button re-runs the stretch
+  const timers={};
+  function setOpen(id,on){document.getElementById(id).classList.toggle('on',on)}
+  function demo(id){
+    clearTimeout(timers[id]); setOpen(id,false);
+    // force reflow so the re-collapse animates, then expand
+    void document.getElementById(id).offsetWidth;
+    requestAnimationFrame(()=>{setOpen(id,true); timers[id]=setTimeout(()=>setOpen(id,false),3200)});
+  }
+  ['A','B','C'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener('mouseenter',()=>{clearTimeout(timers[id]);setOpen(id,true)});
+    el.addEventListener('mouseleave',()=>{timers[id]=setTimeout(()=>setOpen(id,false),250)});
+    // intro peek on load
+    timers[id]=setTimeout(()=>setOpen(id,false),3200);
+  });
+</script>
+</body>
+</html>

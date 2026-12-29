@@ -1,47 +1,58 @@
-/* Floating "active recruitment" reminder — WhatsApp-unread style */
-.bubble {
+/* Floating "active recruitment" reminder — circle that STRETCHES into a capsule */
+.wa {
   position: fixed;
   bottom: 20px;
   left: 20px;
   z-index: 1100;
+  font-family: Heebo, sans-serif;
+  direction: rtl;
+}
+
+/* The capsule IS the button: collapsed = 52px circle, open = stretched pill. */
+.cap {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  height: 52px;
+  width: 52px;
+  padding: 0;
+  border: none;
   border-radius: 999px;
-  padding: 9px 16px 9px 12px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
   cursor: pointer;
-  font-family: Heebo, sans-serif;
+  overflow: hidden;
+  white-space: nowrap;
+  will-change: width;
   animation: recRise 0.4s ease;
-  transition: box-shadow 0.15s;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s;
 }
-.bubble:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, 0.3); }
+.on .cap { width: 230px; }
+.cap:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, 0.3); }
 
 @keyframes recRise {
   from { transform: translateY(14px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
 
+/* Pink icon disc — the fixed anchor the capsule stretches away from. */
 .ic {
   position: relative;
-  width: 38px;
-  height: 38px;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ec4899, #d946ef);
   display: grid;
   place-items: center;
-  font-size: 20px;
-  flex-shrink: 0;
+  background: linear-gradient(135deg, #ec4899, #d946ef);
 }
+.icon { font-size: 23px; line-height: 1; }
 
 .dot {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 10px;
-  height: 10px;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: #25d366;
   border: 2px solid var(--surface);
@@ -55,11 +66,10 @@
   100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 
-.tx { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; max-width: 240px; }
-.tx b { font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tx span { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 .badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
   background: #ef4444;
   color: #fff;
   font-size: 11px;
@@ -70,10 +80,32 @@
   display: grid;
   place-items: center;
   padding: 0 5px;
+  border: 2px solid var(--surface);
+}
+
+/* Revealed label — fades/slides in as the capsule widens. */
+.pad {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 14px 0 10px;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.3s 0.12s, transform 0.3s 0.12s;
+}
+.on .pad { opacity: 1; transform: none; }
+.pad b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 560px) {
-  .bubble { bottom: 14px; left: 14px; padding: 8px 14px 8px 10px; max-width: calc(100vw - 28px); }
-  .tx { max-width: 60vw; }
-  .tx b { font-size: 13px; }
+  .wa { bottom: 14px; left: 14px; }
+  .cap { height: 48px; width: 48px; }
+  .on .cap { width: min(230px, calc(100vw - 28px)); }
+  .ic { flex-basis: 48px; width: 48px; height: 48px; }
+  .icon { font-size: 21px; }
 }

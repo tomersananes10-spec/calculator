@@ -4,21 +4,20 @@ import { supabase } from '../lib/supabase'
 import styles from './RecruitReminder.module.css'
 
 /**
- * Floating "you have an active recruitment" reminder, WhatsApp-unread style.
+ * Floating "you have an active recruitment" reminder, mobile-notification style.
  * Shown globally in LIBA (AppLayout) — never inside /recruit (which bypasses AppLayout).
+ * Collapsed = a small pink circle with an unread count badge (non-intrusive).
+ * On site open it briefly stretches rightward into a capsule showing the latest
+ * recruitment name ("גיוס: …"), then collapses back to a circle; hover re-stretches.
  * "Active" = a recruit tender whose status is not 'closed'. RLS limits visibility to
  * recruit participants, so non-recruit users get 0 and see nothing.
  */
-interface LatestTender {
-  id: string
-  name: string
-  source_label: string
-}
-
 export function RecruitReminder() {
   const navigate = useNavigate()
   const [count, setCount] = useState(0)
-  const [latest, setLatest] = useState<LatestTender | null>(null)
+  const [name, setName] = useState('')
+  const [intro, setIntro] = useState(false)
+  const [hover, setHover] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -27,42 +26,60 @@ export function RecruitReminder() {
         const { data, count: n } = await supabase
           .schema('recruit')
           .from('tenders')
-          .select('id, title, role_title, source_label', { count: 'exact' })
+          .select('id, title, role_title', { count: 'exact' })
           .neq('status', 'closed')
           .order('created_at', { ascending: false })
           .limit(1)
         if (cancelled) return
         if (typeof n === 'number') setCount(n)
         const row = data?.[0]
-        if (row) setLatest({ id: row.id, name: row.role_title || row.title || 'גיוס', source_label: row.source_label || '' })
-      } catch { /* no access / offline — stay hidden */ }
+        if (row) {
+          setName(row.role_title || row.title || 'גיוס')
+          setIntro(true) // auto-stretch once on mount
+        }
+      } catch {
+        /* no access / offline — stay hidden */
+      }
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [])
 
-  if (count <= 0 || !latest) return null
+  // Auto-collapse the intro peek after a few seconds (hover keeps it stretched).
+  useEffect(() => {
+    if (!intro) return
+    const t = setTimeout(() => setIntro(false), 3400)
+    return () => clearTimeout(t)
+  }, [intro])
 
-  // Sub-line: prefer the LIBA origin ("↳ מתוך חישוב תכ"ם: …"); fall back to the
-  // generic continue copy when the tender wasn't born from an ecosystem deep-link.
-  const extra = count - 1
-  const sub = latest.source_label
-    ? `↳ ${latest.source_label}${extra > 0 ? ` · +${extra} נוספים` : ''}`
-    : (extra > 0 ? `ועוד ${extra} גיוסים פעילים` : 'לחץ להמשיך מאיפה שהפסקת')
+  if (count <= 0 || !name) return null
+
+  const open = intro || hover
 
   return (
     <div
-      className={styles.bubble}
-      onClick={() => navigate('/recruit')}
-      role="button"
-      tabIndex={0}
-      title="המשך לתהליך הגיוס"
+      className={`${styles.wa} ${open ? styles.on : ''}`}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
     >
-      <div className={styles.ic}>🎯<span className={styles.dot} /></div>
-      <div className={styles.tx}>
-        <b>גיוס: {latest.name}</b>
-        <span>{sub}</span>
-      </div>
-      {count > 1 && <div className={styles.badge}>{count}</div>}
+      <button
+        className={styles.cap}
+        onClick={() => navigate('/recruit')}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+        aria-label={`תהליכי גיוס פעילים: ${count}`}
+        title="המשך לתהליך הגיוס"
+      >
+        <span className={styles.ic}>
+          <span className={styles.icon}>🎯</span>
+          <span className={styles.dot} />
+          {count > 1 && <span className={styles.badge}>{count}</span>}
+        </span>
+        <span className={styles.pad}>
+          <b>גיוס: {name}</b>
+        </span>
+      </button>
     </div>
   )
 }
