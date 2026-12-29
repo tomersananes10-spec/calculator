@@ -74,12 +74,14 @@ export function RecruitReminder() {
         <span className={styles.ic}>
           <span className={styles.icon}>🎯</span>
           <span className={styles.dot} />
-          {count > 1 && <span className={styles.badge}>{count}</span>}
         </span>
         <span className={styles.pad}>
           <b>גיוס: {name}</b>
         </span>
       </button>
+      {/* badge lives on the wrapper (not inside .cap) so overflow:hidden — needed
+          to clip the revealing label during the stretch — doesn't clip it. */}
+      {count > 1 && <span className={styles.badge}>{count}</span>}
     </div>
   )
 }

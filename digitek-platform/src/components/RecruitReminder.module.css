@@ -8,8 +8,10 @@
   direction: rtl;
 }
 
-/* The capsule IS the button: collapsed = 52px circle, open = stretched pill. */
+/* The capsule IS the button: collapsed = 52px circle, open = stretched pill.
+   LTR so the icon is the fixed LEFT anchor and the capsule grows rightward. */
 .cap {
+  direction: ltr;
   display: flex;
   align-items: center;
   height: 52px;
@@ -66,6 +68,8 @@
   100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 
+/* Badge sits on .wa (not inside the overflow-clipped .cap), pinned over the
+   icon's top-left corner — the icon never moves, so this stays put on stretch. */
 .badge {
   position: absolute;
   top: -5px;
@@ -81,15 +85,18 @@
   place-items: center;
   padding: 0 5px;
   border: 2px solid var(--surface);
+  pointer-events: none;
 }
 
-/* Revealed label — fades/slides in as the capsule widens. */
+/* Revealed label — fades/slides in as the capsule widens. RTL for Hebrew. */
 .pad {
+  direction: rtl;
+  text-align: right;
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 14px 0 10px;
+  padding: 0 10px 0 14px;
   opacity: 0;
-  transform: translateX(8px);
+  transform: translateX(-8px);
   transition: opacity 0.3s 0.12s, transform 0.3s 0.12s;
 }
 .on .pad { opacity: 1; transform: none; }
