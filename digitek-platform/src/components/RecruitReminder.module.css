@@ -49,25 +49,6 @@
 }
 .icon { font-size: 23px; line-height: 1; }
 
-.dot {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #25d366;
-  border: 2px solid var(--surface);
-  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
-  animation: recPulse 1.6s infinite;
-}
-
-@keyframes recPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
-  70%  { box-shadow: 0 0 0 8px rgba(37, 211, 102, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
-}
-
 /* Badge sits on .wa (not inside the overflow-clipped .cap), pinned over the
    icon's top-left corner — the icon never moves, so this stays put on stretch. */
 .badge {
