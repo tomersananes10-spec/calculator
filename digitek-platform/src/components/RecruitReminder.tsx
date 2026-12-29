@@ -73,7 +73,6 @@ export function RecruitReminder() {
       >
         <span className={styles.ic}>
           <span className={styles.icon}>🎯</span>
-          <span className={styles.dot} />
         </span>
         <span className={styles.pad}>
           <b>גיוס: {name}</b>
