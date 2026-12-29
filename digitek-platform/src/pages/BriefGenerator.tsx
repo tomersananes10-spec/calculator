@@ -27,7 +27,12 @@ export function BriefGenerator() {
     if (!journeyStepId || !clusterId) return
 
     const cluster = clusters.find(c => c.id === clusterId)
-    const spec = cluster?.specializations[0]
+    // ה-AI (מרכז הידע) בוחר את ההתמחות המדויקת. נשתמש בה אם היא תקפה ושייכת
+    // לאשכול; אחרת fallback לראשונה (שומר על התנהגות ישנה ללינקים בלי specialization_id).
+    const specializationId = searchParams.get('specialization_id')
+    const spec =
+      (specializationId && cluster?.specializations.find(sp => sp.id === specializationId)) ||
+      cluster?.specializations[0]
     if (!cluster || !spec) return
 
     const template = getBriefTemplate(cluster, spec)
@@ -64,6 +69,7 @@ export function BriefGenerator() {
         const params = new URLSearchParams(searchParams)
         params.delete('journey_step_id')
         params.delete('cluster_id')
+        params.delete('specialization_id')
         params.delete('title')
         params.delete('background')
         params.delete('ministry')

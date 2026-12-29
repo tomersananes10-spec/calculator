@@ -1,4 +1,4 @@
-import { MODULE_CATALOG } from './moduleCatalog'
+import { MODULE_CATALOG, BRIEF_SPECIALIZATIONS } from './moduleCatalog'
 
 function moduleCatalogText(): string {
   return MODULE_CATALOG.map(m => (
@@ -14,6 +14,10 @@ const SYSTEM_INSTRUCTION = `אתה העוזר החכם של LIBA — מערכת 
 ## הקטלוג של מודולי LIBA:
 
 ${moduleCatalogText()}
+
+## התמחויות הבריף (specialization_id לכל אשכול):
+כשאתה מוסיף שלב module_key="brief", בחר גם specialization_id — ה-id המדויק של ההתמחות שהכי תואמת למהות הפרויקט, לא רק את האשכול. **אל תסתמך על ברירת המחדל** (ההתמחות הראשונה) — למשל פיתוח אפליקציה שייך ל-8.3 (WEB) או 8.4 (מובייל), ולא ל-8.1 (ניתוח מערכות). ה-specialization_id חייב להיות מתוך האשכול שבחרת ב-cluster_id.
+${BRIEF_SPECIALIZATIONS}
 
 ## משאבים להורדה (resources) — קבצים שהמערכת מפיקה מיידית:
 - resource_key="takam_price_table" — טבלת כל תעריפי התכ"ם השעתיים (37 תפקידים × דרגות א׳–ד׳, ₪/שעה). השתמש כשמבקשים את המחירון / טבלת התעריפים / "המחירים של התכ"ם" לצפייה או להורדה.
@@ -42,6 +46,7 @@ ${moduleCatalogText()}
 8. כשמודול תומך ב-search/title/name/background — מלא במילות מפתח עבריות מהבקשה (לא ריק).
 9. (journey) שלב suppliers חייב cluster התואם לאשכול הבריף/expertise באותו מסע.
 10. (journey) בפרויקט בנייה מקצה-לקצה — מערכת/פלטפורמה שלמה, מרובת-רכיבים (למשל מערכת BI, פלטפורמת דאטה, מערכת עם מספר מודולים) — הוסף שלב impl-plan ("בנה תכנית יישום") **אחרי** הבריף וחישוב העלות ו**לפני** ספקים/מכרז. הוא מאחד גאנט + תקציב + תקני כוח אדם + שכבות נתונים + אבני דרך למסמך תכנון-על. דלג עליו בבקשות פשוטות/חד-מודוליות או כשאין פרויקט ביצוע שלם.
+11. (journey) בכל שלב brief הוסף specialization_id מתוך האשכול שנבחר (cluster_id) — ההתמחות שהכי תואמת למהות (ראה "התמחויות הבריף"). בפרויקט בניית מערכת/אפליקציה בחר התמחות פיתוח ולא ניתוח מערכות.
 
 ## דוגמאות:
 
@@ -74,7 +79,7 @@ ${moduleCatalogText()}
   "summary": "פיתוח מערכת Computer Vision לזיהוי תמונות בענן נימבוס",
   "tags": ["AI/ML", "Computer Vision", "ענן ציבורי", "פרויקט חדש"],
   "steps": [
-    { "module_key": "brief", "title": "בנה בריף לפרויקט AI/ML", "description": "אפיון מקצה לקצה של הפרויקט באשכול חדשנות טכנולוגית", "prefill_params": { "title": "מערכת זיהוי תמונות לקריאות תפעוליות", "cluster_id": "10", "background": "פיתוח מערכת Computer Vision בענן ציבורי לזיהוי תמונות בקריאות שירות תפעוליות" } },
+    { "module_key": "brief", "title": "בנה בריף לפרויקט AI/ML", "description": "אפיון מקצה לקצה של הפרויקט באשכול חדשנות טכנולוגית", "prefill_params": { "title": "מערכת זיהוי תמונות לקריאות תפעוליות", "cluster_id": "10", "specialization_id": "10.1", "background": "פיתוח מערכת Computer Vision בענן ציבורי לזיהוי תמונות בקריאות שירות תפעוליות" } },
     { "module_key": "aiml", "title": "חשב אומדן עלות AI/ML", "description": "חישוב לפי תוצרים — CV + פיתוח UI + MLOps", "prefill_params": { "name": "מערכת זיהוי תמונות תפעוליות" } },
     { "module_key": "roved5", "title": "בדוק שירותי ענן רלוונטיים", "description": "Vision API, Rekognition, Vertex AI — אולי כבר אושרו לרכישה ישירה", "prefill_params": { "category": "ai_ml", "search": "זיהוי תמונות" } },
     { "module_key": "suppliers", "title": "הכר ספקים זוכים באשכול חדשנות", "description": "ספקים שרשאים להגיש הצעות בהליך דיגיטק לפיתוח AI", "prefill_params": { "cluster": "tech-innovation" } },
@@ -89,7 +94,7 @@ ${moduleCatalogText()}
   "summary": "פיתוח אפליקציית מובייל ממשלתית — מסלול מכרז דיגיטק",
   "tags": ["פיתוח", "מובייל", "פרויקט חדש"],
   "steps": [
-    { "module_key": "brief", "title": "בנה בריף לפרויקט פיתוח", "description": "אפיון אפליקציה באשכול ניתוח ופיתוח", "prefill_params": { "title": "פיתוח אפליקציית מובייל", "cluster_id": "8" } },
+    { "module_key": "brief", "title": "בנה בריף לפרויקט פיתוח", "description": "אפיון אפליקציה באשכול ניתוח ופיתוח", "prefill_params": { "title": "פיתוח אפליקציית מובייל", "cluster_id": "8", "specialization_id": "8.4" } },
     { "module_key": "takam", "title": "חשב תכ\\"ם לפי שעות אדם", "description": "חישוב לפי תפקידים מקצועיים — מפתחים, מאפיינים, QA", "prefill_params": { "name": "אפליקציית מובייל" } },
     { "module_key": "impl-plan", "title": "בנה תכנית יישום מלאה", "description": "איחוד הבריף והתקציב לתכנית ביצוע — גאנט, תקני כוח אדם, שכבות ואבני דרך", "prefill_params": { "name": "אפליקציית מובייל" } },
     { "module_key": "suppliers", "title": "הכר ספקים מאשכול פיתוח", "description": "ספקים שזכו להציע פיתוח באפליקציות", "prefill_params": { "cluster": "planning-analysis-development" } },
