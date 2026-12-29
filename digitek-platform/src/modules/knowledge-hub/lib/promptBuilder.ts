@@ -117,7 +117,10 @@ export function buildGeminiPayload(wish: string) {
     },
     generationConfig: {
       temperature: 0.4,
-      maxOutputTokens: 4096,
+      // 8192 + thinkingBudget:0 — מונע חיתוך JSON באמצע מסע ארוך (thinking
+      // tokens נספרים בתקציב הפלט, ולכן בלעדי זה journeys ארוכים נחתכו).
+      maxOutputTokens: 8192,
+      thinkingConfig: { thinkingBudget: 0 },
       responseMimeType: 'application/json',
       // Structured output — מכריח JSON תקין עם escaping נכון גם כשהטקסט מכיל
       // מירכאות (למשל 'תכ״ם'). בלי זה JSON.parse נשבר (אותו באג שתוקן ברובד 5).
