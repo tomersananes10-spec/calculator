@@ -5,6 +5,16 @@ import type { AdvisorResponse } from '../types'
 
 const VALID_SUPPLIER_SLUGS = new Set<string>(SUPPLIER_CLUSTERS.map(c => c.slug))
 
+// שולף את אובייקט ה-JSON הראשון המאוזן מתוך תשובת המודל, גם אם עטוף
+// ב-``` fences או טקסט חופשי. רשת ביטחון כמו ב-roved5Chat.
+function extractJsonObject(text: string): string | null {
+  const cleaned = text.replace(/```json?/gi, '').replace(/```/g, '')
+  const start = cleaned.indexOf('{')
+  const end = cleaned.lastIndexOf('}')
+  if (start === -1 || end === -1 || end <= start) return null
+  return cleaned.slice(start, end + 1)
+}
+
 // Gemini לא תמיד בוחר את אשכול הספקים הנכון (הוא נטה להעתיק אשכול מדוגמה).
 // מיישרים דטרמיניסטית: אם יש שלב brief/expertise עם cluster_id, אשכול הספקים
 // (וגם הכותרת/תיאור) נגזרים ממנו דרך המיפוי אשכול→אשכול. כך היעד תמיד תואם
@@ -69,8 +79,17 @@ export async function fetchAdvisorResponse(wish: string, signal?: AbortSignal): 
   let parsed: AdvisorResponse
   try {
     parsed = JSON.parse(text) as AdvisorResponse
-  } catch (err) {
-    throw new Error(`לא הצלחתי לפענח JSON מ-Gemini: ${(err as Error).message}`)
+  } catch {
+    // fallback: שלוף את האובייקט המאוזן ונסה שוב (עוטף fences/טקסט חופשי)
+    const jsonStr = extractJsonObject(text)
+    if (!jsonStr) {
+      throw new Error('לא הצלחתי לפענח את תשובת Gemini. נסה לנסח שוב.')
+    }
+    try {
+      parsed = JSON.parse(jsonStr) as AdvisorResponse
+    } catch (err) {
+      throw new Error(`לא הצלחתי לפענח JSON מ-Gemini: ${(err as Error).message}`)
+    }
   }
 
   // Backward-compat: older responses had no "kind". If steps exist → journey.

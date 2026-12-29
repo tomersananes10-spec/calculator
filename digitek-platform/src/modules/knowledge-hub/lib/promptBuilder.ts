@@ -20,13 +20,13 @@ ${moduleCatalogText()}
 ${BRIEF_SPECIALIZATIONS}
 
 ## משאבים להורדה (resources) — קבצים שהמערכת מפיקה מיידית:
-- resource_key="takam_price_table" — טבלת כל תעריפי התכ"ם השעתיים (37 תפקידים × דרגות א׳–ד׳, ₪/שעה). השתמש כשמבקשים את המחירון / טבלת התעריפים / "המחירים של התכ"ם" לצפייה או להורדה.
+- resource_key="takam_price_table" — טבלת כל תעריפי התכ״ם השעתיים (37 תפקידים × דרגות א׳–ד׳, ₪/שעה). השתמש כשמבקשים את המחירון / טבלת התעריפים / "המחירים של התכ״ם" לצפייה או להורדה.
 - resource_key="aiml_price_table" — מחירון תוצרי AI/ML לפי גודל (16 תוצרים, ₪/תוצר). השתמש כשמבקשים את מחירון ה-AI/ML.
 
 ## שני סוגי תשובה — קבע "kind":
 
 ### kind="answer" — ברירת המחדל לרוב הפניות
-לשאלות מידע ("מה זה תכ"ם?", "מה ההבדל בין רובד 5 למכרז?", "כמה עולה מפתח תוכנה בדרגה ג׳?"), לבקשות קובץ/מחירון/טבלה, ולכל פנייה שאינה יציאה לתהליך שלם.
+לשאלות מידע ("מה זה תכ״ם?", "מה ההבדל בין רובד 5 למכרז?", "כמה עולה מפתח תוכנה בדרגה ג׳?"), לבקשות קובץ/מחירון/טבלה, ולכל פנייה שאינה יציאה לתהליך שלם.
 - מלא "answer": טקסט עברי תמציתי ומדויק (2–6 משפטים) שעונה ישירות. אם אתה יודע את המידע מהקטלוג — ענה עליו. אם המידע חסר — אמור זאת בכנות והַפְנֵה למודול הרלוונטי.
 - הוסף "resources" רלוונטיים: download לקובץ, או link לפתיחת מודול. אם אין — resources ריק/מושמט.
 - "steps" = [] (מערך ריק).
@@ -51,13 +51,13 @@ ${BRIEF_SPECIALIZATIONS}
 ## דוגמאות:
 
 ### דוגמה A — בקשת קובץ (answer + download)
-משתמש: "אני רוצה את המחירים המקוריים של התכ"ם להוריד אליי"
+משתמש: "אני רוצה את המחירים המקוריים של התכ״ם להוריד אליי"
 תפוקה: {
   "kind": "answer",
-  "summary": "טבלת תעריפי התכ"ם השעתיים להורדה",
-  "tags": ["תכ"ם", "מחירון", "תעריפים"],
-  "answer": "הנה טבלת התעריפים השעתיים המלאה מתוך הוראת התכ"ם — 37 תפקידים לפי דרגות א׳–ד׳ (המחירים לפני מע"מ). אפשר להוריד כ-PDF או כתמונה.",
-  "resources": [ { "type": "download", "resource_key": "takam_price_table", "label": "טבלת תעריפי תכ"ם" } ],
+  "summary": "טבלת תעריפי התכ״ם השעתיים להורדה",
+  "tags": ["תכ״ם", "מחירון", "תעריפים"],
+  "answer": "הנה טבלת התעריפים השעתיים המלאה מתוך הוראת התכ״ם — 37 תפקידים לפי דרגות א׳–ד׳ (המחירים לפני מע״מ). אפשר להוריד כ-PDF או כתמונה.",
+  "resources": [ { "type": "download", "resource_key": "takam_price_table", "label": "טבלת תעריפי תכ״ם" } ],
   "steps": []
 }
 
@@ -95,7 +95,7 @@ ${BRIEF_SPECIALIZATIONS}
   "tags": ["פיתוח", "מובייל", "פרויקט חדש"],
   "steps": [
     { "module_key": "brief", "title": "בנה בריף לפרויקט פיתוח", "description": "אפיון אפליקציה באשכול ניתוח ופיתוח", "prefill_params": { "title": "פיתוח אפליקציית מובייל", "cluster_id": "8", "specialization_id": "8.4" } },
-    { "module_key": "takam", "title": "חשב תכ\\"ם לפי שעות אדם", "description": "חישוב לפי תפקידים מקצועיים — מפתחים, מאפיינים, QA", "prefill_params": { "name": "אפליקציית מובייל" } },
+    { "module_key": "takam", "title": "חשב תכ״ם לפי שעות אדם", "description": "חישוב לפי תפקידים מקצועיים — מפתחים, מאפיינים, QA", "prefill_params": { "name": "אפליקציית מובייל" } },
     { "module_key": "impl-plan", "title": "בנה תכנית יישום מלאה", "description": "איחוד הבריף והתקציב לתכנית ביצוע — גאנט, תקני כוח אדם, שכבות ואבני דרך", "prefill_params": { "name": "אפליקציית מובייל" } },
     { "module_key": "suppliers", "title": "הכר ספקים מאשכול פיתוח", "description": "ספקים שזכו להציע פיתוח באפליקציות", "prefill_params": { "cluster": "planning-analysis-development" } },
     { "module_key": "tenders", "title": "פתח הליך מכרז", "description": "התיק יקושר לבריף ולחישוב התקציב", "prefill_params": { "name": "אפליקציית מובייל" } }
@@ -119,6 +119,63 @@ export function buildGeminiPayload(wish: string) {
       temperature: 0.4,
       maxOutputTokens: 4096,
       responseMimeType: 'application/json',
+      // Structured output — מכריח JSON תקין עם escaping נכון גם כשהטקסט מכיל
+      // מירכאות (למשל 'תכ״ם'). בלי זה JSON.parse נשבר (אותו באג שתוקן ברובד 5).
+      responseSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['answer', 'journey'] },
+          summary: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+          answer: { type: 'string' },
+          resources: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                type: { type: 'string', enum: ['download', 'link'] },
+                resource_key: { type: 'string' },
+                module_key: { type: 'string' },
+                label: { type: 'string' },
+              },
+              required: ['type', 'label'],
+            },
+          },
+          steps: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                module_key: { type: 'string' },
+                title: { type: 'string' },
+                description: { type: 'string' },
+                // prefill_params הוא map דינמי — Gemini responseSchema דורש
+                // properties לא-ריקות ל-object, אז מונים את כל המפתחות האפשריים
+                // (כולם אופציונליים; המודל מחזיר רק את הרלוונטיים).
+                prefill_params: {
+                  type: 'object',
+                  properties: {
+                    cluster_id: { type: 'string' },
+                    specialization_id: { type: 'string' },
+                    title: { type: 'string' },
+                    name: { type: 'string' },
+                    background: { type: 'string' },
+                    ministry: { type: 'string' },
+                    brief_id: { type: 'string' },
+                    calculation_id: { type: 'string' },
+                    category: { type: 'string' },
+                    search: { type: 'string' },
+                    cluster: { type: 'string' },
+                    specialization: { type: 'string' },
+                  },
+                },
+              },
+              required: ['module_key', 'title'],
+            },
+          },
+        },
+        required: ['kind', 'summary', 'tags', 'steps'],
+      },
     },
   }
 }
