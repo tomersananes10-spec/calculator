@@ -48,14 +48,12 @@ function normalizeSupplierClusters(resp: AdvisorResponse): AdvisorResponse {
   return resp
 }
 
-export async function fetchAdvisorResponse(wish: string, signal?: AbortSignal): Promise<AdvisorResponse> {
-  const trimmed = wish.trim()
-  if (!trimmed) {
-    throw new Error('בקשה ריקה')
-  }
+// שגיאה שכדאי לנסות עליה שוב (תשובת Gemini נחתכה/לא-תקינה — לא-דטרמיניסטי).
+class RetryableError extends Error {}
 
-  const payload = buildGeminiPayload(trimmed)
-
+// ניסיון בודד: fetch + parse ל-AdvisorResponse גולמי. זורק RetryableError
+// כשהתשובה נחתכה (MAX_TOKENS) או לא ניתנת לפענוח — כדי שה-caller ינסה שוב.
+async function attemptOnce(payload: unknown, signal?: AbortSignal): Promise<AdvisorResponse> {
   const res = await fetch('/api/ai-advisor', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -64,32 +62,59 @@ export async function fetchAdvisorResponse(wish: string, signal?: AbortSignal): 
   })
 
   if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(`Gemini error ${res.status}: ${text.slice(0, 200)}`)
+    const t = await res.text().catch(() => '')
+    throw new RetryableError(`Gemini error ${res.status}: ${t.slice(0, 200)}`)
   }
 
   const data = await res.json()
-
-  // Gemini structured-output returns text in candidates[0].content.parts[0].text
+  const finish: string | undefined = data?.candidates?.[0]?.finishReason
   const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text
   if (!text) {
-    throw new Error('תגובה ריקה מ-Gemini')
+    throw new RetryableError('תגובה ריקה מ-Gemini')
+  }
+  // Gemini קיצץ את התשובה באמצע — ה-JSON כמעט בוודאות שבור. נסה שוב.
+  if (finish === 'MAX_TOKENS') {
+    throw new RetryableError('תשובת Gemini נחתכה (MAX_TOKENS)')
   }
 
-  let parsed: AdvisorResponse
   try {
-    parsed = JSON.parse(text) as AdvisorResponse
+    return JSON.parse(text) as AdvisorResponse
   } catch {
-    // fallback: שלוף את האובייקט המאוזן ונסה שוב (עוטף fences/טקסט חופשי)
     const jsonStr = extractJsonObject(text)
-    if (!jsonStr) {
-      throw new Error('לא הצלחתי לפענח את תשובת Gemini. נסה לנסח שוב.')
+    if (jsonStr) {
+      try {
+        return JSON.parse(jsonStr) as AdvisorResponse
+      } catch { /* נפל גם אחרי חילוץ — ניסיון חוזר */ }
     }
+    throw new RetryableError('לא הצלחתי לפענח את תשובת Gemini')
+  }
+}
+
+export async function fetchAdvisorResponse(wish: string, signal?: AbortSignal): Promise<AdvisorResponse> {
+  const trimmed = wish.trim()
+  if (!trimmed) {
+    throw new Error('בקשה ריקה')
+  }
+
+  const payload = buildGeminiPayload(trimmed)
+
+  // ניסיונות חוזרים: כשל הפענוח של Gemini לא-דטרמיניסטי (לפעמים מקשקש עד
+  // חיתוך, לפעמים תמציתי ותקין), אז ניסיון שני/שלישי כמעט תמיד מצליח.
+  let parsed: AdvisorResponse | null = null
+  let lastErr: Error | null = null
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (signal?.aborted) throw new Error('הבקשה בוטלה')
     try {
-      parsed = JSON.parse(jsonStr) as AdvisorResponse
+      parsed = await attemptOnce(payload, signal)
+      break
     } catch (err) {
-      throw new Error(`לא הצלחתי לפענח JSON מ-Gemini: ${(err as Error).message}`)
+      if (signal?.aborted || (err as Error)?.name === 'AbortError') throw err
+      lastErr = err as Error
+      if (!(err instanceof RetryableError)) throw err
     }
+  }
+  if (!parsed) {
+    throw new Error(`לא הצלחתי לקבל תשובה תקינה מ-Gemini${lastErr ? ` (${lastErr.message})` : ''}. נסה לנסח שוב.`)
   }
 
   // Backward-compat: older responses had no "kind". If steps exist → journey.

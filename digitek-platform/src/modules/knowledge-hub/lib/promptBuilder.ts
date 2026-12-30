@@ -36,6 +36,7 @@ ${BRIEF_SPECIALIZATIONS}
 
 ## חוקי תפוקה:
 
+0. **קיצור הוא חובה קשיחה.** הַקְפֵּד על גבולות אורך: summary ≤ 10 מילים; title ≤ 8 מילים; description ≤ 15 מילים; answer ≤ 4 משפטים; background ≤ 25 מילים. **אסור** מלל כללי, חזרות, או משפטים על "תנאי הסף/הכללים/המכרז המעודכן/שנת הפעילות" בתוך השדות — רק תוכן ענייני וקצר. תשובה ארוכה מדי נחתכת ונכשלת.
 1. החזר אך ורק JSON תקין לפי ה-schema. בלי טקסט חופשי, בלי הקדמה, בלי הסבר.
 2. תמיד מלא "kind", "summary", "tags". "steps" חייב להיות מערך (ריק ב-answer).
 3. בספק בין answer ל-journey: אם אין דרישה מפורשת "לצאת לתהליך" והבקשה ניתנת למענה בתשובה+קובץ — בחר answer.
@@ -117,68 +118,15 @@ export function buildGeminiPayload(wish: string) {
     },
     generationConfig: {
       temperature: 0.4,
-      // 8192 + thinkingBudget:0 — מונע חיתוך JSON באמצע מסע ארוך (thinking
-      // tokens נספרים בתקציב הפלט, ולכן בלעדי זה journeys ארוכים נחתכו).
-      maxOutputTokens: 8192,
+      maxOutputTokens: 6144,
       thinkingConfig: { thinkingBudget: 0 },
+      // responseMimeType מבטיח JSON נקי (בלי ``` fences). **בלי responseSchema**:
+      // התגלה אמפירית ש-structured-output עם הסכמה המקוננת (prefill_params)
+      // מכניס את Gemini ל-degeneration loop — הוא כותב שדה title אחד וממשיך
+      // לקשקש בלי סוף עד MAX_TOKENS (4/6 כשל). בלי הסכמה: 16/16 הצלחה.
+      // ה-escaping של מירכאות (תכ״ם) נפתר ע"י ניקוי הדוגמאות בפרומפט, לא ע"י
+      // הסכמה. extractJsonObject + retry הם רשת הביטחון לכשלים נדירים.
       responseMimeType: 'application/json',
-      // Structured output — מכריח JSON תקין עם escaping נכון גם כשהטקסט מכיל
-      // מירכאות (למשל 'תכ״ם'). בלי זה JSON.parse נשבר (אותו באג שתוקן ברובד 5).
-      responseSchema: {
-        type: 'object',
-        properties: {
-          kind: { type: 'string', enum: ['answer', 'journey'] },
-          summary: { type: 'string' },
-          tags: { type: 'array', items: { type: 'string' } },
-          answer: { type: 'string' },
-          resources: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                type: { type: 'string', enum: ['download', 'link'] },
-                resource_key: { type: 'string' },
-                module_key: { type: 'string' },
-                label: { type: 'string' },
-              },
-              required: ['type', 'label'],
-            },
-          },
-          steps: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                module_key: { type: 'string' },
-                title: { type: 'string' },
-                description: { type: 'string' },
-                // prefill_params הוא map דינמי — Gemini responseSchema דורש
-                // properties לא-ריקות ל-object, אז מונים את כל המפתחות האפשריים
-                // (כולם אופציונליים; המודל מחזיר רק את הרלוונטיים).
-                prefill_params: {
-                  type: 'object',
-                  properties: {
-                    cluster_id: { type: 'string' },
-                    specialization_id: { type: 'string' },
-                    title: { type: 'string' },
-                    name: { type: 'string' },
-                    background: { type: 'string' },
-                    ministry: { type: 'string' },
-                    brief_id: { type: 'string' },
-                    calculation_id: { type: 'string' },
-                    category: { type: 'string' },
-                    search: { type: 'string' },
-                    cluster: { type: 'string' },
-                    specialization: { type: 'string' },
-                  },
-                },
-              },
-              required: ['module_key', 'title'],
-            },
-          },
-        },
-        required: ['kind', 'summary', 'tags', 'steps'],
-      },
     },
   }
 }
