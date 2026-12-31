@@ -1013,4 +1013,7 @@ QA פעולות מומלצות מהמשתמש:
 4. UI מציג בכל שלב "המורשה לחתום בשלב הזה: X" — שקיפות מלאה.
 5. אדמין יכול לערוך גם אחרי שההליך התחיל (עם audit).
 
+#### 📁 פרויקטים — תיקיות ותת-תיקיות (החלטת עיצוב 30.12, **לא מיושם עדיין**)
+פאזה 1 של "פרויקט 360" כבר חיה בפרודקשן (טבלת `projects` + `project_id` על 5 טבלאות + RLS owner-only + טריגר IDOR [migration 060/061], דף `/projects` + פרויקט 360 pipeline + בורר שמירה בתכ״ם). תומר ביקש **היררכיה** של תיקיות/תת-תיקיות. אחרי 3 מוקאפים ([public/mockups/projects-folders/](digitek-platform/public/mockups/projects-folders/)) **נבחר מוקאפ א' — "עץ מקונן"**: פרויקט יכול להכיל תת-פרויקטים דרך **עמודת `parent_id` אחת** על `projects` (עומק חופשי). ה-UX: בורר השמירה = עץ עם הזחות + "＋ תת-פרויקט כאן"; דף `/projects` = drill-in עם breadcrumb ורשימת תת-פרויקטים. ספק עיצוב פאזה 1: [docs/superpowers/specs/2026-12-30-projects-ecosystem-design.md](digitek-platform/docs/superpowers/specs/2026-12-30-projects-ecosystem-design.md). **ממתין לבנייה** (לא ליישם עד אישור מפורש). שאר הפאזות הפתוחות: בוררי שמירה ב-בריף/AI-ML/תכנית-יישום, כפתורי "צור בהקשר" ב-pipeline (deep-link `?project_id=`), ואיחוד journeys→projects אוטומטי.
+
 1. [ ] _הכנס כאן את הפיצ'ר הבא_
