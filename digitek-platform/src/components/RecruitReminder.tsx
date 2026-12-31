@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import styles from './RecruitReminder.module.css'
+
+// עמודים שבהם קיימים כפתורי המחשבון הצפים (autofill בתחתית, advisor מעליו).
+// שם בועת הגיוס מתיישבת מעליהם (lane 148) כדי לא לחפוף; בשאר העמודים — בתחתית.
+const FAB_PAGES = /^\/(calculator|briefs|brief-generator)(\/|$)/
 
 /**
  * Floating "you have an active recruitment" reminder, mobile-notification style.
@@ -14,6 +18,7 @@ import styles from './RecruitReminder.module.css'
  */
 export function RecruitReminder() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [count, setCount] = useState(0)
   const [name, setName] = useState('')
   const [intro, setIntro] = useState(false)
@@ -56,10 +61,13 @@ export function RecruitReminder() {
   if (count <= 0 || !name) return null
 
   const open = intro || hover
+  // בעמודי המחשבון/בריף יש כפתורים צפים בתחתית — הבועה עולה מעליהם (lane 148).
+  const bottom = FAB_PAGES.test(pathname) ? 148 : 20
 
   return (
     <div
       className={`${styles.wa} ${open ? styles.on : ''}`}
+      style={{ bottom }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >

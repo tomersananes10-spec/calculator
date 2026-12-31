@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בועות נמתחות — אפשרות ג' מאוחדת</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2563eb; --surface:#fff; --bg:#f1f5f9;
+    --text:#0f172a; --text2:#475569; --text3:#94a3b8; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:28px 16px 60px;line-height:1.5}
+  h1{font-size:25px;font-weight:900;text-align:center;color:var(--primary)}
+  .sub{text-align:center;color:var(--text2);margin:6px 0 8px;font-size:15px}
+  .hint{text-align:center;color:var(--text3);font-size:13px;margin-bottom:24px}
+  .hint b{color:var(--primary)}
+  .row{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .label{font-weight:800;font-size:15px}
+
+  .phone{width:320px;height:600px;background:var(--surface);border-radius:28px;
+    box-shadow:0 12px 44px rgba(2,6,23,.18);border:1px solid var(--border);position:relative;overflow:hidden}
+  .scr{position:absolute;inset:0;padding:18px 15px;overflow:hidden}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .brand{font-weight:900;color:var(--primary);font-size:18px}
+  .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#a855f7)}
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:11px}
+  .card h3{font-size:12px;color:var(--text3);font-weight:700;margin-bottom:7px}
+  .bar{height:9px;border-radius:6px;background:#dbe3ec;margin:5px 0}
+  .bar.w70{width:70%}.bar.w50{width:50%}.bar.w85{width:85%}
+  .grand{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:12px;padding:15px;margin-bottom:11px}
+  .grand .n{font-size:25px;font-weight:900}.grand .t{font-size:11px;opacity:.8}
+
+  /* ===== stretch bubble (replicated from RecruitReminder) ===== */
+  /* direction:ltr + align-items:flex-start — העיגול מעוגן לשמאל וכל בועה ברוחב
+     התוכן שלה בלבד, כך שמתיחה של אחת לא מזיזה את השאר (תוקן ה"קפיצה"). */
+  .stack{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column-reverse;
+    align-items:flex-start;direction:ltr;gap:10px;z-index:10}
+  .wa{align-self:flex-start}
+  .cap{direction:ltr;display:flex;align-items:center;height:50px;width:50px;padding:0;border:none;
+    border-radius:999px;background:var(--surface);box-shadow:0 10px 26px rgba(15,23,42,.2);
+    cursor:pointer;overflow:hidden;white-space:nowrap;will-change:width;
+    transition:width .5s cubic-bezier(.22,1,.36,1),box-shadow .15s}
+  .wa:hover .cap,.wa.on .cap{width:214px}
+  .ic{position:relative;flex:0 0 50px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
+  .ic.pink{background:linear-gradient(135deg,#ec4899,#d946ef)}
+  .ic.teal{background:linear-gradient(135deg,#0d9488,#14b8a6)}
+  .ic.slate{background:linear-gradient(135deg,#475569,#64748b)}
+  .icon{font-size:22px;line-height:1}
+  .pad{direction:rtl;text-align:right;flex:1 1 auto;min-width:0;padding:0 10px 0 14px;
+    opacity:0;transform:translateX(-8px);transition:opacity .3s .12s,transform .3s .12s}
+  .wa:hover .pad,.wa.on .pad{opacity:1;transform:none}
+  .pad b{display:block;font-size:13px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+  .badge{position:absolute;top:-5px;left:-5px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;
+    min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
+
+  .legend{max-width:720px;margin:30px auto 0;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:16px 20px;font-size:13.5px;color:var(--text2)}
+  .legend b{color:var(--text)}
+  .legend li{margin:5px 0}
+</style>
+</head>
+<body>
+  <h1>אפשרות ג' מאוחדת — כל הבועות נמתחות</h1>
+  <p class="sub">שלוש בועות עגולות מוערמות משמאל-למטה; כל אחת נמתחת לכמוסה עם תווית</p>
+  <p class="hint">🖱️ <b>רחף מעל כל עיגול</b> כדי לראות את ה-stretch (במובייל — נגיעה). בטעינה הן נמתחות אוטומטית פעם אחת כהדגמה.</p>
+
+  <div class="row">
+    <div class="col">
+      <div class="label">מסך תוצאות — תכ״ם / AI/ML</div>
+      <div class="phone">
+        <div class="scr">
+          <div class="topbar"><span class="brand">LIBA</span><span class="av"></span></div>
+          <div class="grand"><div class="t">סה״כ אומדן</div><div class="n">₪ 412,540</div></div>
+          <div class="card"><h3>פירוט עלויות</h3><div class="bar w85"></div><div class="bar w50"></div><div class="bar w70"></div></div>
+          <div class="card"><h3>תמהיל תפקידים</h3><div class="bar w70"></div><div class="bar w85"></div></div>
+          <div class="card"><h3>סיכון תקציבי</h3><div class="bar w50"></div></div>
+
+          <div class="stack" id="stack">
+            <!-- bottom: autofill -->
+            <div class="wa"><button class="cap"><span class="ic teal"><span class="icon">✨</span></span><span class="pad"><b>רוצה שאמלא לך את הטופס?</b></span></button></div>
+            <!-- middle: advisor -->
+            <div class="wa"><button class="cap"><span class="ic slate"><span class="icon">💬</span></span><span class="pad"><b>התייעץ (פר-תפקיד)</b></span></button></div>
+            <!-- top: recruit -->
+            <div class="wa"><button class="cap"><span class="ic pink"><span class="icon">🎯</span><span class="badge">2</span></span><span class="pad"><b>מודול הגיוס פעיל</b></span></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <b>הסידור (מלמטה למעלה):</b>
+    <ul>
+      <li>✨ <b>מלא לי</b> (טורקיז) — למטה</li>
+      <li>💬 <b>התייעץ פר-תפקיד</b> (אפור) — באמצע</li>
+      <li>🎯 <b>מודול הגיוס</b> (ורוד, עם badge) — למעלה</li>
+    </ul>
+    כולן עיגול 50px כברירת מחדל → נמתחות לכמוסה ב-hover/נגיעה (אותה אנימציה של הבועה הסגולה). אפס חפיפה, פינה נקייה. יוחל על תכ״ם, AI/ML, בריף + מובייל.
+  </div>
+
+  <script>
+    // one-time intro stagger: stretch each open then closed
+    window.addEventListener('load', () => {
+      const caps = [...document.querySelectorAll('#stack .wa')];
+      caps.forEach((w, i) => {
+        setTimeout(() => { w.classList.add('on'); setTimeout(() => w.classList.remove('on'), 1400); }, 500 + i * 450);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import type { AimlState, AimlSize } from './types'
 import type { AimlDispatch } from './useAimlCalculator'
 import { AIML_ITEMS, AIML_SIZE_LABELS } from './data'
 import s from '../takam-calculator/TakamCalculator.module.css'
+import { StretchFab } from '../../components/StretchFab'
 
 interface AiRec {
   itemId: string
@@ -171,13 +172,16 @@ export function AimlAiAdvisorModal({ state, dispatch, secondary }: Props) {
 
   return (
     <>
-      <button
-        className={s.aiFab}
-        onClick={openModal}
-        style={secondary ? { bottom: 80, background: 'linear-gradient(135deg,#475569,#64748b)', height: 40, fontSize: 13, boxShadow: '0 4px 14px rgba(71,85,105,0.4)' } : undefined}
-      >
-        <span>💬</span> {secondary ? 'התייעץ (פר-תוצר)' : 'התייעץ עם AI'}
-      </button>
+      {secondary ? (
+        <StretchFab
+          icon="💬" label="התייעץ (פר-תוצר)" variant="slate"
+          bottom={84} openWidth={200} onClick={openModal}
+        />
+      ) : (
+        <button className={s.aiFab} onClick={openModal}>
+          <span>💬</span> התייעץ עם AI
+        </button>
+      )}
 
       {open && (
         <div className={s.aiOverlay} onClick={e => { if (e.target === e.currentTarget) closeModal() }}>

@@ -1,0 +1,95 @@
+/* Shared floating action bubble — a 52px circle that STRETCHES into a capsule
+   on hover/focus (same motion as RecruitReminder). Anchored bottom-left; the
+   icon disc is the fixed left anchor and the label grows rightward. Each fab
+   gets a distinct `bottom` lane (passed inline) so multiple fabs stack cleanly
+   without overlap. */
+.wa {
+  position: fixed;
+  left: 20px;
+  z-index: 1000;
+  font-family: Heebo, sans-serif;
+  direction: rtl;
+}
+
+.cap {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  width: 52px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  will-change: width;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s;
+}
+/* open width is per-instance (fits the label) — set via --open-w inline */
+.wa:hover .cap,
+.wa:focus-within .cap { width: var(--open-w, 220px); }
+.cap:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, 0.28); }
+
+.ic {
+  position: relative;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.teal  { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+.slate { background: linear-gradient(135deg, #475569, #64748b); }
+.pink  { background: linear-gradient(135deg, #ec4899, #d946ef); }
+.icon { font-size: 22px; line-height: 1; }
+
+.pad {
+  direction: rtl;
+  text-align: right;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 10px 0 14px;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.3s 0.12s, transform 0.3s 0.12s;
+}
+.wa:hover .pad,
+.wa:focus-within .pad { opacity: 1; transform: none; }
+.pad b {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .wa { left: 14px; }
+  .cap { height: 48px; width: 48px; }
+  .wa:hover .cap, .wa:focus-within .cap { width: min(var(--open-w, 220px), calc(100vw - 28px)); }
+  .ic { flex-basis: 48px; width: 48px; height: 48px; }
+  .icon { font-size: 20px; }
+}
