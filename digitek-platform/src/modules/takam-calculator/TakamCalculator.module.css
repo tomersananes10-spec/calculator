@@ -268,6 +268,18 @@
 .mixSummaryItem { display: flex; flex-direction: column; gap: 2px; }
 .mixSummaryLabel { font-size: 11px; color: rgba(255,255,255,0.45); }
 .mixSummaryValue { font-size: 20px; font-weight: 800; color: #fff; }
+/* editable full-time hours (on navy bg) — type exact hours, synced with slider */
+.hoursTopEdit { display: inline-flex; align-items: baseline; gap: 5px; }
+.hoursTopInput {
+  width: 72px; font-size: 20px; font-weight: 800; color: #fff;
+  background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 8px; padding: 2px 8px; text-align: center; font-family: Heebo, sans-serif;
+  -moz-appearance: textfield;
+}
+.hoursTopInput:focus { outline: none; border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.14); }
+.hoursTopInput::-webkit-outer-spin-button,
+.hoursTopInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hoursTopUnit { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.6); }
 .mixRoleCard {
   background: var(--surface); border: 1.5px solid var(--border);
   border-radius: var(--radius); padding: 18px; margin-bottom: 12px;
