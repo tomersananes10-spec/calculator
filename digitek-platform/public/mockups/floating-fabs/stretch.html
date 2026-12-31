@@ -34,8 +34,11 @@
   .grand .n{font-size:25px;font-weight:900}.grand .t{font-size:11px;opacity:.8}
 
   /* ===== stretch bubble (replicated from RecruitReminder) ===== */
-  .stack{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column-reverse;gap:10px;z-index:10}
-  .wa{direction:rtl}
+  /* direction:ltr + align-items:flex-start — העיגול מעוגן לשמאל וכל בועה ברוחב
+     התוכן שלה בלבד, כך שמתיחה של אחת לא מזיזה את השאר (תוקן ה"קפיצה"). */
+  .stack{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column-reverse;
+    align-items:flex-start;direction:ltr;gap:10px;z-index:10}
+  .wa{align-self:flex-start}
   .cap{direction:ltr;display:flex;align-items:center;height:50px;width:50px;padding:0;border:none;
     border-radius:999px;background:var(--surface);box-shadow:0 10px 26px rgba(15,23,42,.2);
     cursor:pointer;overflow:hidden;white-space:nowrap;will-change:width;
