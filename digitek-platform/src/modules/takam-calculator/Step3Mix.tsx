@@ -48,11 +48,26 @@ export function Step3Mix({ state, dispatch }: Props) {
         </div>
         <div className={s.mixSummaryItem} style={{ minWidth: 200 }}>
           <span className={s.mixSummaryLabel}>שעות/חודש (משרה מלאה)</span>
-          <span className={s.mixSummaryValue}>{selectedHours} שע׳</span>
+          <span className={s.hoursTopEdit}>
+            <input
+              type="number"
+              className={s.hoursTopInput}
+              min={40} max={400} step={1}
+              value={selectedHours}
+              onChange={e => {
+                const h = +e.target.value
+                // דיוק מלא (בלי עיגול ל-2 ספרות) כדי שהערך שהוקלד יחזור בדיוק
+                if (h > 0) dispatch({ type: 'SET_HOURS_MULTIPLIER', payload: h / HOURS_PER_MONTH })
+              }}
+              onFocus={e => e.target.select()}
+              aria-label="שעות חודשיות למשרה מלאה"
+            />
+            <span className={s.hoursTopUnit}>שע׳</span>
+          </span>
           <input
             type="range"
             className={s.slider}
-            min={120} max={250} step={1}
+            min={120} max={300} step={1}
             value={selectedHours}
             onChange={e => dispatch({ type: 'SET_HOURS_MULTIPLIER', payload: Math.round((+e.target.value / HOURS_PER_MONTH) * 100) / 100 })}
             style={{ width: '100%', accentColor: 'rgba(255,255,255,0.7)', marginTop: 6 }}
