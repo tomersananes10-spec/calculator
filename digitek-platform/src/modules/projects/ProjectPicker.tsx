@@ -12,13 +12,17 @@ interface PickerProps {
 export function ProjectPicker({ value, projectNameHint, onChange }: PickerProps) {
   const { projects, createProject } = useProjects()
   const [busy, setBusy] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
   const hint = projectNameHint.trim()
 
   async function handleCreate() {
-    if (!hint || busy) return
+    const name = newName.trim()
+    if (!name || busy) return
     setBusy(true)
     try {
-      const p = await createProject(hint)
+      const p = await createProject(name)
+      setCreating(false); setNewName('')
       onChange(p.id)
     } catch {
       /* RLS/offline — leave selection as-is */
@@ -26,8 +30,6 @@ export function ProjectPicker({ value, projectNameHint, onChange }: PickerProps)
       setBusy(false)
     }
   }
-
-  const hintExists = projects.some(p => p.name === hint)
 
   return (
     <div className={styles.list}>
@@ -48,9 +50,25 @@ export function ProjectPicker({ value, projectNameHint, onChange }: PickerProps)
           📁 {p.name}{p.ministry ? ` · ${p.ministry}` : ''}
         </button>
       ))}
-      {hint && !hintExists && (
-        <button type="button" className={`${styles.opt} ${styles.new}`} disabled={busy} onClick={handleCreate}>
-          ＋ צור פרויקט חדש: "{hint}"
+      {creating ? (
+        <div className={styles.createRow}>
+          <input
+            className={styles.createInput}
+            placeholder="שם הפרויקט החדש…"
+            value={newName}
+            autoFocus
+            onChange={e => setNewName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') { setCreating(false); setNewName('') } }}
+          />
+          <button type="button" className={styles.createBtn} disabled={!newName.trim() || busy} onClick={handleCreate}>צור</button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`${styles.opt} ${styles.new}`}
+          onClick={() => { setCreating(true); setNewName(hint) }}
+        >
+          ＋ פרויקט חדש
         </button>
       )}
     </div>
