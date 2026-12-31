@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרויקט 360 — מוקאפ ב' (Folders Explorer)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2563eb;--primary-bg:#eff6ff;--navy:#0f172a;--bg:#f1f5f9;--surface:#fff;
+    --text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--green:#16a34a;--green-bg:#dcfce7;--amber:#d97706;--amber-bg:#fef3c7;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+  .side{width:210px;background:var(--navy);color:#fff;padding:20px 14px;flex-shrink:0}
+  .logo{font-size:22px;font-weight:900;margin-bottom:22px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;gap:10px;padding:9px 12px;border-radius:10px;color:#cbd5e1;font-size:14px;font-weight:600;text-decoration:none}
+  .nav a.on{background:rgba(255,255,255,.1);color:#fff}
+  /* projects folder rail */
+  .rail{width:260px;background:var(--surface);border-inline-start:1px solid var(--border);border-inline-end:1px solid var(--border);padding:18px 14px;flex-shrink:0;overflow:auto}
+  .railH{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .railH b{font-size:16px;font-weight:900}
+  .newBtn{background:var(--primary);color:#fff;border:none;border-radius:50px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+  .srch{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px;font-family:inherit}
+  .folder{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;cursor:pointer;margin-bottom:4px}
+  .folder:hover{background:var(--bg)}
+  .folder.on{background:var(--primary-bg)}
+  .fIco{font-size:18px}
+  .fName{font-size:14px;font-weight:700;flex:1}
+  .fCount{font-size:11px;color:var(--text3);background:var(--bg);border-radius:50px;padding:2px 9px;font-weight:700}
+  .folder.on .fCount{background:#fff;color:var(--primary)}
+  /* contents */
+  .main{flex:1;padding:24px 28px;overflow:auto}
+  .crumb{font-size:12.5px;color:var(--text3);margin-bottom:8px}
+  .h1{font-size:24px;font-weight:900}
+  .sub{font-size:13px;color:var(--text2);margin:3px 0 22px}
+  .group{margin-bottom:22px}
+  .gHead{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:10px;color:var(--text2)}
+  .gHead .c{font-size:11px;color:var(--text3)}
+  .item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .iIco{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+  .bl{background:var(--primary-bg)}.cy{background:#e0f2fe}.pu{background:#f3e8ff}.am{background:#fef3c7}
+  .iMain{flex:1}
+  .iName{font-size:14px;font-weight:800}
+  .iMeta{font-size:12px;color:var(--text3)}
+  .iVal{font-size:14px;font-weight:800;color:var(--text2)}
+  .stt{font-size:11px;font-weight:800;border-radius:50px;padding:3px 10px}
+  .s-done{background:var(--green-bg);color:var(--green)}.s-active{background:var(--primary-bg);color:var(--primary)}
+  .empty{border:1.5px dashed var(--border);border-radius:12px;padding:16px;text-align:center;color:var(--text3);font-size:13px}
+  .empty b{color:var(--primary);cursor:pointer}
+  .tag{position:fixed;top:12px;left:12px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;border-radius:50px;padding:6px 14px;z-index:60}
+</style>
+</head>
+<body>
+  <div class="tag">מוקאפ ב' · Folders Explorer</div>
+  <aside class="side">
+    <div class="logo">LIBA</div>
+    <nav class="nav">
+      <a href="#">💡 מרכז ידע</a><a href="#">🧮 מחשבון</a><a href="#">📄 בריפים</a>
+      <a href="#" class="on">📁 פרויקטים</a><a href="#">✅ מורשי חתימה</a><a href="#">☁️ רובד 5</a>
+    </nav>
+  </aside>
+
+  <div class="rail">
+    <div class="railH"><b>📁 הפרויקטים שלי</b><button class="newBtn">＋ חדש</button></div>
+    <input class="srch" placeholder="חיפוש פרויקט…">
+    <div class="folder on"><span class="fIco">📂</span><span class="fName">מערכת BI ממשרדית</span><span class="fCount">4</span></div>
+    <div class="folder"><span class="fIco">📁</span><span class="fName">שידרוג תשתית ענן</span><span class="fCount">2</span></div>
+    <div class="folder"><span class="fIco">📁</span><span class="fName">פלטפורמת AI פנימית</span><span class="fCount">3</span></div>
+    <div class="folder"><span class="fIco">📁</span><span class="fName">מערכת ניהול תיקים</span><span class="fCount">1</span></div>
+  </div>
+
+  <main class="main">
+    <div class="crumb">פרויקטים / מערכת BI ממשרדית</div>
+    <div class="h1">מערכת BI ממשרדית</div>
+    <div class="sub">משרד הפנים · 4 תוצרים · עודכן אתמול</div>
+
+    <div class="group">
+      <div class="gHead">📄 בריפים <span class="c">(1)</span></div>
+      <div class="item"><div class="iIco bl">📄</div><div class="iMain"><div class="iName">אפיון מערכת BI ממשרדית</div><div class="iMeta">אשכול ניתוח ופיתוח · 12.12.2026</div></div><span class="stt s-done">הושלם</span></div>
+    </div>
+
+    <div class="group">
+      <div class="gHead">🧮 חישובי תכ״ם <span class="c">(2)</span></div>
+      <div class="item"><div class="iIco cy">🧮</div><div class="iMain"><div class="iName">אומדן כ״א — צוות BI</div><div class="iMeta">3 תפקידים · 178 שע׳/חודש</div></div><span class="iVal">₪620K</span></div>
+      <div class="item"><div class="iIco cy">🧮</div><div class="iMain"><div class="iName">גרסה מצומצמת (פיילוט)</div><div class="iMeta">2 תפקידים · טיוטה</div></div><span class="iVal">₪310K</span></div>
+    </div>
+
+    <div class="group">
+      <div class="gHead">🗺️ תכניות יישום <span class="c">(1)</span></div>
+      <div class="item"><div class="iIco pu">🗺️</div><div class="iMain"><div class="iName">תכנית ביצוע — 8 חודשים</div><div class="iMeta">גאנט · 4 שכבות · 6 אבני דרך</div></div><span class="stt s-active">בעריכה</span></div>
+    </div>
+
+    <div class="group">
+      <div class="gHead">⚖️ הליכי מכרז <span class="c">(0)</span></div>
+      <div class="empty">עדיין אין הליך מכרז בפרויקט — <b>פתח הליך חדש</b> שיקושר אוטומטית לבריף ולחישוב כאן.</div>
+    </div>
+  </main>
+</body>
+</html>

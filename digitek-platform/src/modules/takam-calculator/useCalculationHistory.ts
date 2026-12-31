@@ -46,7 +46,7 @@ export function useCalculationHistory(userId: string | undefined) {
 
   useEffect(() => { fetchCalculations() }, [fetchCalculations])
 
-  async function saveCalculation(state: CalcState, opts?: { journey_step_id?: string | null }): Promise<string | null> {
+  async function saveCalculation(state: CalcState, opts?: { journey_step_id?: string | null; project_id?: string | null }): Promise<string | null> {
     if (!userId) return null
     const { net } = calcTotalCost(state.mix, state.period, state.matchingOn, state.matchingPct, state.rolesData, state.hoursMultiplier)
     const riskAmt = Math.round(net * state.riskPct / 100)
@@ -71,6 +71,8 @@ export function useCalculationHistory(userId: string | undefined) {
       is_draft: false,
       current_step: state.currentStep,
     }
+    // שיוך לפרויקט (אופציונלי) — חל גם על עדכון וגם על יצירה
+    if (opts?.project_id !== undefined) row.project_id = opts.project_id
 
     if (state.calculationId) {
       const { error } = await supabase
