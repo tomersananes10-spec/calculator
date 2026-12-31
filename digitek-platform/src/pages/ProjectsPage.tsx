@@ -1,68 +1,85 @@
-import styles from './StubPage.module.css'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useProjects } from '../modules/projects/useProjects'
+import type { ProjectStatus } from '../modules/projects/types'
+import styles from '../modules/projects/Projects.module.css'
 
-const PROJECTS = [
-  { id: 'PRJ-2026-0008', title: 'מערכת BI ממשרדית',  supplier: 'מטריקס IT',       status: 'בביצוע',  budget: '₪850K',  progress: 65 },
-  { id: 'PRJ-2026-0007', title: 'שידרוג תשתית ענן',   supplier: 'Accenture Israel', status: 'בביצוע',  budget: '₪1.2M',  progress: 40 },
-  { id: 'PRJ-2026-0006', title: 'פלטפורמת AI פנימית', supplier: 'אלביט מערכות',     status: 'בהקמה',   budget: '₪2.5M',  progress: 15 },
-  { id: 'PRJ-2026-0005', title: 'מערכת ניהול תיקים', supplier: 'Amdocs',            status: 'הושלם',   budget: '₪320K',  progress: 100 },
-]
+const STATUS_LABEL: Record<ProjectStatus, string> = {
+  active: 'פעיל', completed: 'הושלם', archived: 'בארכיון',
+}
+const STATUS_CLASS: Record<ProjectStatus, string> = {
+  active: styles.stActive, completed: styles.stDone, archived: styles.stArchived,
+}
 
-const STATUS_COLORS: Record<string, string> = {
-  'בביצוע': 'blue',
-  'בהקמה':  'amber',
-  'הושלם':  'green',
-  'עצור':   'red',
+function fmtDate(iso: string): string {
+  try { return new Date(iso).toLocaleDateString('he-IL') } catch { return '' }
 }
 
 export function ProjectsPage() {
+  const { projects, loading, createProject } = useProjects()
+  const [creating, setCreating] = useState(false)
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function handleCreate() {
+    const n = name.trim()
+    if (!n || busy) return
+    setBusy(true)
+    try {
+      await createProject(n)
+      setName(''); setCreating(false)
+    } catch { /* RLS/offline — stay in form */ }
+    finally { setBusy(false) }
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.title}>פרויקטים פעילים</h1>
-        <p className={styles.sub}>{PROJECTS.length} פרויקטים · 3 פעילים</p>
+        <div>
+          <h1 className={styles.title}>פרויקטים</h1>
+          <p className={styles.sub}>כל פרויקט מרכז את הבריף, חישוב התכ״ם, תכנית היישום והמכרז שלו</p>
+        </div>
+        {!creating && (
+          <button className={styles.newBtn} onClick={() => setCreating(true)}>＋ פרויקט חדש</button>
+        )}
       </div>
 
-      <div className={styles.tableCard}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>מספר</th>
-              <th>כותרת</th>
-              <th>ספק</th>
-              <th>סטטוס</th>
-              <th>תקציב</th>
-              <th>התקדמות</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PROJECTS.map(p => (
-              <tr key={p.id} className={styles.tableRow}>
-                <td><code className={styles.briefId}>{p.id}</code></td>
-                <td className={styles.briefTitle}>{p.title}</td>
-                <td>{p.supplier}</td>
-                <td>
-                  <span className={`${styles.statusBadge} ${styles['badge_' + (STATUS_COLORS[p.status] ?? 'gray')]}`}>
-                    {p.status}
-                  </span>
-                </td>
-                <td>{p.budget}</td>
-                <td>
-                  <div className={styles.progressWrap}>
-                    <div className={styles.progressBar}>
-                      <div className={styles.progressFill} style={{ width: `${p.progress}%` }} />
-                    </div>
-                    <span className={styles.progressPct}>{p.progress}%</span>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {creating && (
+        <div className={styles.createRow}>
+          <input
+            className={styles.createInput}
+            placeholder="שם הפרויקט…"
+            value={name}
+            autoFocus
+            onChange={e => setName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') { setCreating(false); setName('') } }}
+          />
+          <button className={styles.newBtn} disabled={!name.trim() || busy} onClick={handleCreate}>צור</button>
+          <button className={styles.ghostBtn} onClick={() => { setCreating(false); setName('') }}>ביטול</button>
+        </div>
+      )}
 
-      <div className={styles.comingSoonNote}>
-        ניהול מלאכת מחשבת, לוח זמנים, תוצרים וחשבוניות — בקרוב
-      </div>
+      {loading ? (
+        <p className={styles.muted}>טוען…</p>
+      ) : projects.length === 0 ? (
+        <div className={styles.empty}>
+          עדיין אין פרויקטים. <b onClick={() => setCreating(true)}>צור את הראשון</b> — ואז שמור אליו חישובים, בריפים ומכרזים.
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {projects.map(p => (
+            <Link key={p.id} to={`/projects/${p.id}`} className={styles.card}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>📁</span>
+                <span className={`${styles.stPill} ${STATUS_CLASS[p.status]}`}>{STATUS_LABEL[p.status]}</span>
+              </div>
+              <div className={styles.cardName}>{p.name}</div>
+              <div className={styles.cardMeta}>{p.ministry || 'ללא משרד'}</div>
+              <div className={styles.cardFoot}>עודכן {fmtDate(p.updated_at)} <span className={styles.cardOpen}>פתח ←</span></div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
