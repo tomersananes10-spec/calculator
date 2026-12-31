@@ -22,6 +22,7 @@ import { CheckDetail }     from './modules/eligibility/pages/CheckDetail'
 import { CheckHistory }    from './modules/eligibility/pages/CheckHistory'
 import RecruitApp          from './modules/recruit/RecruitApp'
 import { ProjectsPage }    from './pages/ProjectsPage'
+import { ProjectDetailPage } from './pages/ProjectDetailPage'
 import { TestPage }        from './pages/TestPage'
 import { ApprovalPage }    from './pages/ApprovalPage'
 import { PublicRoved5Page } from './pages/PublicRoved5Page'
@@ -67,6 +68,7 @@ export default function App() {
         <Route path="/eligibility/history" element={<Protected><CheckHistory /></Protected>} />
         <Route path="/recruit/*"      element={<RecruitApp />} />
         <Route path="/projects"       element={<Protected><ProjectsPage /></Protected>} />
+        <Route path="/projects/:id"   element={<Protected><ProjectDetailPage /></Protected>} />
         <Route path="/profile"        element={<Protected><Profile /></Protected>} />
         <Route path="/admin"          element={<Protected><Admin /></Protected>} />
         <Route path="/test"           element={<Protected><TestPage /></Protected>} />
