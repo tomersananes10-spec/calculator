@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תיקיות — מוקאפ א' (עץ מקונן)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2563eb;--primary-bg:#eff6ff;--bg:#f1f5f9;--surface:#fff;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--green:#16a34a;--green-bg:#dcfce7;--amber-bg:#fef3c7}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:26px 18px 60px}
+  h1{font-size:23px;font-weight:900;text-align:center;color:var(--primary)}
+  .sub{text-align:center;color:var(--text2);margin:6px 0 24px;font-size:14px}
+  .row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(2,6,23,.08);width:380px;overflow:hidden}
+  .pcap{font-size:12px;font-weight:800;color:var(--text3);padding:12px 18px 0}
+  /* save modal */
+  .mTitle{font-size:18px;font-weight:900;padding:14px 18px 2px}
+  .mSub{font-size:12.5px;color:var(--text2);padding:0 18px 12px}
+  .tree{padding:0 12px 10px;max-height:300px;overflow:auto}
+  .node{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text2)}
+  .node:hover{background:var(--bg)}
+  .node.on{background:var(--primary-bg);color:var(--primary);font-weight:800}
+  .chev{width:14px;color:var(--text3);font-size:11px}
+  .l1{padding-inline-start:10px}.l2{padding-inline-start:34px}.l3{padding-inline-start:58px}
+  .add{color:var(--primary);border:1px dashed var(--border);border-radius:9px;margin:4px 12px;padding:9px;font-size:12.5px;font-weight:800;text-align:center;cursor:pointer}
+  .mActions{display:flex;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--border)}
+  .mActions button{flex:1;border:none;border-radius:999px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .save{background:var(--primary);color:#fff}.cancel{background:var(--bg);color:var(--text2)}
+  /* projects page */
+  .crumb{font-size:12.5px;color:var(--text3);padding:14px 18px 6px}
+  .crumb b{color:var(--primary)}
+  .plist{padding:4px 14px 16px}
+  .pitem{display:flex;align-items:center;gap:10px;padding:12px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:7px}
+  .pico{font-size:19px}.pname{flex:1;font-size:14px;font-weight:800}
+  .cnt{font-size:11px;color:var(--text3);background:var(--bg);border-radius:50px;padding:2px 9px;font-weight:700}
+  .art{display:flex;gap:7px;padding:8px 14px 16px;flex-wrap:wrap}
+  .chip{font-size:11.5px;font-weight:700;border-radius:50px;padding:4px 11px;background:var(--bg);color:var(--text2)}
+  .chip.done{background:var(--green-bg);color:var(--green)}
+  .tag{position:fixed;top:10px;left:10px;background:#0f172a;color:#fff;font-size:12px;font-weight:800;border-radius:50px;padding:6px 13px}
+</style>
+</head>
+<body>
+  <div class="tag">א' · עץ מקונן (parent_id)</div>
+  <h1>מוקאפ א' — עץ פרויקטים מקונן</h1>
+  <p class="sub">פרויקט מכיל תת-פרויקטים (עמודת parent_id אחת). עומק חופשי: תיקיה ← תת-תיקיה ← תת-תת.</p>
+
+  <div class="row">
+    <div class="panel">
+      <div class="pcap">① בורר השמירה</div>
+      <div class="mTitle">שמירת החישוב</div>
+      <div class="mSub">בחר יעד בעץ — או צור חדש כאן.</div>
+      <div class="tree">
+        <div class="node l1"><span class="chev">▾</span>📁 משרד הפנים</div>
+        <div class="node l2 on"><span class="chev">▾</span>📂 מערכת BI ממשרדית ✓</div>
+        <div class="node l3">📁 פיילוט שלב א'</div>
+        <div class="node l1"><span class="chev">▸</span>📁 שידרוג תשתית ענן</div>
+        <div class="node l1">🚫 ללא פרויקט</div>
+      </div>
+      <div class="add">＋ פרויקט חדש &nbsp;·&nbsp; ＋ תת-פרויקט תחת "מערכת BI"</div>
+      <div class="mActions"><button class="save">שמור כאן</button><button class="cancel">ביטול</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="pcap">② דף הפרויקטים — drill-in</div>
+      <div class="crumb">פרויקטים / משרד הפנים / <b>מערכת BI ממשרדית</b></div>
+      <div class="art">
+        <span class="chip done">📄 בריף</span><span class="chip done">🧮 חישוב ₪620K</span><span class="chip done">🗺️ תכנית</span><span class="chip">⚖️ מכרז</span>
+      </div>
+      <div class="pcap" style="padding-top:4px">תת-פרויקטים</div>
+      <div class="plist">
+        <div class="pitem"><span class="pico">📁</span><span class="pname">פיילוט שלב א'</span><span class="cnt">2 תוצרים</span></div>
+        <div class="pitem"><span class="pico">📁</span><span class="pname">הרחבה — שלב ב'</span><span class="cnt">0 תוצרים</span></div>
+        <div class="pitem" style="border-style:dashed;color:var(--primary);justify-content:center;font-weight:800">＋ תת-פרויקט חדש</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
