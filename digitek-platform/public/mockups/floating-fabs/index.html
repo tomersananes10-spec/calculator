@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סידור כפתורים צפים — 3 אפשרויות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2563eb; --teal:#0d9488; --teal2:#14b8a6;
+    --slate:#475569; --slate2:#64748b; --pink:#ec4899; --purple:#a855f7;
+    --bg:#f1f5f9; --surface:#fff; --text:#0f172a; --text2:#475569; --text3:#94a3b8; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:28px 16px 60px;line-height:1.5}
+  h1{font-size:26px;font-weight:900;text-align:center;color:var(--primary)}
+  .sub{text-align:center;color:var(--text2);margin:6px 0 26px;font-size:15px}
+  .row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .label{font-weight:800;font-size:16px}
+  .labelDesc{font-size:12.5px;color:var(--text2);text-align:center;max-width:300px;min-height:34px}
+  /* phone frame */
+  .phone{width:300px;height:560px;background:var(--surface);border-radius:26px;
+    box-shadow:0 10px 40px rgba(2,6,23,.16);border:1px solid var(--border);position:relative;overflow:hidden}
+  .scr{position:absolute;inset:0;padding:16px 14px;overflow:hidden}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .brand{font-weight:900;color:var(--primary);font-size:17px}
+  .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple))}
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+  .card h3{font-size:12px;color:var(--text3);font-weight:700;margin-bottom:6px}
+  .bar{height:9px;border-radius:6px;background:#dbe3ec;margin:5px 0}
+  .bar.w70{width:70%}.bar.w50{width:50%}.bar.w85{width:85%}
+  .grand{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+  .grand .n{font-size:24px;font-weight:900}
+  .grand .t{font-size:11px;opacity:.8}
+  /* floating elements (REAL positions per variation) */
+  .fab{position:absolute;display:flex;align-items:center;gap:6px;color:#fff;border:none;
+    border-radius:50px;height:40px;padding:0 15px;font-size:12.5px;font-weight:700;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(2,6,23,.3);z-index:5}
+  .fab.autofill{background:linear-gradient(135deg,var(--teal),var(--teal2))}
+  .fab.advisor{background:linear-gradient(135deg,var(--slate),var(--slate2));height:36px;font-size:12px}
+  .recruit{position:absolute;z-index:6}
+  .recruit .cap{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--pink),var(--purple));
+    color:#fff;border-radius:50px;height:40px;padding:0 14px;font-size:12px;font-weight:700;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(236,72,153,.4)}
+  .recruit .disc{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));
+    display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 14px rgba(236,72,153,.4)}
+  .dot{position:absolute;top:-2px;left:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+
+  /* ===== VARIATION A — corner split ===== */
+  .A .fab.autofill{bottom:16px;left:14px}
+  .A .fab.advisor{bottom:62px;left:14px}
+  .A .recruit{bottom:16px;right:14px}
+  .A .recruit .cap{display:none}
+  /* ===== VARIATION B — single left column ===== */
+  .B .fab.autofill{bottom:16px;left:14px}
+  .B .fab.advisor{bottom:62px;left:14px}
+  .B .recruit{bottom:108px;left:14px}
+  .B .recruit .disc{display:none}
+  /* ===== VARIATION C — recruit small circle on top ===== */
+  .C .fab.autofill{bottom:16px;left:14px}
+  .C .fab.advisor{bottom:62px;left:14px}
+  .C .recruit{bottom:108px;left:14px}
+  .C .recruit .cap{display:none}
+
+  .note{max-width:820px;margin:34px auto 0;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:16px 20px;font-size:13.5px;color:var(--text2)}
+  .note b{color:var(--text)}
+  .tag{display:inline-block;background:#eff6ff;color:var(--primary);border-radius:50px;padding:2px 10px;font-size:11px;font-weight:700;margin-inline-start:6px}
+</style>
+</head>
+<body>
+  <h1>סידור הכפתורים הצפים — 3 אפשרויות</h1>
+  <p class="sub">כל פאנל מראה מסך תוצאות אמיתי עם 3 האלמנטים הצפים במיקום של אותה אפשרות</p>
+
+  <div class="row">
+    <!-- A -->
+    <div class="col">
+      <div class="label">א' · פיצול פינות <span class="tag">מומלץ</span></div>
+      <div class="labelDesc">מחשבון משמאל (מלא לי + התייעץ), בועת הגיוס עוברת לפינה ימין-למטה. הפרדה נקייה.</div>
+      <div class="phone A">
+        <div class="scr">
+          <div class="topbar"><span class="brand">LIBA</span><span class="av"></span></div>
+          <div class="grand"><div class="t">סה״כ אומדן</div><div class="n">₪ 412,540</div></div>
+          <div class="card"><h3>פירוט עלויות</h3><div class="bar w85"></div><div class="bar w50"></div><div class="bar w70"></div></div>
+          <div class="card"><h3>תמהיל תפקידים</h3><div class="bar w70"></div><div class="bar w85"></div></div>
+          <button class="fab autofill"><span>✨</span> רוצה שאמלא לך?</button>
+          <button class="fab advisor"><span>💬</span> התייעץ (פר-תפקיד)</button>
+          <div class="recruit"><div class="disc">💬<span class="dot"></span></div><div class="cap">גיוס פעיל<span class="dot"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- B -->
+    <div class="col">
+      <div class="label">ב' · טור אחד משמאל</div>
+      <div class="labelDesc">כל השלושה מוערמים בטור מסודר משמאל-למטה עם רווחים שווים: מלא לי → התייעץ → גיוס מעל.</div>
+      <div class="phone B">
+        <div class="scr">
+          <div class="topbar"><span class="brand">LIBA</span><span class="av"></span></div>
+          <div class="grand"><div class="t">סה״כ אומדן</div><div class="n">₪ 412,540</div></div>
+          <div class="card"><h3>פירוט עלויות</h3><div class="bar w85"></div><div class="bar w50"></div><div class="bar w70"></div></div>
+          <div class="card"><h3>תמהיל תפקידים</h3><div class="bar w70"></div><div class="bar w85"></div></div>
+          <button class="fab autofill"><span>✨</span> רוצה שאמלא לך?</button>
+          <button class="fab advisor"><span>💬</span> התייעץ (פר-תפקיד)</button>
+          <div class="recruit"><div class="disc">💬<span class="dot"></span></div><div class="cap">גיוס פעיל<span class="dot"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- C -->
+    <div class="col">
+      <div class="label">ג' · גיוס כעיגול קטן</div>
+      <div class="labelDesc">בועת הגיוס מכווצת לעיגול בלבד (בלי טקסט) בראש הטור משמאל, מעל כפתורי המחשבון. חוסך מקום.</div>
+      <div class="phone C">
+        <div class="scr">
+          <div class="topbar"><span class="brand">LIBA</span><span class="av"></span></div>
+          <div class="grand"><div class="t">סה״כ אומדן</div><div class="n">₪ 412,540</div></div>
+          <div class="card"><h3>פירוט עלויות</h3><div class="bar w85"></div><div class="bar w50"></div><div class="bar w70"></div></div>
+          <div class="card"><h3>תמהיל תפקידים</h3><div class="bar w70"></div><div class="bar w85"></div></div>
+          <button class="fab autofill"><span>✨</span> רוצה שאמלא לך?</button>
+          <button class="fab advisor"><span>💬</span> התייעץ (פר-תפקיד)</button>
+          <div class="recruit"><div class="disc">💬<span class="dot"></span></div><div class="cap">גיוס פעיל<span class="dot"></span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>הבעיה כיום:</b> העיגול הוורוד של הגיוס (bottom:20, שמאל) יושב בדיוק על כפתור "מלא לי" (bottom:24, שמאל) — אותה פינה בדיוק, ולכן חפיפה.<br><br>
+    <b>יוחל על כל המסכים:</b> מחשבון תכ״ם, מחשבון AI/ML, מחולל בריפים, ובועות הגיוס הגלובליות — כולם ישתמשו באותו סידור שתבחר, גם במובייל.
+  </div>
+</body>
+</html>
