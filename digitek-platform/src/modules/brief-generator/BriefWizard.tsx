@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import type { WizardState, CloudServiceItem, TemplateDeliverable, TemplateShush } from './types'
 import { INITIAL_STATE } from './types'
 import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { StretchFab } from '../../components/StretchFab'
 import { createBriefAutofill } from './briefAutofill'
 import { shouldShowArchitectureStep } from './Step3Architecture'
 import { useBriefs } from '../../hooks/useBriefs'
@@ -199,19 +200,10 @@ export function BriefWizard({ briefId, onClose, initialState }: Props) {
         {step === 11 && <Step11Boilerplate state={state} onChange={onChange} onNext={next} onBack={back} onSave={handleSaveNow} />}
         {step === 12 && <Step12Preview state={state} onBack={back} onSubmit={handleSubmit} saving={saveStatus === 'saving'} />}
       </div>
-      <button
-        onClick={() => setAutofillOpen(true)}
-        style={{
-          position: 'fixed', bottom: 24, left: 24, zIndex: 200,
-          display: 'flex', alignItems: 'center', gap: 8,
-          background: 'linear-gradient(135deg,#0d9488,#14b8a6)', color: '#fff',
-          border: 'none', borderRadius: 50, padding: '0 20px', height: 44,
-          fontSize: 14, fontWeight: 700, fontFamily: 'Heebo, sans-serif',
-          cursor: 'pointer', boxShadow: '0 4px 16px rgba(13,148,136,0.45)',
-        }}
-      >
-        <span>✨</span> רוצה שאמלא לך את הטופס?
-      </button>
+      <StretchFab
+        icon="✨" label="רוצה שאמלא לך את הטופס?" variant="teal"
+        bottom={20} openWidth={238} onClick={() => setAutofillOpen(true)}
+      />
       <AiAutofillModal
         module={briefAutofill}
         open={autofillOpen}

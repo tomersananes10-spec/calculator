@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCalculator } from './useCalculator'
 import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { StretchFab } from '../../components/StretchFab'
 import { createTakamAutofill } from './takamAutofill'
 import { useAuth } from '../../hooks/useAuth'
 import { useCalculationHistory } from './useCalculationHistory'
@@ -290,9 +291,10 @@ export function TakamCalculator() {
 
       {!state.viewOnly && (
         <>
-          <button className={s.aiFab} onClick={() => setAutofillOpen(true)}>
-            <span>✨</span> רוצה שאמלא לך את הטופס?
-          </button>
+          <StretchFab
+            icon="✨" label="רוצה שאמלא לך את הטופס?" variant="teal"
+            bottom={20} openWidth={238} onClick={() => setAutofillOpen(true)}
+          />
           <AiAutofillModal
             module={takamAutofill}
             open={autofillOpen}

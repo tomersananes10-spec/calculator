@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAimlCalculator } from './useAimlCalculator'
 import { AiAutofillModal } from '../../components/AiAutofillModal'
+import { StretchFab } from '../../components/StretchFab'
 import { createAimlAutofill } from './aimlAutofill'
 import { useAimlHistory } from './useAimlHistory'
 import { AimlHistoryPanel } from './AimlHistoryPanel'
@@ -150,9 +151,10 @@ export function AimlCalculator() {
 
       {priceOpen && <AimlPriceListModal onClose={() => setPriceOpen(false)} />}
 
-      <button className={s.aiFab} onClick={() => setAutofillOpen(true)}>
-        <span>✨</span> רוצה שאמלא לך את הטופס?
-      </button>
+      <StretchFab
+        icon="✨" label="רוצה שאמלא לך את הטופס?" variant="teal"
+        bottom={20} openWidth={238} onClick={() => setAutofillOpen(true)}
+      />
       <AiAutofillModal
         module={aimlAutofill}
         open={autofillOpen}
