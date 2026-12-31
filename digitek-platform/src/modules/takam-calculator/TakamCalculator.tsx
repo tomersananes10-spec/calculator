@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { useCalculator } from './useCalculator'
 import { AiAutofillModal } from '../../components/AiAutofillModal'
 import { StretchFab } from '../../components/StretchFab'
+import { SaveToProjectModal } from '../projects/ProjectPicker'
+import { supabase } from '../../lib/supabase'
 import { createTakamAutofill } from './takamAutofill'
 import { useAuth } from '../../hooks/useAuth'
 import { useCalculationHistory } from './useCalculationHistory'
@@ -30,6 +32,8 @@ export function TakamCalculator() {
   const takamAutofill = useMemo(() => createTakamAutofill(state, dispatch), [state, dispatch])
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
+  const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [savePid, setSavePid] = useState<string | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const journeyStepIdRef = useRef<string | null>(null)
 
@@ -172,12 +176,26 @@ export function TakamCalculator() {
     if (!state.viewOnly && n < state.currentStep) dispatch({ type: 'GO_STEP', payload: n })
   }
 
+  // "שמור" פותח בורר פרויקט; השמירה בפועל ב-confirmSave עם ה-project_id הנבחר.
   async function handleSave() {
+    let pid: string | null = null
+    if (state.calculationId) {
+      try {
+        const { data } = await supabase.from('calculations').select('project_id').eq('id', state.calculationId).single()
+        pid = (data?.project_id as string | null) ?? null
+      } catch { /* ignore — default none */ }
+    }
+    setSavePid(pid)
+    setSaveModalOpen(true)
+  }
+
+  async function confirmSave(projectId: string | null) {
+    setSaveModalOpen(false)
     clearTimeout(draftTimerRef.current)
     setSaving(true)
     setSaveMsg(null)
     try {
-      const id = await history.saveCalculation(state, { journey_step_id: journeyStepIdRef.current })
+      const id = await history.saveCalculation(state, { journey_step_id: journeyStepIdRef.current, project_id: projectId })
       if (id) {
         dispatch({ type: 'SET_CALCULATION_ID', payload: id })
         journeyStepIdRef.current = null
@@ -288,6 +306,16 @@ export function TakamCalculator() {
       </div>
 
       {priceOpen && <PriceListModal onClose={() => setPriceOpen(false)} />}
+
+      {saveModalOpen && (
+        <SaveToProjectModal
+          open
+          projectNameHint={state.project.name}
+          initialValue={savePid}
+          onConfirm={confirmSave}
+          onClose={() => setSaveModalOpen(false)}
+        />
+      )}
 
       {!state.viewOnly && (
         <>
