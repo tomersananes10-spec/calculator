@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרויקט 360 — מוקאפ ג' (Journey Timeline)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2563eb;--primary-bg:#eff6ff;--navy:#0f172a;--bg:#f1f5f9;--surface:#fff;
+    --text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--green:#16a34a;--green-bg:#dcfce7;--amber:#d97706;--amber-bg:#fef3c7;--purple:#a855f7;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+  .side{width:210px;background:var(--navy);color:#fff;padding:20px 14px;flex-shrink:0}
+  .logo{font-size:22px;font-weight:900;margin-bottom:22px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;gap:10px;padding:9px 12px;border-radius:10px;color:#cbd5e1;font-size:14px;font-weight:600;text-decoration:none}
+  .nav a.on{background:rgba(255,255,255,.1);color:#fff}
+  .main{flex:1;padding:26px 32px;overflow:auto}
+  .crumb{font-size:12.5px;color:var(--text3);margin-bottom:10px}
+  .phead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+  .ptitle{font-size:25px;font-weight:900}
+  .chip{background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:800;border-radius:50px;padding:3px 12px}
+  .pmeta{font-size:13px;color:var(--text2);margin-bottom:8px}
+  .prog{height:8px;background:#e2e8f0;border-radius:50px;overflow:hidden;margin:16px 0 30px;max-width:760px}
+  .prog i{display:block;height:100%;width:70%;background:linear-gradient(90deg,var(--primary),var(--purple))}
+  /* vertical timeline */
+  .tl{position:relative;max-width:760px;padding-inline-start:34px}
+  .tl::before{content:'';position:absolute;right:11px;top:6px;bottom:30px;width:2px;background:var(--border)}
+  .node{position:relative;margin-bottom:18px}
+  .dot{position:absolute;right:-34px;top:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;font-weight:900;z-index:2;box-shadow:0 0 0 4px var(--bg)}
+  .dot.done{background:var(--green)}.dot.active{background:var(--primary)}.dot.future{background:#cbd5e1;color:#fff}
+  .card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:15px 18px;display:flex;align-items:center;gap:14px}
+  .card.active{border-color:var(--primary);box-shadow:0 6px 20px rgba(37,99,235,.1)}
+  .card.future{opacity:.7;border-style:dashed}
+  .cIco{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+  .bl{background:var(--primary-bg)}.cy{background:#e0f2fe}.pu{background:#f3e8ff}.pk{background:#fce7f3}.am{background:#fef3c7}
+  .cMain{flex:1}
+  .cStep{font-size:11px;color:var(--text3);font-weight:800}
+  .cName{font-size:15px;font-weight:800}
+  .cDesc{font-size:12.5px;color:var(--text2);margin-top:2px}
+  .cRight{text-align:left;flex-shrink:0}
+  .cVal{font-size:15px;font-weight:900}
+  .cBtn{border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}
+  .cBtn.p{background:var(--primary);color:#fff}.cBtn.g{background:#f1f5f9;color:var(--text2)}
+  .tag{position:fixed;top:12px;left:12px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;border-radius:50px;padding:6px 14px;z-index:60}
+</style>
+</head>
+<body>
+  <div class="tag">מוקאפ ג' · Journey Timeline</div>
+  <aside class="side">
+    <div class="logo">LIBA</div>
+    <nav class="nav">
+      <a href="#">💡 מרכז ידע</a><a href="#">🧮 מחשבון</a><a href="#">📄 בריפים</a>
+      <a href="#" class="on">📁 פרויקטים</a><a href="#">✅ מורשי חתימה</a><a href="#">☁️ רובד 5</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="crumb">פרויקטים / מערכת BI ממשרדית</div>
+    <div class="phead"><div class="ptitle">מערכת BI ממשרדית</div><span class="chip">בתהליך · 70%</span></div>
+    <div class="pmeta">משרד הפנים · נוצר ממסע ב"מרכז הידע" · ₪850K מצטבר</div>
+    <div class="prog"><i></i></div>
+
+    <div class="tl">
+      <div class="node">
+        <div class="dot done">✓</div>
+        <div class="card"><div class="cIco bl">📄</div>
+          <div class="cMain"><div class="cStep">שלב 1 · בריף</div><div class="cName">אפיון מערכת BI</div><div class="cDesc">אשכול ניתוח ופיתוח · 24 שדות מולאו</div></div>
+          <div class="cRight"><button class="cBtn g">פתח</button></div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="dot done">✓</div>
+        <div class="card"><div class="cIco cy">🧮</div>
+          <div class="cMain"><div class="cStep">שלב 2 · עלות</div><div class="cName">חישוב תכ״ם — צוות BI</div><div class="cDesc">3 תפקידים · 178 שע׳/חודש</div></div>
+          <div class="cRight"><div class="cVal">₪620K</div><button class="cBtn g">פתח</button></div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="dot done">✓</div>
+        <div class="card"><div class="cIco pu">🗺️</div>
+          <div class="cMain"><div class="cStep">שלב 3 · תכנון</div><div class="cName">תכנית יישום מלאה</div><div class="cDesc">גאנט 8 חודשים · 4 שכבות · 6 אבני דרך</div></div>
+          <div class="cRight"><button class="cBtn g">פתח</button></div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="dot active">4</div>
+        <div class="card active"><div class="cIco pk">🏢</div>
+          <div class="cMain"><div class="cStep">שלב 4 · ספקים</div><div class="cName">ספקים זוכים — אשכול פיתוח</div><div class="cDesc">113 ספקים מתאימים · ממתין לבחירה</div></div>
+          <div class="cRight"><button class="cBtn p">בחר ←</button></div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="dot future">5</div>
+        <div class="card future"><div class="cIco am">⚖️</div>
+          <div class="cMain"><div class="cStep">שלב 5 · מכרז</div><div class="cName">הליך מכרז דיגיטק</div><div class="cDesc">יקושר אוטומטית לבריף ולחישוב</div></div>
+          <div class="cRight"><button class="cBtn p">פתח</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
