@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ניווט ליבה — 3 כיוונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --primary:#2563eb; --primary-light:#3b82f6; --primary-bg:#eff6ff; --primary-dark:#1d4ed8;
+    --navy:#0f172a; --slate:#334155; --text:#1e293b; --text2:#64748b; --text3:#94a3b8;
+    --bg:#f1f5f9; --surface:#ffffff; --border:#e2e8f0; --border2:#cbd5e1;
+    --green:#16a34a; --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);padding:32px 20px;line-height:1.5}
+  .page{max-width:1100px;margin:0 auto}
+  .page > h1{font-size:30px;font-weight:800;color:var(--navy);margin-bottom:6px}
+  .page > .lead{color:var(--text2);font-size:16px;margin-bottom:28px}
+
+  .variant{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:26px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .variant-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .vletter{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:var(--primary);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px}
+  .vletter.rec{background:var(--green)}
+  .vtitle{font-size:19px;font-weight:700;color:var(--navy)}
+  .vtitle .tag{font-size:12px;font-weight:700;color:var(--green);background:#dcfce7;padding:2px 9px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
+  .vdesc{color:var(--text2);font-size:14px;margin-top:2px}
+
+  /* mini app frame */
+  .frame{display:flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);min-height:230px}
+  .fsidebar{flex:0 0 150px;background:var(--navy);color:#cbd5e1;padding:14px 10px;font-size:12.5px}
+  .fsidebar .brand{color:#fff;font-weight:800;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  .fsidebar .nav{display:flex;flex-direction:column;gap:3px}
+  .fsidebar .nav div{padding:7px 9px;border-radius:7px}
+  .fsidebar .nav div.on{background:rgba(59,130,246,.22);color:#fff;font-weight:600}
+  .fmain{flex:1;display:flex;flex-direction:column;min-width:0}
+
+  /* the navigation bar — the thing we're deciding */
+  .navbar{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;gap:10px;min-height:52px}
+  .fbody{padding:18px 16px;flex:1}
+  .fbody h4{color:var(--navy);font-size:16px;font-weight:700;margin-bottom:10px}
+  .ph{height:11px;background:#e9eef5;border-radius:5px;margin-bottom:9px}
+  .ph.s{width:55%}.ph.m{width:78%}
+
+  /* A — breadcrumbs */
+  .crumbs{display:flex;align-items:center;gap:7px;font-size:14px;flex-wrap:wrap}
+  .crumbs a{color:var(--primary);text-decoration:none;font-weight:600;padding:3px 7px;border-radius:7px}
+  .crumbs a:hover{background:var(--primary-bg)}
+  .crumbs .home{display:flex;align-items:center;gap:4px}
+  .crumbs .sepc{color:var(--text3);font-size:13px}
+  .crumbs .cur{color:var(--navy);font-weight:700;padding:3px 2px}
+  .spacer{flex:1}
+  .av{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+
+  /* B — back + title + home */
+  .backbtn{display:inline-flex;align-items:center;gap:6px;color:var(--text);background:#f1f5f9;border:1px solid var(--border);padding:7px 13px;border-radius:999px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .backbtn:hover{background:#e6edf6}
+  .pgtitle{font-weight:700;color:var(--navy);font-size:15px}
+  .homebtn{display:inline-flex;align-items:center;gap:6px;color:var(--primary);background:var(--primary-bg);border:none;padding:7px 13px;border-radius:999px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit}
+
+  /* C — crumbs + bold back */
+  .backbold{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border:none;padding:8px 15px;border-radius:999px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;box-shadow:0 1px 4px rgba(37,99,235,.3)}
+
+  .depths{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+  .depths .dl{font-size:12.5px;color:var(--text2)}
+  .depths .dl b{color:var(--slate);font-weight:600}
+  .depths code{background:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-family:inherit;color:var(--navy);font-size:12.5px}
+
+  .pick{margin-top:16px;display:flex;justify-content:flex-start}
+  .pickbtn{background:var(--surface);border:2px solid var(--primary);color:var(--primary);font-weight:700;padding:9px 20px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:14px;transition:.15s}
+  .pickbtn:hover{background:var(--primary);color:#fff}
+  .pickbtn.sel{background:var(--green);border-color:var(--green);color:#fff}
+
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;color:#78350f;font-size:14px;margin-top:8px}
+  .note b{color:#92400e}
+
+  @media(max-width:640px){
+    body{padding:18px 12px}
+    .fsidebar{display:none}
+    .navbar{flex-wrap:wrap;gap:8px}
+    .crumbs{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ניווט ליבה — 3 כיוונים</h1>
+  <p class="lead">בר ניווט אחיד בראש כל מסך, כדי שהמשתמש תמיד יֵדע <b>איפה הוא</b> ו<b>איך חוזר</b>. הדוגמה: נמצאים בתוך הליך מכרז.</p>
+
+  <!-- VARIANT A -->
+  <div class="variant">
+    <div class="variant-head">
+      <div class="vletter rec">א</div>
+      <div>
+        <div class="vtitle">פירורי־לחם אחידים <span class="tag">המלצה</span></div>
+        <div class="vdesc">כל חוליה לחיצה ומחזירה לאב שלה. הראשונה תמיד = בית. הנוכחי מודגש ולא לחיץ.</div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="fsidebar">
+        <div class="brand">🏛️ LIBA</div>
+        <div class="nav"><div>💡 מרכז ידע</div><div>🧮 מחשבון</div><div>📄 בריפים</div><div class="on">✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div>
+      </div>
+      <div class="fmain">
+        <div class="navbar">
+          <div class="crumbs">
+            <a class="home" href="#">🏛️ מרכז ידע</a>
+            <span class="sepc">›</span>
+            <a href="#">מכרזים</a>
+            <span class="sepc">›</span>
+            <span class="cur">הליך #123 — אפיון BI</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="av">ת</div>
+        </div>
+        <div class="fbody">
+          <h4>הליך #123 — אפיון BI</h4>
+          <div class="ph m"></div><div class="ph"></div><div class="ph s"></div>
+        </div>
+      </div>
+    </div>
+    <div class="depths">
+      <div class="dl"><b>כך זה נראה בעומקים שונים:</b></div>
+      <div class="dl">רשימה: <code>🏛️ מרכז ידע › מכרזים</code></div>
+      <div class="dl">מסך פנימי: <code>🏛️ מרכז ידע › מכרזים › הליך #123</code></div>
+      <div class="dl">אשף תכ"ם: <code>🏛️ מרכז ידע › מחשבון תכ"ם › שלב 3 מתוך 4</code></div>
+    </div>
+    <div class="pick"><button class="pickbtn" onclick="pick(this,'א')">בחר כיוון א'</button></div>
+  </div>
+
+  <!-- VARIANT B -->
+  <div class="variant">
+    <div class="variant-head">
+      <div class="vletter">ב</div>
+      <div>
+        <div class="vtitle">כפתור חזרה + בית</div>
+        <div class="vdesc">מינימלי: "חזרה" לרמה אחת אחורה, כותרת המסך במרכז, וכפתור בית. פחות הקשר של "איפה אני".</div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="fsidebar">
+        <div class="brand">🏛️ LIBA</div>
+        <div class="nav"><div>💡 מרכז ידע</div><div>🧮 מחשבון</div><div>📄 בריפים</div><div class="on">✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div>
+      </div>
+      <div class="fmain">
+        <div class="navbar">
+          <button class="backbtn">→ חזרה למכרזים</button>
+          <div class="spacer"></div>
+          <span class="pgtitle">הליך #123 — אפיון BI</span>
+          <div class="spacer"></div>
+          <button class="homebtn">🏠 בית</button>
+        </div>
+        <div class="fbody">
+          <h4>הליך #123 — אפיון BI</h4>
+          <div class="ph m"></div><div class="ph"></div><div class="ph s"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pick"><button class="pickbtn" onclick="pick(this,'ב')">בחר כיוון ב'</button></div>
+  </div>
+
+  <!-- VARIANT C -->
+  <div class="variant">
+    <div class="variant-head">
+      <div class="vletter">ג</div>
+      <div>
+        <div class="vtitle">שילוב — פירורים + כפתור חזרה בולט</div>
+        <div class="vdesc">פירורים להתמצאות, ובנוסף כפתור "חזרה" גדול לפעולה העיקרית. הכי עשיר, מעט כפילות.</div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="fsidebar">
+        <div class="brand">🏛️ LIBA</div>
+        <div class="nav"><div>💡 מרכז ידע</div><div>🧮 מחשבון</div><div>📄 בריפים</div><div class="on">✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div>
+      </div>
+      <div class="fmain">
+        <div class="navbar">
+          <button class="backbold">→ חזרה</button>
+          <div class="crumbs">
+            <a class="home" href="#">🏛️ מרכז ידע</a>
+            <span class="sepc">›</span>
+            <a href="#">מכרזים</a>
+            <span class="sepc">›</span>
+            <span class="cur">הליך #123</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="av">ת</div>
+        </div>
+        <div class="fbody">
+          <h4>הליך #123 — אפיון BI</h4>
+          <div class="ph m"></div><div class="ph"></div><div class="ph s"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pick"><button class="pickbtn" onclick="pick(this,'ג')">בחר כיוון ג'</button></div>
+  </div>
+
+  <div class="note">
+    📱 <b>מובייל:</b> בכל הכיוונים הבר העליון נשאר, הסיידבר מתקפל ל־☰, והפירורים נשברים יפה לשורה שנייה במקום לגלוש אופקית.
+  </div>
+</div>
+
+<script>
+function pick(btn,label){
+  document.querySelectorAll('.pickbtn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  btn.textContent='✓ נבחר כיוון '+label;
+}
+</script>
+</body>
+</html>
