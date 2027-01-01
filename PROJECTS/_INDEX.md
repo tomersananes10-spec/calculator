@@ -3,6 +3,10 @@
 > **איך זה עובד**: בתחילת יום עבודה על פרויקט — אומרים לקלוד "עבוד על X" והוא קורא את `PROJECTS/X.md` תחילה.
 > **בסוף כל סשן** — קלוד מעדכן את היומן בקובץ של הפרויקט שנגעו בו (שורה אחת: תאריך + מה נעשה + מה הצעד הבא).
 
+> **📍 מיקום עבודה (עודכן 30.12.2026):** כל הפרויקטים תחת `C:\Users\tomer\tools\dev\CLAUDE_CODE_TOMER`.
+> **אל תעבוד מ-OneDrive / Desktop / Downloads או כל תיקייה מסונכרנת** — סנכרון node_modules (167K+ קבצים) תקע את המחשב, ולכן התיקייה הועברה לכאן.
+> **מלכודת ReadOnly:** קבצים שהועתקו מ-OneDrive מגיעים עם attribute ReadOnly (כולל כל `.git`). אם git/build נכשלים עם "Permission denied" — נקה תחילה: PowerShell `Get-ChildItem <path> -Recurse -Force | ?{$_.Attributes -band [IO.FileAttributes]::ReadOnly} | %{$_.Attributes=$_.Attributes -band -bnot [IO.FileAttributes]::ReadOnly}` (או `attrib -R /S /D "<path>\*"`).
+
 | קובץ | פרויקט | סטטוס | כתובת חיה |
 |------|--------|--------|-----------|
 | [LIBA.md](LIBA.md) | LIBA — ניהול רכש ממשלתי (דיגיטק) | 🟢 חי בפרודקשן | calculator-ashen-delta-32.vercel.app |

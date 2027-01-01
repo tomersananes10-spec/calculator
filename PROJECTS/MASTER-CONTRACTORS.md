@@ -1,5 +1,7 @@
 # קבלני מסגרת (KABALNGO) — הגירה מ-Lovable
 
+> **📍 מיקום עבודה (עודכן 30.12.2026):** תיקיית-האב עברה ל-`C:\Users\tomer\tools\dev\CLAUDE_CODE_TOMER` (ריפו master-contractors תחתיה). **אל תעבוד מ-OneDrive/Desktop/Downloads/תיקייה מסונכרנת** — סנכרון node_modules תקע את המחשב. **מלכודת ReadOnly:** קבצים שהועתקו מ-OneDrive (כולל `.git`) מגיעים עם attribute ReadOnly → git/build נכשלים ב-"Permission denied". נקה: `attrib -R /S /D "<path>\*"` או PowerShell (ראה [_INDEX.md](_INDEX.md)).
+
 > 🏷️ **המותג הציבורי = KABALNGO** (31.12.2026). השם הגלוי ללקוח הוא **KABALNGO** — לא "Master Contractors". `master-contractors` הוא רק מזהה תשתית (ריפו GitHub, פרויקט Vercel, תיקייה מקומית, URLs של lovable.app/vercel.app) ולא משתנה. הדומיין: `kablango.co.il`. כל טקסט מיתוג גלוי בקוד הוחלף ל-KABALNGO; ה-subtitle "זירת השיפוצים החכמה" נשמר; URLs של lovable/vercel נשארו.
 
 > ⚠️ **פרויקט נפרד — אסור לערבב עם LIBA.** Master Contractors (kablango, ריפו `master-contractors/`, ברנץ' `migration/vercel-neon`, Neon+Better Auth, prod `kablango.co.il`) ו-**LIBA** (`digitek-platform/`, ריפו ה-workspace, Supabase, prod `calculator-ashen-delta-32`) הם שני פרויקטים **נפרדים לחלוטין** שרק יושבים באותה תיקיית-אב (`CLAUDE_CODE_TOMER`). כשעובדים על אחד — נוגעים **רק** בקבצים שלו ומקמטים בריפו שלו. סוקר האבטחה סורק את כל התיקייה, אז ממצא של LIBA יכול לצוץ באמצע עבודה על kablango — להציף לתומר, **לא** לתקן את LIBA אלא אם ביקש במפורש.
