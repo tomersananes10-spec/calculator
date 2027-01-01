@@ -1,4 +1,4 @@
-import type { Requirement, KeywordMatch, YearDetection, RequirementResult, RequirementStatus } from './types'
+import type { Requirement, KeywordMatch, KeywordGroup, ScoringFormula, YearDetection, RequirementResult, RequirementStatus } from './types'
 
 const FINAL_LETTER_MAP: Record<string, string> = {
   'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ך': 'כ', 'ף': 'פ',
@@ -100,14 +100,57 @@ function determineStatus(score: number, minScore: number): RequirementStatus {
   return score >= minScore * 0.7 ? 'requires_review' : 'fail'
 }
 
+function computeGroupScore(
+  groups: KeywordGroup[],
+  formula: ScoringFormula,
+  allMatches: KeywordMatch[],
+): number {
+  const matchedSet = new Set(allMatches.filter(m => m.found).map(m => m.keyword))
+
+  if (formula === 'best_group') {
+    let best = 0
+    for (const group of groups) {
+      if (group.keywords.length === 0) continue
+      const hasMatch = group.keywords.some(kw => matchedSet.has(kw))
+      if (!hasMatch) continue
+      const groupScore = group.baseScore != null
+        ? group.baseScore
+        : (group.keywords.filter(kw => matchedSet.has(kw)).length / group.keywords.length) * 100
+      if (groupScore > best) best = groupScore
+    }
+    return best
+  }
+
+  if (formula === 'one_per_group') {
+    const activeGroups = groups.filter(g => g.keywords.length > 0)
+    if (activeGroups.length === 0) return 0
+    const groupsHit = activeGroups.filter(g =>
+      g.keywords.some(kw => matchedSet.has(kw))
+    ).length
+    return (groupsHit / activeGroups.length) * 100
+  }
+
+  const total = allMatches.length
+  if (total === 0) return 0
+  return (allMatches.filter(m => m.found).length / total) * 100
+}
+
 export function analyzeRequirement(text: string, requirement: Requirement): RequirementResult {
   const keywordMatches = findKeywords(text, requirement.keywords)
   const yearDetections = detectYears(text)
   const totalYears = getTotalYears(yearDetections)
 
+  const groups = requirement.keywordGroups
+  const formula = requirement.scoringFormula ?? 'all_keywords'
   const matchedCount = keywordMatches.filter(m => m.found).length
   const totalKeywords = requirement.keywords.length
-  let keywordScore = totalKeywords > 0 ? (matchedCount / totalKeywords) * 100 : 0
+
+  let keywordScore: number
+  if (groups && groups.length > 0 && formula !== 'all_keywords') {
+    keywordScore = computeGroupScore(groups, formula, keywordMatches)
+  } else {
+    keywordScore = totalKeywords > 0 ? (matchedCount / totalKeywords) * 100 : 0
+  }
 
   if (requirement.minYears && totalYears >= requirement.minYears) {
     keywordScore = Math.min(100, keywordScore + 15)
@@ -121,9 +164,8 @@ export function analyzeRequirement(text: string, requirement: Requirement): Requ
 
   const confidence = Math.min(0.98, 0.5 + (matchedCount * 0.08) + (totalYears > 3 ? 0.1 : 0))
 
-  const matchedKeywords = keywordMatches.filter(m => m.found).map(m => m.keyword)
   let summary: string
-  if (matchedKeywords.length === 0) {
+  if (matchedCount === 0) {
     summary = 'לא אותרו אינדיקציות ברורות במסמכים שהוזנו'
   } else {
     summary = `נמצאו ${matchedCount}/${totalKeywords} מילות מפתח`

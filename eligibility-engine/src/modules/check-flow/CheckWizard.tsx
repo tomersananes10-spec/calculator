@@ -7,7 +7,7 @@ import s from './CheckWizard.module.css'
 const STEP_LABELS = ['קליטת מועמד', 'תוצאות ניתוח', 'החלטת רכזת']
 
 export function CheckWizard() {
-  const { state, dispatch, runCheck, exportJson, submitDecision, saving, handleFile } = useCheck()
+  const { state, dispatch, runCheck, reRunWithOverride, exportJson, submitDecision, saving, handleFile } = useCheck()
 
   return (
     <div className={s.page}>
@@ -43,6 +43,7 @@ export function CheckWizard() {
       {state.currentStep === 2 && state.checkResult && (
         <Step2Results
           result={state.checkResult}
+          onReRunRequirement={reRunWithOverride}
           onNext={() => dispatch({ type: 'GO_TO_STEP', payload: 3 })}
           onBack={() => dispatch({ type: 'GO_TO_STEP', payload: 1 })}
         />

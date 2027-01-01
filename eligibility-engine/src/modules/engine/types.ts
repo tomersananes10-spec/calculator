@@ -13,12 +13,23 @@ export interface YearsByTrack {
   technician: number
 }
 
+export interface KeywordGroup {
+  id: string
+  name: string
+  keywords: string[]
+  baseScore?: number
+}
+
+export type ScoringFormula = 'all_keywords' | 'best_group' | 'one_per_group'
+
 export interface Requirement {
   id: string
   category: RequirementCategory
   label: string
   description: string
   keywords: string[]
+  keywordGroups?: KeywordGroup[]
+  scoringFormula?: ScoringFormula
   acceptedEvidence?: string[]
   minScore: number
   hardRule: boolean
@@ -113,6 +124,7 @@ export interface CheckWizardState {
   isParsing: boolean
   useAI: boolean
   checkResult: CheckResult | null
+  requirementOverrides: Record<string, Requirement>
   decisions: Record<string, HumanDecision>
   decisionNotes: string
   isRunning: boolean
