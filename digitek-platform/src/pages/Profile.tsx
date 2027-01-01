@@ -214,6 +214,27 @@ export function Profile() {
         </div>
       </div>
 
+      {/* My Projects / Folders */}
+      <div className={styles.card}>
+        <div className={styles.cardHeader}>
+          <div className={`${styles.cardIcon} ${styles.cardIcon_blue}`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          </div>
+          <span className={styles.cardTitle}>התיקיות שלי</span>
+        </div>
+        <div className={styles.cardBody}>
+          <div className={styles.logoSection}>
+            <div className={styles.logoInfo}>
+              <p className={styles.logoHint}>כל הפרויקטים והחישובים שארגנת בתיקיות — במקום אחד.</p>
+              <Link to="/projects" className={styles.uploadBtn}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                פתח את התיקיות שלי
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Sign Out */}
       <div className={styles.signOutSection}>
         <button className={styles.signOutBtn} onClick={handleSignOut}>
