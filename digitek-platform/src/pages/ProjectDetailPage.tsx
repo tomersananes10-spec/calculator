@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useProject, projectArtifactCount } from '../modules/projects/useProjects'
+import { useNavTitle } from '../components/nav/NavTitleContext'
 import { projectBudget } from '../modules/projects/budget'
 import { ProjectPipeline } from '../modules/projects/ProjectPipeline'
 import type { ProjectStatus } from '../modules/projects/types'
@@ -22,6 +24,13 @@ function fmtIls(n: number): string {
 export function ProjectDetailPage() {
   const { id = '' } = useParams()
   const { project, artifacts, loading } = useProject(id)
+
+  // שם הפרויקט לחוליית הפירור הנוכחית בבר הניווט (fallback ל"פרויקט" כשאין)
+  const { setTitle } = useNavTitle()
+  useEffect(() => {
+    setTitle(project?.name ?? null)
+    return () => setTitle(null)
+  }, [project?.name, setTitle])
 
   if (loading) {
     return <div className={styles.page}><p className={styles.muted}>טוען…</p></div>

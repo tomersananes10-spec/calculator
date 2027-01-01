@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import s from './Sidebar.module.css'
 
 const NAV_ITEMS = [
-  { href: '/', label: 'דשבורד', icon: '🏠' },
+  { href: '/', label: 'בית', icon: '🏠' },
   { href: '/check/new', label: 'בדיקה חדשה', icon: '🔍' },
   { href: '/history', label: 'היסטוריה', icon: '📋' },
   { href: '/settings', label: 'הגדרות', icon: '⚙️' },

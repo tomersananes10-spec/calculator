@@ -2,6 +2,7 @@
 
 ## תעודת זהות
 > ✅ עומדת בתקן "ארכיטקטורה מלאה" ([_INDEX.md](_INDEX.md)) — GitHub + auto-deploy + Supabase/RLS + env ב-Vercel
+> **📍 מיקום (עודכן 30.12.2026):** `C:\Users\tomer\tools\dev\CLAUDE_CODE_TOMER\digitek-platform`. **לא לעבוד מתיקייה מסונכרנת** (OneDrive/Desktop). קבצים מ-OneDrive מגיעים ReadOnly → git/build נכשלים; נקה attribute קודם (ראה [_INDEX.md](_INDEX.md)).
 - **תיקייה**: `digitek-platform/` (+ `api/` בשורש) — הריפו הראשי, ענף עבודה `develop`
 - **GitHub**: https://github.com/tomersananes10-spec/calculator (develop→preview, main→production)
 - **מסמך מלא**: [CLAUDE.md](../CLAUDE.md) בשורש — חובה לקרוא לפני עבודה

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ניווט ליבה — גרסה סופית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --primary:#2563eb; --primary-bg:#eff6ff; --primary-dark:#1d4ed8;
+    --navy:#0f172a; --slate:#334155; --text:#1e293b; --text2:#64748b; --text3:#94a3b8;
+    --bg:#f1f5f9; --surface:#ffffff; --border:#e2e8f0; --green:#16a34a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);padding:32px 20px;line-height:1.5}
+  .page{max-width:1000px;margin:0 auto}
+  .page > h1{font-size:30px;font-weight:800;color:var(--navy);margin-bottom:6px}
+  .page > .lead{color:var(--text2);font-size:16px;margin-bottom:26px}
+  .page > .lead b{color:var(--slate)}
+  .block{margin-bottom:22px}
+  .block .cap{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:9px}
+  .block .cap span{color:var(--navy)}
+
+  .frame{display:flex;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg);min-height:200px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .fsidebar{flex:0 0 150px;background:var(--navy);color:#cbd5e1;padding:14px 10px;font-size:12.5px}
+  .fsidebar .brand{color:#fff;font-weight:800;font-size:15px;margin-bottom:14px}
+  .fsidebar .nav{display:flex;flex-direction:column;gap:3px}
+  .fsidebar .nav div{padding:7px 9px;border-radius:7px}
+  .fsidebar .nav div.on{background:rgba(59,130,246,.22);color:#fff;font-weight:600}
+  .fmain{flex:1;display:flex;flex-direction:column;min-width:0}
+
+  .navbar{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;gap:12px;min-height:56px}
+  .backbold{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border:none;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 1px 4px rgba(37,99,235,.3);white-space:nowrap}
+  .backbold:hover{background:var(--primary-dark)}
+  .crumbs{display:flex;align-items:center;gap:7px;font-size:14px;flex-wrap:wrap;min-width:0}
+  .crumbs a{color:var(--primary);text-decoration:none;font-weight:600;padding:3px 7px;border-radius:7px;white-space:nowrap}
+  .crumbs a.home{background:var(--primary-bg);display:flex;align-items:center;gap:5px}
+  .crumbs a:hover{background:#dbeafe}
+  .crumbs .sepc{color:var(--text3);font-size:13px}
+  .crumbs .cur{color:var(--navy);font-weight:700;padding:3px 2px;white-space:nowrap}
+  .spacer{flex:1}
+  .av{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 30px}
+  .fbody{padding:18px 16px;flex:1}
+  .fbody h4{color:var(--navy);font-size:16px;font-weight:700;margin-bottom:10px}
+  .ph{height:11px;background:#e9eef5;border-radius:5px;margin-bottom:9px}
+  .ph.s{width:55%}.ph.m{width:78%}
+
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;color:#78350f;font-size:14px;margin-top:8px}
+  .note b{color:#92400e}
+  @media(max-width:640px){
+    body{padding:18px 12px}
+    .fsidebar{display:none}
+    .navbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
+    .crumbs{font-size:13px;order:3;flex-basis:100%}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ניווט ליבה — גרסה סופית</h1>
+  <p class="lead"><b>→ חזרה</b> (דינמי) · <b>פירורי־לחם</b> שבהם החוליה הראשונה <b>🏛️ מרכז ידע</b> = בית. כפתור בית נפרד הוסר — זהו אותו יעד.</p>
+
+  <div class="block">
+    <div class="cap">בתוך הליך מכרז — <span>עומק מלא</span></div>
+    <div class="frame">
+      <div class="fsidebar"><div class="brand">🏛️ LIBA</div><div class="nav"><div>💡 מרכז ידע</div><div>🧮 מחשבון</div><div>📄 בריפים</div><div class="on">✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div></div>
+      <div class="fmain">
+        <div class="navbar">
+          <button class="backbold">→ חזרה למכרזים</button>
+          <div class="crumbs">
+            <a class="home" href="#">🏛️ מרכז ידע</a>
+            <span class="sepc">›</span>
+            <a href="#">מכרזים</a>
+            <span class="sepc">›</span>
+            <span class="cur">הליך #123 — אפיון BI</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="av">ת</div>
+        </div>
+        <div class="fbody"><h4>הליך #123 — אפיון BI</h4><div class="ph m"></div><div class="ph"></div><div class="ph s"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="cap">בתוך אשף תכ"ם — <span>כפתור = שלב קודם · פירור = שלב נוכחי</span></div>
+    <div class="frame" style="min-height:165px">
+      <div class="fsidebar"><div class="brand">🏛️ LIBA</div><div class="nav"><div>💡 מרכז ידע</div><div class="on">🧮 מחשבון</div><div>📄 בריפים</div><div>✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div></div>
+      <div class="fmain">
+        <div class="navbar">
+          <button class="backbold">→ שלב קודם</button>
+          <div class="crumbs">
+            <a class="home" href="#">🏛️ מרכז ידע</a>
+            <span class="sepc">›</span>
+            <a href="#">מחשבון תכ"ם</a>
+            <span class="sepc">›</span>
+            <span class="cur">שלב 3 מתוך 4 — תמהיל</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="av">ת</div>
+        </div>
+        <div class="fbody"><div class="ph m"></div><div class="ph"></div><div class="ph s"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="cap">מסך רמה ראשונה (רשימה) — <span>אין "חזרה", רק בית בפירור</span></div>
+    <div class="frame" style="min-height:150px">
+      <div class="fsidebar"><div class="brand">🏛️ LIBA</div><div class="nav"><div>💡 מרכז ידע</div><div>🧮 מחשבון</div><div>📄 בריפים</div><div class="on">✅ מורשי חתימה</div><div>⚖️ רובד 5</div></div></div>
+      <div class="fmain">
+        <div class="navbar">
+          <div class="crumbs">
+            <a class="home" href="#">🏛️ מרכז ידע</a>
+            <span class="sepc">›</span>
+            <span class="cur">מכרזים</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="av">ת</div>
+        </div>
+        <div class="fbody"><div class="ph m"></div><div class="ph"></div><div class="ph s"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">📱 <b>מובייל:</b> כפתור החזרה נשאר למעלה, הפירורים יורדים לשורה שנייה מלאה. הסיידבר מתקפל ל־☰.</div>
+</div>
+</body>
+</html>

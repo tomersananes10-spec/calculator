@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תיקיות — מוקאפ ג' (סייר קבצים)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2563eb;--primary-bg:#eff6ff;--bg:#f1f5f9;--surface:#fff;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--green:#16a34a;--green-bg:#dcfce7;--amber-bg:#fef3c7}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:26px 18px 60px}
+  h1{font-size:23px;font-weight:900;text-align:center;color:var(--primary)}
+  .sub{text-align:center;color:var(--text2);margin:6px 0 24px;font-size:14px}
+  .row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(2,6,23,.08);width:390px;overflow:hidden}
+  .pcap{font-size:12px;font-weight:800;color:var(--text3);padding:12px 18px 0}
+  .mTitle{font-size:18px;font-weight:900;padding:14px 18px 2px}
+  .mSub{font-size:12.5px;color:var(--text2);padding:0 18px 10px}
+  /* breadcrumb path bar */
+  .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--bg);margin:0 16px;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700}
+  .path a{color:var(--primary);text-decoration:none}
+  .path .sep{color:var(--text3)}
+  .path .cur{color:var(--text)}
+  .list{padding:8px 16px 8px}
+  .item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:13.5px}
+  .item:hover{background:var(--bg)}
+  .item .ico{font-size:18px}.item .nm{flex:1;font-weight:700;color:var(--text)}
+  .item .meta{font-size:11px;color:var(--text3)}
+  .item.sel{background:var(--primary-bg)}
+  .here{margin:4px 16px 10px;border:1px dashed var(--border);border-radius:9px;padding:9px;text-align:center;color:var(--primary);font-weight:800;font-size:12.5px;cursor:pointer}
+  .mActions{display:flex;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--border)}
+  .mActions button{flex:1;border:none;border-radius:999px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .save{background:var(--primary);color:#fff}.cancel{background:var(--bg);color:var(--text2)}
+  .art{display:flex;gap:7px;padding:2px 16px 14px;flex-wrap:wrap}
+  .chip{font-size:11.5px;font-weight:700;border-radius:50px;padding:4px 11px;background:var(--bg);color:var(--text2)}
+  .chip.done{background:var(--green-bg);color:var(--green)}
+  .tag{position:fixed;top:10px;left:10px;background:#0f172a;color:#fff;font-size:12px;font-weight:800;border-radius:50px;padding:6px 13px}
+</style>
+</head>
+<body>
+  <div class="tag">ג' · סייר קבצים (path + עומק חופשי)</div>
+  <h1>מוקאפ ג' — סייר קבצים</h1>
+  <p class="sub">ניווט כמו סייר קבצים: שורת נתיב (breadcrumb), נכנסים לתיקיה, ויוצרים "כאן". עומק חופשי.</p>
+
+  <div class="row">
+    <div class="panel">
+      <div class="pcap">① בורר השמירה — ניווט בנתיב</div>
+      <div class="mTitle">שמירת החישוב</div>
+      <div class="mSub">נווט לתיקיה הרצויה ושמור שם.</div>
+      <div class="path"><a>פרויקטים</a><span class="sep">›</span><a>משרד הפנים</a><span class="sep">›</span><span class="cur">מערכת BI</span></div>
+      <div class="list">
+        <div class="item"><span class="ico">📁</span><span class="nm">פיילוט שלב א'</span><span class="meta">כניסה ›</span></div>
+        <div class="item"><span class="ico">📁</span><span class="nm">הרחבה — שלב ב'</span><span class="meta">כניסה ›</span></div>
+        <div class="item sel"><span class="ico">📍</span><span class="nm">שמור בתיקיה הנוכחית</span></div>
+      </div>
+      <div class="here">＋ צור תת-תיקיה כאן</div>
+      <div class="mActions"><button class="save">שמור כאן</button><button class="cancel">ביטול</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="pcap">② דף הפרויקטים — סייר</div>
+      <div class="path" style="margin-top:12px"><a>פרויקטים</a><span class="sep">›</span><span class="cur">משרד הפנים</span></div>
+      <div class="list">
+        <div class="item"><span class="ico">📂</span><span class="nm">מערכת BI ממשרדית</span><span class="meta">3 תת · 4 תוצרים</span></div>
+        <div class="item"><span class="ico">📁</span><span class="nm">שידרוג תשתית ענן</span><span class="meta">2 תוצרים</span></div>
+        <div class="item"><span class="ico">🧮</span><span class="nm">אומדן מהיר (ללא תיקיה)</span><span class="meta">₪310K</span></div>
+      </div>
+      <div class="pcap">תוצרים בתיקיה הנוכחית</div>
+      <div class="art"><span class="chip done">📄 בריף</span><span class="chip done">🧮 חישוב</span><span class="chip">⚖️ מכרז</span></div>
+      <div class="here" style="margin-bottom:16px">＋ תיקיה / פרויקט חדש כאן</div>
+    </div>
+  </div>
+</body>
+</html>

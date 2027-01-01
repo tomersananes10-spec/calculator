@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תיקיות — מוקאפ ב' (תיקיה ← פרויקט)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2563eb;--primary-bg:#eff6ff;--bg:#f1f5f9;--surface:#fff;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--green:#16a34a;--green-bg:#dcfce7}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Heebo,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:26px 18px 60px}
+  h1{font-size:23px;font-weight:900;text-align:center;color:var(--primary)}
+  .sub{text-align:center;color:var(--text2);margin:6px 0 24px;font-size:14px}
+  .row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(2,6,23,.08);width:390px;overflow:hidden}
+  .pcap{font-size:12px;font-weight:800;color:var(--text3);padding:12px 18px 0}
+  .mTitle{font-size:18px;font-weight:900;padding:14px 18px 2px}
+  .mSub{font-size:12.5px;color:var(--text2);padding:0 18px 12px}
+  .fld{font-size:11.5px;font-weight:800;color:var(--text2);padding:4px 18px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;padding:4px 16px 12px}
+  .fchip{font-size:13px;font-weight:700;border-radius:50px;padding:7px 14px;border:1px solid var(--border);color:var(--text2);cursor:pointer}
+  .fchip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .fchip.new{border-style:dashed;color:var(--primary)}
+  .plist{padding:2px 16px 10px}
+  .opt{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px;cursor:pointer}
+  .opt.on{background:var(--primary-bg);border-color:var(--primary);color:var(--primary);font-weight:800}
+  .opt.new{border-style:dashed;color:var(--primary);justify-content:center;font-weight:800}
+  .mActions{display:flex;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--border)}
+  .mActions button{flex:1;border:none;border-radius:999px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .save{background:var(--primary);color:#fff}.cancel{background:var(--bg);color:var(--text2)}
+  /* projects page: folder sections */
+  .folderHead{display:flex;align-items:center;gap:9px;padding:14px 18px 8px;font-size:15px;font-weight:900}
+  .folderHead .cnt{font-size:11px;color:var(--text3);font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 10px}
+  .card{border:1px solid var(--border);border-radius:11px;padding:12px}
+  .cname{font-size:13.5px;font-weight:800}
+  .cmeta{font-size:11px;color:var(--text3);margin-top:3px}
+  .tag{position:fixed;top:10px;left:10px;background:#0f172a;color:#fff;font-size:12px;font-weight:800;border-radius:50px;padding:6px 13px}
+</style>
+</head>
+<body>
+  <div class="tag">ב' · תיקיה ← פרויקט (2 רמות)</div>
+  <h1>מוקאפ ב' — תיקיות מעל פרויקטים</h1>
+  <p class="sub">שתי רמות קבועות: תיקיה (למשל לפי משרד/תחום) ← פרויקטים בתוכה ← תוצרים. פשוט וברור.</p>
+
+  <div class="row">
+    <div class="panel">
+      <div class="pcap">① בורר השמירה — 2 צעדים</div>
+      <div class="mTitle">שמירת החישוב</div>
+      <div class="mSub">בחר תיקיה, ואז פרויקט בתוכה.</div>
+      <div class="fld">תיקיה</div>
+      <div class="chips">
+        <span class="fchip on">📁 משרד הפנים</span><span class="fchip">📁 בריאות</span><span class="fchip new">＋ תיקיה</span>
+      </div>
+      <div class="fld">פרויקט בתוך "משרד הפנים"</div>
+      <div class="plist">
+        <div class="opt on">📂 מערכת BI ממשרדית ✓</div>
+        <div class="opt">📂 שידרוג תשתית ענן</div>
+        <div class="opt new">＋ פרויקט חדש בתיקיה</div>
+      </div>
+      <div class="mActions"><button class="save">שמור</button><button class="cancel">ביטול</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="pcap">② דף הפרויקטים — מקובץ לתיקיות</div>
+      <div class="folderHead">📁 משרד הפנים <span class="cnt">· 2 פרויקטים</span></div>
+      <div class="grid">
+        <div class="card"><div class="cname">מערכת BI ממשרדית</div><div class="cmeta">4 תוצרים · ₪620K</div></div>
+        <div class="card"><div class="cname">שידרוג תשתית ענן</div><div class="cmeta">2 תוצרים</div></div>
+      </div>
+      <div class="folderHead">📁 בריאות <span class="cnt">· 1 פרויקט</span></div>
+      <div class="grid">
+        <div class="card"><div class="cname">תורים לחדר מיון</div><div class="cmeta">1 תוצר · טיוטה</div></div>
+        <div class="card" style="border-style:dashed;color:var(--primary);display:grid;place-items:center;font-weight:800">＋ פרויקט</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

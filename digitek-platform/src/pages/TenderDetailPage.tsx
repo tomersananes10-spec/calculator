@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useTender } from '../modules/tenders/hooks/useTender'
+import { useNavTitle } from '../components/nav/NavTitleContext'
 import type { TenderAuditLog } from '../modules/tenders/types'
 import { SIGNER_ROLE_LABELS } from '../modules/tenders/lib/signers'
 import type { SignerRole } from '../modules/tenders/types'
@@ -169,6 +170,13 @@ export function TenderDetailPage() {
     void loadOwner()
     return () => { cancelled = true }
   }, [tender?.owner_id])
+
+  // שם ההליך לחוליית הפירור הנוכחית בבר הניווט (fallback ל"הליך" כשאין)
+  const { setTitle } = useNavTitle()
+  useEffect(() => {
+    setTitle(tender?.title ?? null)
+    return () => setTitle(null)
+  }, [tender?.title, setTitle])
 
   // Committee meetings נטענים מתוך detail (useTender) — מקור אחד.
   const committeeMeetings = detail.committeeMeetings

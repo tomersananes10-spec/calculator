@@ -1,12 +1,15 @@
-import type { CheckResult } from '../engine/types'
+import { useState } from 'react'
+import type { CheckResult, Requirement } from '../engine/types'
 import { Badge } from '../../components/ui/Badge'
 import { ProgressBar } from '../../components/ui/ProgressBar'
 import { StatusIcon, statusLabel, reqStatusLabel } from '../../components/ui/StatusIcon'
-import { Lock, Sparkles } from 'lucide-react'
+import { RequirementEditor } from './RequirementEditor'
+import { Lock, Sparkles, Pencil } from 'lucide-react'
 import s from './Step2Results.module.css'
 
 interface Step2Props {
   result: CheckResult
+  onReRunRequirement: (updated: Requirement) => void
   onNext: () => void
   onBack: () => void
 }
@@ -23,10 +26,14 @@ function bannerClass(status: string) {
   return s.overallBannerFail
 }
 
-export function Step2Results({ result, onNext, onBack }: Step2Props) {
+export function Step2Results({ result, onReRunRequirement, onNext, onBack }: Step2Props) {
+  const [editingReqId, setEditingReqId] = useState<string | null>(null)
   const passCount = result.results.filter(r => r.status === 'pass').length
   const reviewCount = result.results.filter(r => r.status === 'requires_review').length
   const failCount = result.results.filter(r => r.status === 'fail').length
+  const editingReq = editingReqId
+    ? result.results.find(r => r.requirementId === editingReqId)?.requirement ?? null
+    : null
 
   return (
     <div className={s.section}>
@@ -73,6 +80,13 @@ export function Step2Results({ result, onNext, onBack }: Step2Props) {
                 <div className={s.reqDesc}>{req.requirement.description}</div>
               </div>
               <div className={s.reqBadges}>
+                <button
+                  className={s.editBtn}
+                  onClick={() => setEditingReqId(req.requirementId)}
+                  title="עריכת דרישה"
+                >
+                  <Pencil size={14} />
+                </button>
                 <Badge variant={variant}>{reqStatusLabel(req.status)}</Badge>
                 <Badge variant="neutral">ודאות {Math.round(req.confidence * 100)}%</Badge>
                 {req.requirement.hardRule && (
@@ -132,6 +146,18 @@ export function Step2Results({ result, onNext, onBack }: Step2Props) {
           → חזרה לקליטה
         </button>
       </div>
+
+      {editingReq && (
+        <RequirementEditor
+          isOpen={!!editingReq}
+          requirement={editingReq}
+          onSave={updated => {
+            setEditingReqId(null)
+            onReRunRequirement(updated)
+          }}
+          onClose={() => setEditingReqId(null)}
+        />
+      )}
     </div>
   )
 }

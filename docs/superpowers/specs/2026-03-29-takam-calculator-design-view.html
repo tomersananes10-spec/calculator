@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון תק"ם — מסמך עיצוב</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0d9488;--teal2:#14b8a6;--teal-pale:#f0fdfa;--teal-mid:#ccfbf1;
+  --navy:#0f172a;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --bg:#f8fafc;--surface:#fff;--border:#e2e8f0;
+}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);direction:rtl;font-size:15px;line-height:1.7}
+
+/* COVER */
+.cover{background:linear-gradient(160deg,#0f172a 0%,#134e4a 55%,#0d9488 100%);min-height:220px;padding:52px 64px 48px;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")}
+.cover-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.75);margin-bottom:18px}
+.cover-dot{width:6px;height:6px;background:#5eead4;border-radius:50%}
+.cover h1{font-size:34px;font-weight:900;color:#fff;letter-spacing:-0.5px;line-height:1.2;margin-bottom:8px}
+.cover-sub{font-size:15px;color:rgba(255,255,255,0.55);margin-bottom:28px}
+.cover-meta{display:flex;gap:32px;flex-wrap:wrap}
+.meta-item{display:flex;flex-direction:column;gap:2px}
+.meta-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.meta-val{font-size:13px;font-weight:600;color:rgba(255,255,255,0.85)}
+
+/* LAYOUT */
+.page{max-width:900px;margin:0 auto;padding:0 32px 80px}
+
+/* TOC */
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin:32px 0 0}
+.toc-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 20px}
+.toc-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border);color:var(--text2);font-size:13px;font-weight:500;text-decoration:none;transition:color 0.15s}
+.toc-item:hover{color:var(--teal)}
+.toc-num{width:20px;height:20px;border-radius:5px;background:var(--teal-pale);border:1px solid var(--teal-mid);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--teal);flex-shrink:0}
+
+/* SECTION */
+.section{margin-top:48px}
+.sec-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--teal-mid)}
+.sec-icon{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(13,148,136,0.3)}
+.sec-num{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal2)}
+.sec-title{font-size:20px;font-weight:800;color:var(--text)}
+
+/* PROSE */
+.prose{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:14px}
+.prose strong{color:var(--text);font-weight:700}
+
+/* LIST */
+ul.spec-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+ul.spec-list li{font-size:13px;color:var(--text2);padding:8px 14px 8px 8px;background:var(--bg);border-right:3px solid var(--teal-mid);border-radius:0 6px 6px 0;line-height:1.6}
+ul.spec-list li strong{color:var(--text)}
+ul.spec-list.sub{margin-right:16px}
+ul.spec-list.sub li{background:#fff;border-right-color:var(--border)}
+
+/* STEP CARDS */
+.steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:640px){.steps-grid{grid-template-columns:1fr}}
+.step-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px}
+.step-card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.step-num-badge{width:28px;height:28px;border-radius:8px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-card-title{font-size:14px;font-weight:700;color:var(--text)}
+
+/* CODE */
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;font-size:12.5px;line-height:1.7;overflow-x:auto;margin:12px 0;direction:ltr;text-align:left}
+code{background:#f1f5f9;color:var(--teal);border-radius:4px;padding:2px 6px;font-size:12px}
+pre code{background:none;color:#e2e8f0;padding:0}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+.data-table th{background:var(--navy);color:rgba(255,255,255,0.85);padding:9px 12px;font-weight:600;font-size:11px;letter-spacing:0.5px}
+.data-table td{padding:7px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+.data-table tr:nth-child(even) td{background:#f8fafc}
+.data-table tr:hover td{background:var(--teal-pale)}
+.data-table .cat{display:inline-flex;align-items:center;gap:3px;background:var(--teal-pale);border:1px solid var(--teal-mid);border-radius:4px;padding:2px 6px;font-size:10px;font-weight:600;color:var(--teal);white-space:nowrap}
+.data-table .rate{font-weight:700;color:var(--text)}
+.data-table .na{color:var(--border)}
+
+/* TOKENS */
+.tokens-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+.token{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.token-swatch{height:32px}
+.token-info{padding:6px 10px;background:#fff}
+.token-name{font-size:10px;font-weight:600;color:var(--text3);font-family:monospace}
+.token-val{font-size:11px;color:var(--text);font-family:monospace;font-weight:600}
+
+/* CALLOUT */
+.callout{display:flex;gap:12px;border-radius:10px;padding:12px 16px;font-size:13px;margin:12px 0}
+.callout.info{background:var(--teal-pale);border:1px solid var(--teal-mid);color:#134e4a}
+.callout.warn{background:#fef3c7;border:1px solid #fcd34d;color:#78350f}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* ARCH BOX */
+.arch-box{background:#0f172a;border-radius:12px;padding:20px 24px;font-family:monospace;font-size:12px;color:#e2e8f0;line-height:1.8;margin-bottom:12px;direction:ltr;text-align:left}
+.arch-box .comment{color:#64748b}
+.arch-box .key{color:#5eead4}
+.arch-box .fn{color:#93c5fd}
+
+/* PRINT */
+@media print{
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section{page-break-inside:avoid}
+  body{font-size:12px}
+  .page{padding:0 16px}
+}
+
+/* STATUS BADGE */
+.status-approved{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-badge"><div class="cover-dot"></div>מסמך עיצוב — גרסה 1.0</div>
+  <h1>מחשבון תק"ם</h1>
+  <div class="cover-sub">שירותי מחשוב, דאטה ובינה מלאכותית — נספח יג</div>
+  <div class="cover-meta">
+    <div class="meta-item"><span class="meta-label">תאריך</span><span class="meta-val">2026-03-29</span></div>
+    <div class="meta-item"><span class="meta-label">סטטוס</span><span class="meta-val">✓ מאושר</span></div>
+    <div class="meta-item"><span class="meta-label">פורמט</span><span class="meta-val">Single-page HTML</span></div>
+    <div class="meta-item"><span class="meta-label">תפקידים</span><span class="meta-val">35 תפקידים, 6 קטגוריות</span></div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-title">תוכן עניינים</div>
+  <div class="toc-grid">
+    <a class="toc-item" href="#s1"><div class="toc-num">1</div>מטרה</a>
+    <a class="toc-item" href="#s2"><div class="toc-num">2</div>פורמט</a>
+    <a class="toc-item" href="#s3"><div class="toc-num">3</div>פריסה</a>
+    <a class="toc-item" href="#s4"><div class="toc-num">4</div>ארבעת השלבים</a>
+    <a class="toc-item" href="#s5"><div class="toc-num">5</div>לוגיקת חישוב</a>
+    <a class="toc-item" href="#s6"><div class="toc-num">6</div>נתוני תפקידים</a>
+    <a class="toc-item" href="#s7"><div class="toc-num">7</div>עיצוב — Design Tokens</a>
+    <a class="toc-item" href="#s8"><div class="toc-num">8</div>ארכיטקטורה</a>
+    <a class="toc-item" href="#s9"><div class="toc-num">9</div>רספונסיביות</a>
+    <a class="toc-item" href="#s10"><div class="toc-num">10</div>מה לא בסקופ</a>
+  </div>
+</div>
+
+<!-- S1 -->
+<div class="section" id="s1">
+  <div class="sec-header">
+    <div class="sec-icon">🎯</div>
+    <div><div class="sec-num">סעיף 1</div><div class="sec-title">מטרה</div></div>
+  </div>
+  <p class="prose">כלי תומך-החלטה למשרדי ממשלה לתכנון עלות פרויקט IT. המשתמש בונה <strong>תמהיל תפקידים</strong> (כל תפקיד עם רמת מומחיות + אחוז משרה), והמחשבון מציג את העלות הכוללת לפי מסגרת הזמן — על בסיס <strong>תעריפי גג</strong> של תק"ם (נספח יג: שירותי מחשוב, דאטה ובינה מלאכותית).</p>
+</div>
+
+<!-- S2 -->
+<div class="section" id="s2">
+  <div class="sec-header">
+    <div class="sec-icon">📐</div>
+    <div><div class="sec-num">סעיף 2</div><div class="sec-title">פורמט</div></div>
+  </div>
+  <ul class="spec-list">
+    <li><strong>קובץ HTML בודד</strong> — ללא שרת, פתיחה ישירה מהדפדפן</li>
+    <li><strong>שפה:</strong> עברית, RTL מלא</li>
+    <li><strong>עיצוב:</strong> Teal + Navy, פונט Heebo (Google Fonts)</li>
+    <li><strong>רספונסיבי:</strong> מובייל, טאבלט, דסקטופ</li>
+    <li><strong>ויזרד 4 שלבים</strong> עם מעבר הדרגתי ו-progress bar</li>
+  </ul>
+</div>
+
+<!-- S3 -->
+<div class="section" id="s3">
+  <div class="sec-header">
+    <div class="sec-icon">🗺️</div>
+    <div><div class="sec-num">סעיף 3</div><div class="sec-title">פריסה — Wizard Layout</div></div>
+  </div>
+  <pre>┌─────────────────────────────────────────┐
+│ TOPBAR (sticky): 🏛️ לוגו | כותרת        │
+├─────────────────────────────────────────┤
+│ PROGRESS: [1 פרטים] › [2 תפקידים] ›    │
+│           [3 תמהיל] › [4 תוצאות]        │
+├─────────────────────────────────────────┤
+│                                         │
+│        STEP PANEL (active step)         │
+│          (max-width: 900px)             │
+│                                         │
+└─────────────────────────────────────────┘</pre>
+  <p class="prose">כל שלב מוצג ב-panel נפרד. הניווט בין שלבים דרך כפתורי "המשך" ו"חזור" בלבד (לא ניתן לדלג קדימה לשלב שלא הושלם).</p>
+</div>
+
+<!-- S4 -->
+<div class="section" id="s4">
+  <div class="sec-header">
+    <div class="sec-icon">🪜</div>
+    <div><div class="sec-num">סעיף 4</div><div class="sec-title">ארבעת השלבים</div></div>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-card-head"><div class="step-num-badge">1</div><div class="step-card-title">פרטי פרויקט</div></div>
+      <ul class="spec-list">
+        <li>שם פרויקט (אופציונלי)</li>
+        <li>שם משרד/גוף (אופציונלי)</li>
+        <li><strong>תקופה:</strong> 6 / 12 / 24 חודשים<br><small style="color:#94a3b8">ברירת מחדל: 12 חודשים</small></li>
+        <li><strong>תעריף:</strong> גג 🔴 (פעיל) / מרבי 🟡 (מנוטרל — v2)</li>
+        <li><strong>מאצ'ינג Toggle</strong> + אחוז (ברירת מחדל: 30%)</li>
+      </ul>
+    </div>
+    <div class="step-card">
+      <div class="step-card-head"><div class="step-num-badge">2</div><div class="step-card-title">בחירת תפקידים</div></div>
+      <ul class="spec-list">
+        <li>חיפוש חופשי בשם תפקיד</li>
+        <li>פילטר קטגוריות (pills)</li>
+        <li>כרטיסיות לחיצות (toggle select)</li>
+        <li>סכירת נבחרים בתחתית — "המשך" מופעל רק אם נבחר ≥1</li>
+      </ul>
+    </div>
+    <div class="step-card">
+      <div class="step-card-head"><div class="step-num-badge">3</div><div class="step-card-title">הגדרת תמהיל</div></div>
+      <ul class="spec-list">
+        <li>כרטיס לכל תפקיד שנבחר</li>
+        <li>בחירת רמה (א/ב/ג/ד) — N/A לרמה שלא קיימת</li>
+        <li>Slider אחוז משרה: 10%–100% (×10%)</li>
+        <li>עלות חודשית משוערת בזמן-אמת</li>
+        <li>כפתור "הסר" לכל תפקיד</li>
+      </ul>
+    </div>
+    <div class="step-card">
+      <div class="step-card-head"><div class="step-num-badge">4</div><div class="step-card-title">תוצאות ועלויות</div></div>
+      <ul class="spec-list">
+        <li>3 KPI cards: 6m / 12m / 24m (הרלוונטי מודגש)</li>
+        <li>טבלת פירוט לפי תפקיד</li>
+        <li>גרף התפלגות — bar chart אופקי</li>
+        <li>Stacked: ברוטו vs. מאצ'ינג</li>
+        <li>הורד PDF | שתף קישור | ערוך | חדש</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- S5 -->
+<div class="section" id="s5">
+  <div class="sec-header">
+    <div class="sec-icon">🧮</div>
+    <div><div class="sec-num">סעיף 5</div><div class="sec-title">לוגיקת חישוב</div></div>
+  </div>
+  <pre><code style="color:#5eead4">// נוסחת בסיס לכל תפקיד</code>
+שעות_חודשיות  = 176 × (אחוז_משרה / 100)      <code style="color:#64748b">// 22 ימי × 8 שעות</code>
+עלות_חודשית   = תעריף_שעתי × שעות_חודשיות × VAT
+עלות_תפקיד   = עלות_חודשית × מספר_חודשים
+עלות_כוללת   = Σ עלות_תפקיד לכל התמהיל
+עלות_משרד    = עלות_כוללת × (1 − אחוז_מאצ'ינג)
+
+<code style="color:#93c5fd">const</code> <code style="color:#5eead4">VAT</code> = 1.17; <code style="color:#64748b">// 17% — קבוע, לא דינמי</code></pre>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <span><strong>תעריף מרבי — v2 בלבד.</strong> הכפתור מנוטרל (disabled) עם tooltip "יתווסף בגרסה 2 — ממתין לנתונים מהאקסל".</span>
+  </div>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <span><strong>176 שעות/חודש</strong> = ממוצע קבוע לצרכי תכנון (לא מדויק ליומן ספציפי). מספרי תפקיד חסרים (1.4, 2.10, 3.5, 3.6, 6.3) — לא קיימים בנספח יג; אין לחפש אחריהם.</span>
+  </div>
+  <p class="prose" style="margin-top:14px"><strong>פורמט hash לשיתוף קישור:</strong></p>
+  <pre>#v1|period=12|tariff=ceiling|matching=1|pct=30|roles=1.6:b:100,2.3:c:50,3.4:b:75</pre>
+</div>
+
+<!-- S6 -->
+<div class="section" id="s6">
+  <div class="sec-header">
+    <div class="sec-icon">📊</div>
+    <div><div class="sec-num">סעיף 6</div><div class="sec-title">נתוני תפקידים — תעריף גג (₪/שעה)</div></div>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>מס"ד</th>
+        <th>תפקיד</th>
+        <th>קטגוריה</th>
+        <th>רמה א'</th>
+        <th>רמה ב'</th>
+        <th>רמה ג'</th>
+        <th>רמה ד'</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1.1</td><td>אחראי תחום פיתוח ואפליקציות</td><td><span class="cat">ניהול</span></td><td class="na">—</td><td class="rate">202</td><td class="rate">249</td><td class="na">—</td></tr>
+      <tr><td>1.2</td><td>אחראי תחום פיתוח ותשתיות</td><td><span class="cat">ניהול</span></td><td class="na">—</td><td class="rate">207</td><td class="rate">243</td><td class="na">—</td></tr>
+      <tr><td>1.3</td><td>אחראי תפעול / הטמעה</td><td><span class="cat">ניהול</span></td><td class="na">—</td><td class="rate">185</td><td class="rate">211</td><td class="na">—</td></tr>
+      <tr><td>1.5</td><td>אחראי מתודולוגיה/אינטגרציה</td><td><span class="cat">ניהול</span></td><td class="na">—</td><td class="rate">191</td><td class="rate">217</td><td class="na">—</td></tr>
+      <tr><td>1.6</td><td>קצין ניהול פרויקטים PMO</td><td><span class="cat">ניהול</span></td><td class="rate">151</td><td class="rate">202</td><td class="rate">232</td><td class="na">—</td></tr>
+      <tr><td>2.1</td><td>אחראי פרויקט</td><td><span class="cat">פיתוח</span></td><td class="na">—</td><td class="rate">219</td><td class="rate">284</td><td class="na">—</td></tr>
+      <tr><td>2.2</td><td>מנחת מערכות</td><td><span class="cat">פיתוח</span></td><td class="rate">151</td><td class="rate">174</td><td class="rate">218</td><td class="rate">240</td></tr>
+      <tr><td>2.3</td><td>מפתח תוכנה</td><td><span class="cat">פיתוח</span></td><td class="rate">146</td><td class="rate">192</td><td class="rate">229</td><td class="rate">266</td></tr>
+      <tr><td>2.4</td><td>בודק תוכנה / QA</td><td><span class="cat">פיתוח</span></td><td class="rate">99</td><td class="rate">128</td><td class="rate">170</td><td class="rate">184</td></tr>
+      <tr><td>2.5</td><td>מידען / עורך תוכן</td><td><span class="cat">פיתוח</span></td><td class="rate">76</td><td class="rate">93</td><td class="rate">110</td><td class="na">—</td></tr>
+      <tr><td>2.6</td><td>אפיון UX/UI</td><td><span class="cat">פיתוח</span></td><td class="rate">142</td><td class="rate">169</td><td class="rate">201</td><td class="rate">235</td></tr>
+      <tr><td>2.7</td><td>אנליטיקה של הנתונים</td><td><span class="cat" style="background:#fdf4ff;border-color:#e9d5ff;color:#7e22ce">דאטה ובינה</span></td><td class="rate">150</td><td class="rate">162</td><td class="rate">189</td><td class="na">—</td></tr>
+      <tr><td>2.8</td><td>פיתוח וייישום פלטפורמה</td><td><span class="cat">פיתוח</span></td><td class="na">—</td><td class="rate">191</td><td class="rate">224</td><td class="na">—</td></tr>
+      <tr><td>2.9</td><td>DevOps</td><td><span class="cat">פיתוח</span></td><td class="rate">185</td><td class="rate">232</td><td class="rate">280</td><td class="na">—</td></tr>
+      <tr><td>2.11</td><td>מדע הנתונים</td><td><span class="cat" style="background:#fdf4ff;border-color:#e9d5ff;color:#7e22ce">דאטה ובינה</span></td><td class="na">—</td><td class="rate">272</td><td class="rate">304</td><td class="rate">342</td></tr>
+      <tr><td>2.12</td><td>הנדסת נתונים</td><td><span class="cat" style="background:#fdf4ff;border-color:#e9d5ff;color:#7e22ce">דאטה ובינה</span></td><td class="rate">193</td><td class="rate">209</td><td class="rate">248</td><td class="rate">280</td></tr>
+      <tr><td>2.13</td><td>ניהול מוצר</td><td><span class="cat">פיתוח</span></td><td class="na">—</td><td class="rate">220</td><td class="rate">269</td><td class="rate">294</td></tr>
+      <tr><td>3.1</td><td>איש תקשורת ורשתות</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">153</td><td class="rate">174</td><td class="rate">196</td><td class="rate">229</td></tr>
+      <tr><td>3.2</td><td>טכנאי ציוד מחשבים</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">79</td><td class="rate">98</td><td class="rate">142</td><td class="na">—</td></tr>
+      <tr><td>3.3</td><td>איש צוות סיסטם</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">164</td><td class="rate">183</td><td class="rate">221</td><td class="na">—</td></tr>
+      <tr><td>3.4</td><td>מנהל בסיס נתונים DBA</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">149</td><td class="rate">184</td><td class="rate">219</td><td class="rate">233</td></tr>
+      <tr><td>3.7</td><td>בקרת מערכות שליטה</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">95</td><td class="rate">128</td><td class="rate">147</td><td class="na">—</td></tr>
+      <tr><td>3.8</td><td>מיישם הגנת סייבר</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">124</td><td class="rate">204</td><td class="rate">246</td><td class="na">—</td></tr>
+      <tr><td>3.9</td><td>תפעול תשתיית ענן</td><td><span class="cat" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">תשתיות</span></td><td class="rate">161</td><td class="rate">201</td><td class="rate">242</td><td class="na">—</td></tr>
+      <tr><td>4.1</td><td>נאמן מחשוב / רפרנט</td><td><span class="cat" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534">תמיכה</span></td><td class="rate">89</td><td class="rate">120</td><td class="rate">133</td><td class="na">—</td></tr>
+      <tr><td>4.2</td><td>איש סיוע ותמיכה</td><td><span class="cat" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534">תמיכה</span></td><td class="rate">77</td><td class="rate">89</td><td class="rate">134</td><td class="na">—</td></tr>
+      <tr><td>4.3</td><td>מדריך / מטמיע</td><td><span class="cat" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534">תמיכה</span></td><td class="rate">81</td><td class="rate">95</td><td class="rate">143</td><td class="na">—</td></tr>
+      <tr><td>4.4</td><td>מפעיל / פקיד ביצוע</td><td><span class="cat" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534">תמיכה</span></td><td class="rate">66</td><td class="rate">78</td><td class="na">—</td><td class="na">—</td></tr>
+      <tr><td>5.1</td><td>מיישם SAP בסביבת ERP</td><td><span class="cat" style="background:#fefce8;border-color:#fef08a;color:#713f12">ERP/SAP</span></td><td class="rate">183</td><td class="rate">237</td><td class="rate">286</td><td class="rate">314</td></tr>
+      <tr><td>5.2</td><td>איש תשתיות SAP/ERP</td><td><span class="cat" style="background:#fefce8;border-color:#fef08a;color:#713f12">ERP/SAP</span></td><td class="rate">182</td><td class="rate">231</td><td class="rate">293</td><td class="na">—</td></tr>
+      <tr><td>6.1</td><td>אחראי מערכות המידע</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="na">—</td><td class="rate">284</td><td class="rate">323</td><td class="rate">327</td></tr>
+      <tr><td>6.2</td><td>ארכיטקט ראשי</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="rate">252</td><td class="rate">311</td><td class="rate">327</td><td class="na">—</td></tr>
+      <tr><td>6.4</td><td>מומחה טכנולוגיות הגנת סייבר</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="na">—</td><td class="rate">306</td><td class="rate">358</td><td class="na">—</td></tr>
+      <tr><td>6.5</td><td>מומחה מתודולוגיות הגנת סייבר</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="na">—</td><td class="rate">306</td><td class="rate">358</td><td class="na">—</td></tr>
+      <tr><td>6.6</td><td>חוקר סייבר</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="rate">217</td><td class="rate">306</td><td class="rate">358</td><td class="rate">423</td></tr>
+      <tr><td>6.7</td><td>ארכיטקט פתרונות</td><td><span class="cat" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">ארכיטקטורה</span></td><td class="rate">275</td><td class="rate">340</td><td class="rate">358</td><td class="na">—</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- S7 -->
+<div class="section" id="s7">
+  <div class="sec-header">
+    <div class="sec-icon">🎨</div>
+    <div><div class="sec-num">סעיף 7</div><div class="sec-title">עיצוב — Design Tokens</div></div>
+  </div>
+  <div class="tokens-grid">
+    <div class="token"><div class="token-swatch" style="background:#0d9488"></div><div class="token-info"><div class="token-name">--teal</div><div class="token-val">#0d9488</div></div></div>
+    <div class="token"><div class="token-swatch" style="background:#14b8a6"></div><div class="token-info"><div class="token-name">--teal2</div><div class="token-val">#14b8a6</div></div></div>
+    <div class="token"><div class="token-swatch" style="background:#f0fdfa;border:1px solid #ccfbf1"></div><div class="token-info"><div class="token-name">--teal-pale</div><div class="token-val">#f0fdfa</div></div></div>
+    <div class="token"><div class="token-swatch" style="background:#0f172a"></div><div class="token-info"><div class="token-name">--navy</div><div class="token-val">#0f172a</div></div></div>
+    <div class="token"><div class="token-swatch" style="background:#f8fafc;border:1px solid #e2e8f0"></div><div class="token-info"><div class="token-name">--bg</div><div class="token-val">#f8fafc</div></div></div>
+    <div class="token"><div class="token-swatch" style="background:#ffffff;border:1px solid #e2e8f0"></div><div class="token-info"><div class="token-name">--surface</div><div class="token-val">#ffffff</div></div></div>
+  </div>
+  <p class="prose">פונט: <strong>Heebo</strong> (Google Fonts) + fallback system-ui</p>
+</div>
+
+<!-- S8 -->
+<div class="section" id="s8">
+  <div class="sec-header">
+    <div class="sec-icon">🏗️</div>
+    <div><div class="sec-num">סעיף 8</div><div class="sec-title">ארכיטקטורה — קובץ יחיד</div></div>
+  </div>
+  <div class="arch-box">
+takam-calculator.html
+<span class="comment">├── &lt;style&gt;  — CSS inline (Heebo, design tokens, responsive)</span>
+├── &lt;body&gt;
+│   ├── topbar
+│   ├── wizard-progress (steps 1–4)
+│   └── main
+│       ├── panel#p1 — פרטי פרויקט
+│       ├── panel#p2 — בחירת תפקידים
+│       ├── panel#p3 — הגדרת תמהיל
+│       └── panel#p4 — תוצאות
+└── &lt;script&gt;
+    ├── <span class="key">ROLES_DATA</span>[]   — כל 35 תפקידים עם תעריפים
+    ├── <span class="key">state</span>{}        — project | selectedRoles | mix | results
+    ├── <span class="fn">goStep</span>(n)      — מעבר + validation
+    ├── <span class="fn">renderMix</span>()    — כרטיסי שלב 3 דינמיים
+    ├── <span class="fn">calcResults</span>() — חישוב עלויות
+    ├── <span class="fn">renderResults</span>()— עדכון DOM שלב 4
+    ├── <span class="fn">renderCharts</span>() — גרפי SVG inline
+    ├── <span class="fn">shareURL</span>()     — קידוד state ב-hash
+    └── <span class="fn">loadFromURL</span>()  — שחזור state מ-hash
+  </div>
+</div>
+
+<!-- S9 -->
+<div class="section" id="s9">
+  <div class="sec-header">
+    <div class="sec-icon">📱</div>
+    <div><div class="sec-num">סעיף 9</div><div class="sec-title">רספונסיביות</div></div>
+  </div>
+  <ul class="spec-list">
+    <li><strong>מובייל (&lt;640px):</strong> כרטיסי תפקידים בעמודה אחת; שלב 3 — פרמטרים בעמודה אחת; KPI בעמודה אחת</li>
+    <li><strong>טאבלט (640–1024px):</strong> 2 עמודות לתפקידים; KPI בשורה אחת</li>
+    <li><strong>דסקטופ (&gt;1024px):</strong> 3–4 עמודות לתפקידים</li>
+  </ul>
+</div>
+
+<!-- S10 -->
+<div class="section" id="s10">
+  <div class="sec-header">
+    <div class="sec-icon">🚫</div>
+    <div><div class="sec-num">סעיף 10</div><div class="sec-title">מה לא בסקופ (v1)</div></div>
+  </div>
+  <ul class="spec-list">
+    <li>תעריף מרבי — כפתור מנוטרל, יופעל ב-v2 כשיסופקו נתוני האקסל</li>
+    <li>שמירת נתונים בשרת</li>
+    <li>אימות משתמשים</li>
+    <li>תמיכה ב-Internet Explorer</li>
+  </ul>
+</div>
+
+<div style="margin-top:48px;padding-top:24px;border-top:1px solid var(--border);text-align:center">
+  <span class="status-approved">✓ מסמך מאושר — מוכן ליישום</span>
+  <p style="font-size:11px;color:var(--text3);margin-top:8px">Generated by Claude Sonnet 4.6 · 2026-03-29</p>
+</div>
+
+</div>
+</body>
+</html>
