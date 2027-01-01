@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { RecruitReminder } from './RecruitReminder'
+import { NavBar } from './nav/NavBar'
+import { NavTitleProvider } from './nav/NavTitleContext'
 import styles from './AppLayout.module.css'
 
 interface Props {
@@ -36,28 +38,33 @@ export function AppLayout({ children }: Props) {
   }, [sidebarOpen])
 
   return (
-    <div className={styles.layout}>
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+    <NavTitleProvider>
+      <div className={styles.layout}>
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className={styles.mainWrapper}>
-        {/* Mobile top bar */}
-        <header className={styles.mobileTopbar}>
-          <button
-            className={styles.hamburger}
-            onClick={() => setSidebarOpen(true)}
-            aria-label="פתח תפריט"
-          >
-            ☰
-          </button>
-          <span className={styles.mobileTitle}>LIBA</span>
-        </header>
+        <div className={styles.mainWrapper}>
+          {/* Mobile top bar */}
+          <header className={styles.mobileTopbar}>
+            <button
+              className={styles.hamburger}
+              onClick={() => setSidebarOpen(true)}
+              aria-label="פתח תפריט"
+            >
+              ☰
+            </button>
+            <span className={styles.mobileTitle}>LIBA</span>
+          </header>
 
-        <main className={styles.main} key={resetCounter}>
-          {children}
-        </main>
+          {/* בר ניווט אחיד — פירורי לחם + כפתור חזרה */}
+          <NavBar />
+
+          <main className={styles.main} key={resetCounter}>
+            {children}
+          </main>
+        </div>
+
+        <RecruitReminder />
       </div>
-
-      <RecruitReminder />
-    </div>
+    </NavTitleProvider>
   )
 }
